@@ -126,7 +126,7 @@ A "Skip to content" link is the first thing you reach with Tab.
 
 ## Deploying
 
-**Live:** https://pypath.mindheist.workers.dev (Cloudflare). To publish a new version, run `npm run deploy`: it builds, then uploads `dist/` with Wrangler using `wrangler.jsonc`. The first time, sign in with `npx wrangler login`.
+**Live:** https://pypath-learn.pages.dev (Cloudflare Pages). To publish a new version, run `npm run deploy`: it builds, then uploads `dist/` to the `pypath-learn` Pages project. The first time on a new machine, sign in with `npx wrangler login`. Pages serves `index.html` for unknown paths, so deep links work on reload.
 
 `npm run build` creates a static site in `dist/`. Host it anywhere static. Set up a **single-page-app fallback** (serve `index.html` for unknown paths) so links like `/lesson/loops` work on reload.
 
