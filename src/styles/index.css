@@ -1,0 +1,291 @@
+@import "tailwindcss";
+@import "@fontsource-variable/sora";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant light (&:where(.light, .light *));
+
+/* ------------------------------------------------------------------ */
+/*  Design tokens. Components only use these, so the theme is one swap */
+/* ------------------------------------------------------------------ */
+:root,
+.dark {
+  --bg: #0b1220;
+  --bg-2: #0e1729;
+  --elev: #121c31;
+  --surface: rgb(255 255 255 / 0.035);
+  --surface-2: rgb(255 255 255 / 0.06);
+  --line: rgb(255 255 255 / 0.08);
+  --line-2: rgb(255 255 255 / 0.14);
+  --ink: #e7edf7;
+  --ink-2: #c3cddc;
+  --muted: #8a99b2;
+  --primary: #3776ab;
+  --primary-2: #4f91d0;
+  --accent: #ffd43b;
+  --accent-ink: #ffd43b;
+  --success: #5ad19a;
+  --danger: #ff7f6e;
+  --dsa: #8b7cf6;
+  --dsa-2: #b1a6ff;
+  --code-bg: #0a1020;
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 12px 40px -12px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+.light {
+  --bg: #f4f6fb;
+  --bg-2: #eef2f8;
+  --elev: #ffffff;
+  --surface: rgb(255 255 255 / 0.72);
+  --surface-2: rgb(255 255 255 / 0.95);
+  --line: rgb(15 23 42 / 0.08);
+  --line-2: rgb(15 23 42 / 0.16);
+  --ink: #0f172a;
+  --ink-2: #334155;
+  --muted: #5b6b82;
+  --primary: #3776ab;
+  --primary-2: #2c6497;
+  --accent: #ffd43b;
+  --accent-ink: #a77b00;
+  --success: #1f9d63;
+  --danger: #e0533f;
+  --dsa: #6d5ce8;
+  --dsa-2: #5440d4;
+  --code-bg: #fbfcfe;
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 12px 32px -16px rgb(15 23 42 / 0.25);
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-elev: var(--elev);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-2: var(--primary-2);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-dsa: var(--dsa);
+  --color-dsa-2: var(--dsa-2);
+  --color-code: var(--code-bg);
+
+  --font-display: "Sora Variable", "Sora", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+
+  --radius-card: 1.25rem;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Base                                                                */
+/* ------------------------------------------------------------------ */
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  code,
+  kbd,
+  pre {
+    font-family: var(--font-mono);
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 45%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 10px;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Reusable pieces                                                     */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .glass {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+  }
+  .glass-strong {
+    background: color-mix(in oklab, var(--elev) 80%, transparent);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+  }
+  .glow-hover {
+    transition:
+      border-color 200ms ease,
+      box-shadow 250ms ease;
+  }
+  .glow-hover:hover,
+  .glow-hover:focus-within {
+    border-color: color-mix(in oklab, var(--primary-2) 45%, var(--line));
+    box-shadow:
+      var(--shadow),
+      0 0 0 1px color-mix(in oklab, var(--primary-2) 20%, transparent),
+      0 10px 40px -10px color-mix(in oklab, var(--primary) 55%, transparent);
+  }
+  .text-gradient {
+    background: linear-gradient(100deg, var(--primary-2) 0%, #7db3e6 40%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .kbd {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    padding: 0.1rem 0.4rem;
+    border-radius: 0.4rem;
+    border: 1px solid var(--line-2);
+    background: var(--surface-2);
+    color: var(--ink-2);
+  }
+  .inline-code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    padding: 0.1em 0.4em;
+    border-radius: 0.4em;
+    background: color-mix(in oklab, var(--primary) 16%, transparent);
+    color: var(--ink);
+  }
+}
+
+/* Soft background glow that sits behind every page */
+.app-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 40rem at 10% -10%, color-mix(in oklab, var(--primary) 22%, transparent), transparent 60%),
+    radial-gradient(50rem 30rem at 110% 10%, color-mix(in oklab, var(--accent) 7%, transparent), transparent 60%),
+    radial-gradient(40rem 40rem at 50% 120%, color-mix(in oklab, var(--primary) 12%, transparent), transparent 60%),
+    var(--bg);
+}
+.app-backdrop::after {
+  /* faint dotted grid for texture */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(color-mix(in oklab, var(--ink) 9%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse at 50% 0%, black 0%, transparent 70%);
+  opacity: 0.5;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Editor                                                              */
+/* ------------------------------------------------------------------ */
+.pp-monaco {
+  background: var(--code-bg);
+}
+.pp-error-line {
+  background: color-mix(in oklab, var(--danger) 13%, transparent);
+}
+.pp-step-line {
+  background: color-mix(in oklab, var(--accent) 12%, transparent);
+}
+.pp-step-gutter {
+  background: var(--accent);
+  width: 3px !important;
+  margin-left: 4px;
+  border-radius: 2px;
+}
+.pp-shimmer {
+  background: linear-gradient(100deg, transparent 30%, color-mix(in oklab, var(--ink) 5%, transparent) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: pp-shimmer 1.4s linear infinite;
+}
+/* Theme switch cross-fade (View Transitions API) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 300ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes pp-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes pp-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+/* Static code highlighting (matches the Monaco themes) */
+.tok-keyword { color: #ffd43b; }
+.tok-builtin { color: #7fc1ff; }
+.tok-string { color: #8fd6a8; }
+.tok-number { color: #f6a86b; }
+.tok-comment { color: #5e6e8c; font-style: italic; }
+.tok-def { color: #ffe9a3; }
+.tok-deco { color: #c7a6ff; }
+.light .tok-keyword { color: #2c6497; font-weight: 600; }
+.light .tok-builtin { color: #2c6497; }
+.light .tok-string { color: #1f7a4d; }
+.light .tok-number { color: #b4561b; }
+.light .tok-comment { color: #8492a6; }
+.light .tok-def { color: #7a4d00; }
+.light .tok-deco { color: #7a3fd1; }
+
+/* Thin, themed scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

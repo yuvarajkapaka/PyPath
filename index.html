@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0B1220" />
+    <meta name="description" content="PyPath — learn Python from zero to advanced, right in your browser." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="PyPath — Learn Python, one step at a time" />
+    <meta property="og:description" content="35 friendly lessons, real Python in your browser, step-by-step Visualize mode, and practice challenges. Nothing to install." />
+    <meta name="twitter:card" content="summary" />
+    <title>PyPath — Learn Python, one step at a time</title>
+    <script>
+      // Apply the saved theme before first paint so there is no flash.
+      try {
+        var s = JSON.parse(localStorage.getItem("pypath-settings") || "{}");
+        var t = (s.state && s.state.theme) || "dark";
+        document.documentElement.classList.toggle("dark", t === "dark");
+        document.documentElement.classList.toggle("light", t === "light");
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>PyPath needs JavaScript turned on: it runs real Python right here in your browser.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
