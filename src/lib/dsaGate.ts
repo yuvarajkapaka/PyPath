@@ -1,10 +1,10 @@
 import { lessonsInLevel } from "@/content";
-import type { Lesson } from "@/content/types";
+import type { LessonMeta } from "@/content/types";
 
 // Kept apart from lib/dsa.ts so the Python pages can check the gate without loading the DSA roadmap data.
 
 /** Lessons of the "Python for DSA" bridge level (level 4 on the Python map). */
-export const BRIDGE_LESSONS: Lesson[] = lessonsInLevel(4);
+export const BRIDGE_LESSONS: LessonMeta[] = lessonsInLevel(4);
 
 export interface DsaGate {
   unlocked: boolean;

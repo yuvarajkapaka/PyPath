@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { AnimatePresence, motion, useAnimate, useInView, useReducedMotion } from "motion/react";
-import type { Lesson } from "@/content/types";
+import type { LessonMeta } from "@/content/types";
 import type { NodeState } from "@/lib/unlock";
 import { Icon } from "@/components/ui/Icon";
 import { shake, softSpring, spring } from "@/lib/motion";
@@ -22,7 +22,7 @@ export function LessonNode({
   lockedHint,
   onUnlockPlayed,
 }: {
-  lesson: Lesson;
+  lesson: LessonMeta;
   state: NodeState;
   x: number;
   y: number;

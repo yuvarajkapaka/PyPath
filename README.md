@@ -26,6 +26,7 @@ npm run dev        # http://localhost:5173
 | `npm run preview` | Serve the production build (http://localhost:4173) |
 | `npm run typecheck` | TypeScript only |
 | `npm run verify` | Runs every solution, starter and predict answer through real Python (see below) |
+| `npm run gen:catalog` | Regenerates `src/content/catalog.ts` from `lessons.ts` (runs automatically before dev and build; `-- --check` only checks) |
 
 ## How Python runs
 
@@ -60,7 +61,7 @@ scripts/
 ## Adding a lesson
 
 1. Copy a file in `src/content/level1/` (or level2/3) and fill in the `Lesson` fields. The comments in `src/content/types.ts` explain each part.
-2. Import it in `src/content/index.ts` and add it to its level's list. The position in the list is its position on the map, and a lesson unlocks once all 3 exercises of the lesson before it are solved.
+2. Import it in `src/content/lessons.ts` and add it to its level's list. The position in the list is its position on the map, and a lesson unlocks once all 3 exercises of the lesson before it are solved. `npm run dev` and `npm run build` then regenerate `src/content/catalog.ts` (titles and map info only, so the first page load stays small; each lesson's content loads when opened). Run `npm run gen:catalog` yourself if the dev server is already running.
 3. Run `npm run verify -- --only your-lesson-id`.
 
 The verifier imports the content straight from TypeScript and runs it all through Pyodide in Node. It checks that:
@@ -130,12 +131,12 @@ A "Skip to content" link is the first thing you reach with Tab.
 
 `npm run build` creates a static site in `dist/`. Host it anywhere static. Set up a **single-page-app fallback** (serve `index.html` for unknown paths) so links like `/lesson/loops` work on reload.
 
-- The main bundle is about 52 KB gzipped. React, Motion and the lesson content are separate cached chunks.
+- The first load is about 225 KB of gzipped JS (app, React, Motion). Lesson content (about 110 KB) is a separate chunk, fetched once the browser is idle or a lesson opens.
 - The Monaco editor (about 720 KB gzipped) and Pyodide load only when a page shows an editor.
 
 ## Your data
 
-Progress, snippets and settings live only in your browser's `localStorage`: no account, no server. You can clear your progress with "Reset progress" at the bottom of the Progress page.
+Progress, snippets and settings live only in your browser's `localStorage`: no account, no server. At the bottom of the Progress page, "Download backup" saves all of it as a `.json` file and "Restore…" loads one back (in this or another browser). "Reset progress" clears it.
 
 ## Credits
 

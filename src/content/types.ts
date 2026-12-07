@@ -108,3 +108,7 @@ export interface LevelInfo {
   tagline: string;
   color: string;
 }
+
+/** The fields the map, cards and headers need, without the lesson's content (see catalog.ts). */
+export const META_KEYS = ["id", "level", "title", "summary", "glyph", "topic", "minutes", "kind", "depth"] as const;
+export type LessonMeta = Pick<Lesson, (typeof META_KEYS)[number]> & { exerciseIds: string[] };

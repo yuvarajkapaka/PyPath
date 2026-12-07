@@ -16,7 +16,7 @@ import { loadPyodide } from "pyodide";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const url = (rel) => join(root, rel).replace(/\\/g, "/").replace(/^([A-Z]):/, "file:///$1:");
-const { LESSONS } = await import(url("src/content/index.ts"));
+const { LESSONS } = await import(url("src/content/lessons.ts"));
 const { CHALLENGES } = await import(url("src/content/challenges/index.ts"));
 const { EXAMPLES } = await import(url("src/content/playgroundExamples.ts"));
 const { LANDING_SCRIPTS } = await import(url("src/content/landingScripts.ts"));

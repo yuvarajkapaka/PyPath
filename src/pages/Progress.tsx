@@ -16,6 +16,7 @@ import { LESSONS, LEVELS, getLesson, lessonsInLevel } from "@/content";
 import type { LevelId } from "@/content/types";
 import { XP, dayKey, levelInfo, liveStreak, useProgress } from "@/store/progressStore";
 import { currentLessonId, isUnlocked } from "@/lib/unlock";
+import { describeBackup, downloadBackup, hasSavedData, parseBackup, restoreBackup } from "@/lib/backup";
 import { softSpring } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 
@@ -79,6 +80,7 @@ export default function Progress() {
         <Stats />
       </Section>
 
+      <BackupZone />
       <ResetZone />
     </Container>
   );
@@ -251,7 +253,7 @@ function ContinueCard() {
     lastLesson && !completed[lastLesson] && isUnlocked(lastLesson, completed) ? lastLesson : currentLessonId(completed);
   const lesson = getLesson(pick)!;
   const lvl = LEVELS.find((l) => l.id === lesson.level)!;
-  const solved = lesson.exercises.filter((e) => exercises[e.id]?.solved).length;
+  const solved = lesson.exerciseIds.filter((id) => exercises[id]?.solved).length;
   const number = lessonsInLevel(lesson.level).findIndex((l) => l.id === lesson.id) + 1;
   const started = LESSONS.some((l) => completed[l.id]) || solved > 0;
 
@@ -450,20 +452,109 @@ function Stats() {
   );
 }
 
+// -------------------------------------------------------------- backup ---
+function BackupZone() {
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [pending, setPending] = useState<ReturnType<typeof parseBackup> | null>(null);
+  const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+
+  async function pickFile(file: File | undefined) {
+    if (!file) return;
+    try {
+      setPending(parseBackup(await file.text()));
+      setMessage(null);
+    } catch (e) {
+      setPending(null);
+      setMessage({ kind: "error", text: e instanceof Error ? e.message : "That file couldn't be read." });
+    }
+  }
+
+  return (
+    <div className="mt-16 rounded-[var(--radius-card)] border border-line bg-surface p-5">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold text-ink">Back up your progress</p>
+          <p className="text-sm text-muted">
+            Progress lives in this browser only. Download a backup to keep it safe, or to carry on from another device.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => {
+              downloadBackup();
+              setMessage({ kind: "ok", text: "Backup downloaded. Keep the file somewhere safe." });
+            }}
+            disabled={!hasSavedData()}
+          >
+            <Icon name="download" size={14} /> Download backup
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => fileInput.current?.click()}>
+            <Icon name="upload" size={14} /> Restore…
+          </Button>
+          <input
+            ref={fileInput}
+            type="file"
+            accept="application/json,.json"
+            className="hidden"
+            aria-hidden="true"
+            tabIndex={-1}
+            onChange={(e) => {
+              void pickFile(e.target.files?.[0]);
+              e.target.value = ""; // picking the same file again should still fire
+            }}
+          />
+        </div>
+      </div>
+
+      <AnimatePresence initial={false}>
+        {pending && (
+          <motion.div
+            key="confirm"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="overflow-hidden"
+          >
+            <div role="group" aria-label="Confirm restore" className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
+              <p className="min-w-0 flex-1 text-sm text-ink-2">
+                Restore this backup ({describeBackup(pending)})?{" "}
+                <span className="font-medium text-danger">It replaces everything saved in this browser.</span>
+              </p>
+              <Button size="sm" onClick={() => restoreBackup(pending)}>
+                Restore and reload
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setPending(null)}>
+                Cancel
+              </Button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      {message && (
+        <p role={message.kind === "error" ? "alert" : "status"} className={cn("mt-3 text-sm", message.kind === "error" ? "text-danger" : "text-success")}>
+          {message.text}
+        </p>
+      )}
+    </div>
+  );
+}
+
 // --------------------------------------------------------------- reset ---
 function ResetZone() {
   const resetAll = useProgress((s) => s.resetAll);
   const [confirm, setConfirm] = useState(false);
   const [done, setDone] = useState(false);
   return (
-    <div className="mt-16 rounded-[var(--radius-card)] border border-dashed border-line p-5">
+    <div className="mt-4 rounded-[var(--radius-card)] border border-dashed border-line p-5">
       <div className="flex flex-wrap items-center gap-3">
         <div className="min-w-0 flex-1">
           <p className="font-semibold text-ink">Start over</p>
           <p className="text-sm text-muted">
             {done
               ? "All progress was cleared. Lesson 1 is waiting for you."
-              : "Your progress is saved in this browser only. Resetting clears XP, badges, saved code and snippets."}
+              : "Resetting clears XP, badges, saved code and snippets. Download a backup first if you might want them back."}
           </p>
         </div>
         <AnimatePresence mode="wait" initial={false}>

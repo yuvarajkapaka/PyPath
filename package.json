@@ -4,9 +4,12 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/gen-catalog.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/gen-catalog.mjs",
     "build": "tsc && vite build",
     "typecheck": "tsc",
+    "gen:catalog": "node scripts/gen-catalog.mjs",
     "preview": "vite preview",
     "verify": "node scripts/verify-solutions.mjs",
     "check:roadmap": "node scripts/check-roadmap.mjs",

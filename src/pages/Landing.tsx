@@ -128,7 +128,7 @@ export default function Landing() {
             { n: LESSONS.length, label: "bite-sized lessons" },
             { n: LESSONS.length * 3, label: "checked exercises" },
             { n: CHALLENGES.length, label: "practice challenges" },
-            { n: 3, label: "levels, basics to async" },
+            { n: LEVELS.length, label: "levels, basics to DSA" },
           ].map((s) => (
             <RevealItem key={s.label} className="bg-surface p-5 text-center sm:p-6">
               <p className="font-display text-3xl font-bold text-ink sm:text-4xl">{s.n}</p>

@@ -3,6 +3,7 @@ import Landing from "@/pages/Landing";
 import LearningPath from "@/pages/LearningPath";
 import LessonPage from "@/pages/LessonPage";
 import NotFound from "@/pages/NotFound";
+import { preloadLessons } from "@/content";
 
 // The map → lesson morph needs Landing, LearningPath and LessonPage ready instantly, so they stay in
 // the main bundle. The other pages load on demand (and are preloaded once the browser is idle).
@@ -31,10 +32,13 @@ const QuickTest = lazy(loaders.quickTest);
 // Dev-only page; `import.meta.env.DEV` is false in builds, so the bundler drops it.
 const JudgeLab = import.meta.env.DEV ? lazy(() => import("@/pages/dsa/JudgeLab")) : () => null;
 
-/** Fetch the on-demand pages in the background so later navigation never waits. */
+/** Fetch the on-demand pages and the lesson content in the background so later navigation never waits. */
 export function preloadPages() {
   // A failed preload is fine: the page tries again (and shows a friendly error) when visited.
-  const run = () => Object.values(loaders).forEach((load) => load().catch(() => {}));
+  const run = () => {
+    Object.values(loaders).forEach((load) => load().catch(() => {}));
+    preloadLessons();
+  };
   if ("requestIdleCallback" in window) window.requestIdleCallback(run, { timeout: 4000 });
   else setTimeout(run, 2500);
 }

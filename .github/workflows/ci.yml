@@ -1,0 +1,58 @@
+# Checks every push and pull request: types, the lesson catalog, the DSA roadmap, and every
+# lesson/challenge solution in real Python (Pyodide). The slower DSA judge check runs nightly
+# and on demand (Actions tab → CI → Run workflow).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 2 * * *"
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Lesson catalog is up to date
+        run: node scripts/gen-catalog.mjs --check
+      - name: Typecheck
+        run: npm run typecheck
+      - name: DSA roadmap matches the sheet
+        run: npm run check:roadmap
+      - name: Lesson, challenge and playground solutions (Pyodide)
+        run: npm run verify
+      - name: Production build
+        run: npx vite build
+
+  dsa:
+    # Every DSA problem against the judge, on CPython 3.14 (same version as the browser's Pyodide).
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: npm ci
+      - name: DSA solutions against the judge
+        run: npm run verify:dsa
+        env:
+          PYTHON: python3

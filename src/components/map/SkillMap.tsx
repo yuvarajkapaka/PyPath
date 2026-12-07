@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring } from "motion/react";
-import { LEVELS, LESSONS, lessonsInLevel } from "@/content";
+import { LEVELS, LESSONS, lessonsInLevel, preloadLessons } from "@/content";
 import type { LevelInfo } from "@/content/types";
 import { LessonNode } from "./LessonNode";
 import { Icon } from "@/components/ui/Icon";
@@ -18,6 +18,8 @@ export function SkillMap() {
   const completed = useProgress((s) => s.completed);
   const seen = useProgress((s) => s.seenUnlocks);
   const markSeen = useProgress((s) => s.markUnlocksSeen);
+  // Someone looking at the map is about to open a lesson: fetch the content now so the morph is instant.
+  useEffect(() => preloadLessons(), []);
 
   // The newly unlocked "current" node plays its unlock animation once (when scrolled into view).
   // Any other unlocks the user hasn't seen on the map are marked as seen quietly.

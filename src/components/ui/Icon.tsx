@@ -32,6 +32,8 @@ const paths = {
   keyboard: "M3 6h18v12H3V6Zm4 4h.01M11 10h.01M15 10h.01M7 14h10",
   terminal: "m5 8 4 4-4 4m6 0h8M3 4h18v16H3V4Z",
   save: "M5 3h11l3 3v15H5V3Zm3 0v5h7V3M8 21v-7h8v7",
+  download: "M12 4v11m-5-5 5 5 5-5M5 20h14",
+  upload: "M12 15V4M7 9l5-5 5 5M5 20h14",
   plus: "M12 5v14M5 12h14",
   trash: "M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3",
   copy: "M8 8h12v12H8V8Zm-4 8V4h12",

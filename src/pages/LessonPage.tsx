@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { motion, useScroll, useSpring } from "motion/react";
-import { getLesson, lessonsInLevel, levelInfo, nextLesson, prevLesson, LESSONS } from "@/content";
-import type { Lesson } from "@/content/types";
+import { getLesson, lessonsInLevel, levelInfo, nextLesson, prevLesson, LESSONS, useLessonContent } from "@/content";
+import type { Lesson, LessonMeta } from "@/content/types";
 import { Container } from "@/components/layout/Container";
 import { Section } from "@/components/lesson/Section";
 import { IdeaBlock, KeyPointsBlock } from "@/components/lesson/IdeaAndPoints";
@@ -16,6 +16,7 @@ import { Workbench } from "@/components/editor/Workbench";
 import { Icon } from "@/components/ui/Icon";
 import { ButtonLink, Button } from "@/components/ui/Button";
 import { DrawCheck } from "@/components/ui/DrawCheck";
+import { Spinner } from "@/components/ui/Spinner";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useProgress } from "@/store/progressStore";
 import { currentLessonId, isUnlocked, unlockRequirement } from "@/lib/unlock";
@@ -29,7 +30,22 @@ export default function LessonPage() {
   const completed = useProgress((s) => s.completed);
   if (!lesson) return <NotFound />;
   if (!isUnlocked(lesson.id, completed)) return <LockedLesson lesson={lesson} />;
-  return <LessonView key={lesson.id} lesson={lesson} />;
+  return <LessonContent key={lesson.id} meta={lesson} />;
+}
+
+/** Lesson content loads on demand (preloaded when idle, so this is usually instant). */
+function LessonContent({ meta }: { meta: LessonMeta }) {
+  const lesson = useLessonContent(meta.id);
+  if (!lesson) {
+    return (
+      <Container className="grid min-h-[60vh] place-items-center">
+        <p role="status" className="inline-flex items-center gap-2 text-sm text-muted">
+          <Spinner size={18} className="text-primary-2" /> Opening "{meta.title}"…
+        </p>
+      </Container>
+    );
+  }
+  return <LessonView lesson={lesson} />;
 }
 
 function ScrollProgress() {
@@ -273,7 +289,7 @@ function LessonFooter({ lesson, done }: { lesson: Lesson; done: boolean }) {
   );
 }
 
-function LockedLesson({ lesson }: { lesson: Lesson }) {
+function LockedLesson({ lesson }: { lesson: LessonMeta }) {
   const completed = useProgress((s) => s.completed);
   const current = LESSONS.find((l) => l.id === currentLessonId(completed));
   return (
