@@ -7,6 +7,7 @@ import { preloadPages, routes } from "@/routes";
 import { CelebrationToaster } from "@/components/game/CelebrationToaster";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { PageError } from "@/pages/PageError";
+import { SearchHost } from "@/components/search/SearchHost";
 
 export function AppShell() {
   const location = useLocation();
@@ -46,6 +47,7 @@ export function AppShell() {
       </main>
       <MobileTabBar />
       <CelebrationToaster />
+      <SearchHost />
     </>
   );
 }

@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 import { NavStats } from "@/components/game/NavStats";
+import { SearchButton } from "@/components/search/SearchHost";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { spring } from "@/lib/motion";
 import { cn } from "@/lib/cn";
@@ -67,6 +68,7 @@ export function NavBar({ right }: { right?: ReactNode }) {
           </ul>
           <div className="flex items-center gap-2">
             {right}
+            <SearchButton />
             <NavStats />
             <ThemeToggle />
           </div>

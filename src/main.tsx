@@ -5,6 +5,11 @@ import { LayoutGroup, MotionConfig } from "motion/react";
 import { AppShell } from "@/components/layout/AppShell";
 import "@/styles/index.css";
 
+// Offline support and "install app" (production only: the dev server serves changing, unhashed files).
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+}
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>

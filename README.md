@@ -9,6 +9,8 @@ Learn Python from your first `print()` to decorators and generators, right in th
 - **Visualize mode:** step through any program line by line and watch its variables change.
 - **Progress:** XP, levels, a daily streak and 15 badges. It saves in your browser automatically.
 - **Plain-English errors:** a friendly explanation of every Python error, with the line highlighted.
+- **Search everything:** press Ctrl/Cmd + K (or `/`) to jump to any lesson, practice challenge, DSA problem or page.
+- **Works offline, installable:** after one visit, Python and every page you've loaded work without internet, and the browser can install PyPath as an app.
 
 ## Quick start
 
@@ -30,7 +32,7 @@ npm run dev        # http://localhost:5173
 
 ## How Python runs
 
-- Pyodide (CPython compiled to WebAssembly) runs in a **Web Worker** (`src/python/pyodide.worker.ts`), so the page never freezes. It is fetched from the jsDelivr CDN the first time an editor is opened, so **you need to be online the first time**. After that the browser caches it.
+- Pyodide (CPython compiled to WebAssembly) runs in a **Web Worker** (`src/python/pyodide.worker.ts`), so the page never freezes. It is fetched from the jsDelivr CDN the first time an editor is opened, so **you need to be online the first time**. After that the service worker keeps it (see Offline below).
 - `src/python/harness.py` wraps each run, with three modes:
   - **run:** streams `print()` output and feeds `input()` from the Input box.
   - **check:** runs the exercise's hidden `assert` tests and reports each one in plain English.
@@ -118,6 +120,7 @@ The local run needs `python3` (3.10 or newer) on your PATH, or set `PYTHON=/path
 
 | Keys | Action |
 | --- | --- |
+| Ctrl/Cmd + K, or `/` | Search lessons, challenges, DSA problems and pages |
 | Ctrl/Cmd + Enter | Run |
 | Ctrl/Cmd + Shift + Enter | Check (run the tests) |
 | Ctrl/Cmd + S | Save snippet (Playground) |
@@ -133,6 +136,14 @@ A "Skip to content" link is the first thing you reach with Tab.
 
 - The first load is about 225 KB of gzipped JS (app, React, Motion). Lesson content (about 110 KB) is a separate chunk, fetched once the browser is idle or a lesson opens.
 - The Monaco editor (about 720 KB gzipped) and Pyodide load only when a page shows an editor.
+
+## Offline
+
+`src/sw/sw.js` is built into `dist/sw.js` by a small plugin in `vite.config.ts`. That plugin stamps in a build id and the Pyodide version. The service worker is only registered in production builds, and caches three things:
+
+- **Pages:** fetched from the network first, so a deploy shows up straight away. With no connection, the cached app shell is served.
+- **`/assets/*`:** cache first. Their names are hashed, so they never change. The app preloads every page when idle, so one visit fills this cache. The last two builds are kept, so an open tab from the previous build can still load its chunks.
+- **Pyodide** (about 12 MB from jsDelivr): cache first, and kept across app updates until the Pyodide version changes.
 
 ## Your data
 
