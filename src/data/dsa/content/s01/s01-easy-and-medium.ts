@@ -10,14 +10,255 @@ const content: ConceptContent = {
     "In Python you can build a row with string tools instead of an inner loop: `\"*\" * k` repeats a character, and `\" \".join(...)` puts spaces between items.",
   ],
   visual: {
-    kind: "frames",
-    title: "Right triangle, n = 4",
-    frames: [
-      { cells: ["*", "", "", ""], highlight: [0], pointers: {"row 0": 0}, caption: "Row 0 gets 1 star." },
-      { cells: ["*", "*", "", ""], highlight: [1], pointers: {"row 1": 1}, caption: "Row 1 gets 2 stars." },
-      { cells: ["*", "*", "*", ""], highlight: [2], pointers: {"row 2": 2}, caption: "Row 2 gets 3 stars." },
-      { cells: ["*", "*", "*", "*"], highlight: [3], pointers: {"row 3": 3}, caption: "Row i gets i + 1 stars. That formula is the whole program." },
-    ],
+    "kind": "scene",
+    "title": "Right triangle, n = 4",
+    "frames": [
+      {
+        "caption": "Row 0 gets 1 star.",
+        "panels": [
+          {
+            "kind": "grid",
+            "id": "g",
+            "cells": [
+              [
+                "*",
+                "",
+                "",
+                ""
+              ],
+              [
+                "",
+                "",
+                "",
+                ""
+              ],
+              [
+                "",
+                "",
+                "",
+                ""
+              ],
+              [
+                "",
+                "",
+                "",
+                ""
+              ]
+            ],
+            "title": "rows i, columns j",
+            "rowLabels": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "colLabels": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "hi": [
+              [
+                0,
+                0
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Row 1 gets 2 stars.",
+        "panels": [
+          {
+            "kind": "grid",
+            "id": "g",
+            "cells": [
+              [
+                "*",
+                "",
+                "",
+                ""
+              ],
+              [
+                "*",
+                "*",
+                "",
+                ""
+              ],
+              [
+                "",
+                "",
+                "",
+                ""
+              ],
+              [
+                "",
+                "",
+                "",
+                ""
+              ]
+            ],
+            "title": "rows i, columns j",
+            "rowLabels": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "colLabels": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "hi": [
+              [
+                1,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Row 2 gets 3 stars.",
+        "panels": [
+          {
+            "kind": "grid",
+            "id": "g",
+            "cells": [
+              [
+                "*",
+                "",
+                "",
+                ""
+              ],
+              [
+                "*",
+                "*",
+                "",
+                ""
+              ],
+              [
+                "*",
+                "*",
+                "*",
+                ""
+              ],
+              [
+                "",
+                "",
+                "",
+                ""
+              ]
+            ],
+            "title": "rows i, columns j",
+            "rowLabels": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "colLabels": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "hi": [
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Row i gets i + 1 stars. That formula is the whole program: outer loop for rows, inner loop for stars.",
+        "panels": [
+          {
+            "kind": "grid",
+            "id": "g",
+            "cells": [
+              [
+                "*",
+                "",
+                "",
+                ""
+              ],
+              [
+                "*",
+                "*",
+                "",
+                ""
+              ],
+              [
+                "*",
+                "*",
+                "*",
+                ""
+              ],
+              [
+                "*",
+                "*",
+                "*",
+                "*"
+              ]
+            ],
+            "title": "rows i, columns j",
+            "rowLabels": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "colLabels": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "ok": [
+              [
+                3,
+                0
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                3,
+                3
+              ]
+            ]
+          },
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "for i in range(n):\n    print(\"*\" * (i + 1))"
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "Outer loop = rows. Inner loop (or a built string) = what goes on one row.",

@@ -10,14 +10,156 @@ const content: ConceptContent = {
     "Optionally clear the removed node's own pointers (`node.next = node.prev = None`) so stray references can't follow them.",
   ],
   visual: {
-    kind: "frames",
-    title: "Deleting 2 from 1 ⇄ 2 ⇄ 3",
-    frames: [
-      { cells: [1, 2, 3], highlight: [1], pointers: {"node": 1}, caption: "We hold node 2." },
-      { cells: [1, 2, 3], highlight: [0], dim: [1], pointers: {"node": 1}, caption: "node.prev.next = node.next: 1 now points forward to 3." },
-      { cells: [1, 2, 3], highlight: [2], dim: [1], pointers: {"node": 1}, caption: "node.next.prev = node.prev: 3 now points back to 1." },
-      { cells: [1, 3], caption: "1 ⇄ 3, consistent in both directions." },
-    ],
+    "kind": "scene",
+    "title": "Deleting 2 from 1 ⇄ 2 ⇄ 3",
+    "frames": [
+      {
+        "caption": "We hold node 2. Its neighbours both point at it.",
+        "panels": [
+          {
+            "kind": "chain",
+            "id": "c",
+            "nodes": [
+              {
+                "v": 1,
+                "key": 1
+              },
+              {
+                "v": 2,
+                "key": 2,
+                "tone": "bad"
+              },
+              {
+                "v": 3,
+                "key": 3
+              }
+            ],
+            "title": "doubly linked list",
+            "doubly": true,
+            "pointers": {
+              "node": 1
+            }
+          }
+        ]
+      },
+      {
+        "caption": "`node.prev.next = node.next`: 1 now points forward to 3.",
+        "panels": [
+          {
+            "kind": "chain",
+            "id": "c",
+            "nodes": [
+              {
+                "v": 1,
+                "key": 1,
+                "tone": "hi"
+              },
+              {
+                "v": 2,
+                "key": 2,
+                "tone": "dim"
+              },
+              {
+                "v": 3,
+                "key": 3
+              }
+            ],
+            "title": "doubly linked list",
+            "doubly": true,
+            "pointers": {
+              "node": 1
+            }
+          },
+          {
+            "kind": "flow",
+            "id": "f",
+            "steps": [
+              {
+                "label": "1",
+                "tone": "hi"
+              },
+              {
+                "label": "next →"
+              },
+              {
+                "label": "3"
+              }
+            ],
+            "title": "fixed"
+          }
+        ]
+      },
+      {
+        "caption": "`node.next.prev = node.prev`: 3 now points back to 1.",
+        "panels": [
+          {
+            "kind": "chain",
+            "id": "c",
+            "nodes": [
+              {
+                "v": 1,
+                "key": 1
+              },
+              {
+                "v": 2,
+                "key": 2,
+                "tone": "dim"
+              },
+              {
+                "v": 3,
+                "key": 3,
+                "tone": "hi"
+              }
+            ],
+            "title": "doubly linked list",
+            "doubly": true,
+            "pointers": {
+              "node": 1
+            }
+          },
+          {
+            "kind": "flow",
+            "id": "f",
+            "steps": [
+              {
+                "label": "1"
+              },
+              {
+                "label": "← prev"
+              },
+              {
+                "label": "3",
+                "tone": "hi"
+              }
+            ],
+            "title": "fixed"
+          }
+        ]
+      },
+      {
+        "caption": "1 ⇄ 3, consistent in both directions. Node 2 is unreachable.",
+        "panels": [
+          {
+            "kind": "chain",
+            "id": "c",
+            "nodes": [
+              {
+                "v": 1,
+                "key": 1,
+                "tone": "ok"
+              },
+              {
+                "v": 3,
+                "key": 3,
+                "tone": "ok"
+              }
+            ],
+            "title": "doubly linked list",
+            "doubly": true
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "Two re-links: `prev.next = next` and `next.prev = prev`.",

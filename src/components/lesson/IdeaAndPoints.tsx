@@ -1,3 +1,4 @@
+import { SceneVisual } from "@/components/visual/SceneVisual";
 import { motion } from "motion/react";
 import type { Lesson } from "@/content/types";
 import { Paragraphs, Rich } from "./RichText";
@@ -18,6 +19,14 @@ export function IdeaBlock({ lesson }: { lesson: Lesson }) {
         <h3 className="mb-2 text-lg font-semibold">{lesson.idea.example.title}</h3>
         <Paragraphs items={lesson.idea.example.text} className="space-y-2 leading-relaxed text-ink-2" />
       </div>
+      {lesson.visual && (
+        <div>
+          <p className="mb-2 flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-primary-2 uppercase">
+            <Icon name="eye" size={14} /> Picture it
+          </p>
+          <SceneVisual visual={lesson.visual} />
+        </div>
+      )}
     </div>
   );
 }

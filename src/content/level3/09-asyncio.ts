@@ -1,4 +1,5 @@
 import type { Lesson } from "../types.ts";
+import VISUALS from "./visuals.ts";
 
 const lesson: Lesson = {
   id: "asyncio",
@@ -9,6 +10,8 @@ const lesson: Lesson = {
   topic: "Concurrency",
   minutes: 16,
   depth: "outline",
+
+  visual: VISUALS["asyncio"],
 
   idea: {
     text: [

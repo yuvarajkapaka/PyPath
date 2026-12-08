@@ -10,14 +10,168 @@ const content: ConceptContent = {
     "In interviews, explaining your approach in pseudocode first shows the interviewer your thinking, and catches logic mistakes early.",
   ],
   visual: {
-    kind: "frames",
-    title: "A flowchart for 'is n even?'",
-    frames: [
-      { cells: ["Start", "Read n", "n % 2 == 0?", "Print"], highlight: [0], caption: "Oval: the program starts." },
-      { cells: ["Start", "Read n", "n % 2 == 0?", "Print"], highlight: [1], dim: [0], caption: "Rectangle: an action. Read the number n." },
-      { cells: ["Start", "Read n", "n % 2 == 0?", "Print"], highlight: [2], dim: [0, 1], caption: "Diamond: a decision with two exits, yes and no." },
-      { cells: ["Start", "Read n", "n % 2 == 0?", "Print"], highlight: [3], dim: [0, 1, 2], caption: "Yes → print 'even'. No → print 'odd'. Then the oval at the end." },
-    ],
+    "kind": "scene",
+    "title": "A flowchart for 'is n even?'",
+    "frames": [
+      {
+        "caption": "Oval: the program starts.",
+        "panels": [
+          {
+            "kind": "flow",
+            "id": "f",
+            "steps": [
+              {
+                "label": "( Start )",
+                "sub": "oval",
+                "tone": "hi"
+              },
+              {
+                "label": "Read n",
+                "sub": "rectangle"
+              },
+              {
+                "label": "n % 2 == 0 ?",
+                "sub": "diamond"
+              },
+              {
+                "label": "Print",
+                "sub": "rectangle"
+              },
+              {
+                "label": "( End )",
+                "sub": "oval"
+              }
+            ],
+            "dir": "col"
+          }
+        ]
+      },
+      {
+        "caption": "Rectangle: an action. Read the number n (say 7).",
+        "panels": [
+          {
+            "kind": "flow",
+            "id": "f",
+            "steps": [
+              {
+                "label": "( Start )",
+                "sub": "oval",
+                "tone": "dim"
+              },
+              {
+                "label": "Read n",
+                "sub": "n = 7",
+                "tone": "hi"
+              },
+              {
+                "label": "n % 2 == 0 ?",
+                "sub": "diamond"
+              },
+              {
+                "label": "Print",
+                "sub": "rectangle"
+              },
+              {
+                "label": "( End )",
+                "sub": "oval"
+              }
+            ],
+            "dir": "col"
+          }
+        ]
+      },
+      {
+        "caption": "Diamond: a decision with two exits, yes and no. 7 % 2 is 1, so the answer is no.",
+        "panels": [
+          {
+            "kind": "flow",
+            "id": "f",
+            "steps": [
+              {
+                "label": "( Start )",
+                "tone": "dim"
+              },
+              {
+                "label": "Read n",
+                "sub": "n = 7",
+                "tone": "dim"
+              },
+              {
+                "label": "n % 2 == 0 ?",
+                "sub": "7 % 2 = 1 → no",
+                "tone": "hi"
+              },
+              {
+                "label": "Print",
+                "sub": "rectangle"
+              },
+              {
+                "label": "( End )",
+                "sub": "oval"
+              }
+            ],
+            "dir": "col"
+          },
+          {
+            "kind": "flow",
+            "id": "b",
+            "steps": [
+              {
+                "label": "yes → print 'even'",
+                "tone": "dim"
+              },
+              {
+                "label": "no → print 'odd'",
+                "tone": "ok"
+              }
+            ],
+            "title": "the two exits",
+            "dir": "col"
+          }
+        ]
+      },
+      {
+        "caption": "The 'no' exit prints 'odd', then the oval ends the program.",
+        "panels": [
+          {
+            "kind": "flow",
+            "id": "f",
+            "steps": [
+              {
+                "label": "( Start )",
+                "tone": "dim"
+              },
+              {
+                "label": "Read n",
+                "tone": "dim"
+              },
+              {
+                "label": "n % 2 == 0 ?",
+                "sub": "no",
+                "tone": "dim"
+              },
+              {
+                "label": "Print 'odd'",
+                "tone": "ok"
+              },
+              {
+                "label": "( End )",
+                "tone": "hi"
+              }
+            ],
+            "dir": "col"
+          },
+          {
+            "kind": "output",
+            "id": "o",
+            "title": "Output",
+            "lines": [
+              "odd"
+            ]
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "Pseudocode is logic in plain language, free of syntax.",

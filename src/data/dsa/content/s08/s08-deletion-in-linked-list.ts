@@ -10,13 +10,99 @@ const content: ConceptContent = {
     "To delete by position or value, walk with `prev` and `cur` together until `cur` is the one to remove. A **dummy node** in front of the head removes the special case: then every real node, the head included, has a previous node.",
   ],
   visual: {
-    kind: "frames",
-    title: "Deleting 20 from 10 → 20 → 30",
-    frames: [
-      { cells: [10, 20, 30], highlight: [1], pointers: {"prev": 0, "cur": 1}, caption: "Walk until cur is the node to delete (20). prev is just before it." },
-      { cells: [10, 20, 30], highlight: [0, 2], dim: [1], pointers: {"prev": 0}, caption: "prev.next = cur.next: 10 now points straight to 30." },
-      { cells: [10, 30], pointers: {"head": 0}, caption: "20 is unreachable and gone. The list is 10 → 30." },
-    ],
+    "kind": "scene",
+    "title": "Deleting 20 from 10 → 20 → 30",
+    "frames": [
+      {
+        "caption": "Walk until `cur` is the node to delete (20). `prev` is just before it.",
+        "panels": [
+          {
+            "kind": "chain",
+            "id": "c",
+            "nodes": [
+              {
+                "v": 10,
+                "key": 10
+              },
+              {
+                "v": 20,
+                "key": 20,
+                "tone": "bad"
+              },
+              {
+                "v": 30,
+                "key": 30
+              }
+            ],
+            "title": "list",
+            "pointers": {
+              "prev": 0,
+              "cur": 1
+            }
+          }
+        ]
+      },
+      {
+        "caption": "`prev.next = cur.next`: 10 now points straight to 30, skipping 20.",
+        "panels": [
+          {
+            "kind": "chain",
+            "id": "c",
+            "nodes": [
+              {
+                "v": 10,
+                "key": 10,
+                "tone": "hi"
+              },
+              {
+                "v": 20,
+                "key": 20,
+                "tone": "dim"
+              },
+              {
+                "v": 30,
+                "key": 30
+              }
+            ],
+            "title": "list",
+            "pointers": {
+              "prev": 0,
+              "cur": 1
+            }
+          },
+          {
+            "kind": "note",
+            "id": "n",
+            "text": "10's arrow now skips over 20."
+          }
+        ]
+      },
+      {
+        "caption": "20 is unreachable and gone. The list is 10 → 30.",
+        "panels": [
+          {
+            "kind": "chain",
+            "id": "c",
+            "nodes": [
+              {
+                "v": 10,
+                "key": 10,
+                "tone": "ok"
+              },
+              {
+                "v": 30,
+                "key": 30,
+                "tone": "ok"
+              }
+            ],
+            "title": "list",
+            "pointers": {
+              "head": 0
+            }
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "Delete after `prev`: `prev.next = prev.next.next`, which is **O(1)**.",

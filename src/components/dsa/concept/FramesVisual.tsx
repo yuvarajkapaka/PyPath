@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Icon } from "@/components/ui/Icon";
-import type { ConceptVisual } from "@/data/dsa/content-types";
+import type { FramesConceptVisual } from "@/data/dsa/content-types";
 import { cn } from "@/lib/cn";
 
 /** A pre-scripted animation: a row of cells with highlights, dimmed cells and pointer arrows, frame by frame. */
-export function FramesVisual({ visual }: { visual: ConceptVisual }) {
+export function FramesVisual({ visual }: { visual: FramesConceptVisual }) {
   const reduce = useReducedMotion();
   const [i, setI] = useState(0);
   const [playing, setPlaying] = useState(false);

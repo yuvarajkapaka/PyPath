@@ -10,15 +10,203 @@ const content: ConceptContent = {
     "**Pruning** keeps it fast: stop a branch as soon as it can't succeed (the sum already exceeds the target, the queen is attacked, the letter doesn't match). The worst case is still exponential, but pruning cuts away most of the tree. For pure counting questions where the same state repeats, a memo or DP is better. That's Step 17.",
   ],
   visual: {
-    kind: "frames",
-    title: "Pick / not pick on [1, 2, 3]: building the subsets",
-    frames: [
-      { cells: ["1?", "2?", "3?"], pointers: {"i": 0}, caption: "Start with an empty subset. Decide about 1 first." },
-      { cells: ["1 ✓", "2?", "3?"], highlight: [0], pointers: {"i": 1}, caption: "Pick 1 and recurse: the subset is [1]. Now decide about 2." },
-      { cells: ["1 ✓", "2 ✓", "3 ✓"], highlight: [0, 1, 2], caption: "Keep picking: [1, 2, 3] is a leaf. Record it, then go back up." },
-      { cells: ["1 ✓", "2 ✓", "3 ✗"], highlight: [0, 1], caption: "Undo 3 (pop it) and take the 'not pick' branch: [1, 2]." },
-      { cells: ["1 ✗", "2?", "3?"], dim: [0], pointers: {"i": 1}, caption: "Much later we undo 1 too and explore everything without it. 2 choices × 3 items = 8 leaves = 8 subsets." },
-    ],
+    "kind": "scene",
+    "title": "Pick / not pick on [1, 2, 3]: building the subsets",
+    "frames": [
+      {
+        "caption": "Start with an empty subset at the root. Each level decides one item: pick it (+) or not (−).",
+        "panels": [
+          {
+            "kind": "tree",
+            "id": "t",
+            "nodes": [
+              "{}",
+              "+1",
+              "−1"
+            ],
+            "title": "choices",
+            "hi": [
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Pick 1 and recurse: the subset is [1]. Now decide about 2.",
+        "panels": [
+          {
+            "kind": "tree",
+            "id": "t",
+            "nodes": [
+              "{}",
+              "+1",
+              "−1",
+              "+2",
+              "−2",
+              "+2",
+              "−2"
+            ],
+            "title": "choices",
+            "hi": [
+              1,
+              3
+            ],
+            "dim": [
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Keep picking: [1, 2, 3] is a leaf. Record it, then go back up.",
+        "panels": [
+          {
+            "kind": "tree",
+            "id": "t",
+            "nodes": [
+              "{}",
+              "+1",
+              "−1",
+              "+2",
+              "−2",
+              "+2",
+              "−2",
+              "+3",
+              "−3",
+              "+3",
+              "−3",
+              "+3",
+              "−3",
+              "+3",
+              "−3"
+            ],
+            "title": "choices",
+            "ok": [
+              7
+            ],
+            "hi": [
+              0,
+              1,
+              3
+            ],
+            "dim": [
+              2,
+              4,
+              5,
+              6,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "labels": {
+              "7": "[1,2,3]"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Undo 3 (pop it) and take the 'not pick' branch: [1, 2]. This undo step is the backtracking.",
+        "panels": [
+          {
+            "kind": "tree",
+            "id": "t",
+            "nodes": [
+              "{}",
+              "+1",
+              "−1",
+              "+2",
+              "−2",
+              "+2",
+              "−2",
+              "+3",
+              "−3",
+              "+3",
+              "−3",
+              "+3",
+              "−3",
+              "+3",
+              "−3"
+            ],
+            "title": "choices",
+            "ok": [
+              7,
+              8
+            ],
+            "hi": [
+              0,
+              1,
+              3
+            ],
+            "dim": [
+              2,
+              5,
+              6,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "labels": {
+              "7": "[1,2,3]",
+              "8": "[1,2]"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Exploring every branch gives 2 choices × 3 items = 2³ = 8 leaves, one per subset.",
+        "panels": [
+          {
+            "kind": "tree",
+            "id": "t",
+            "nodes": [
+              "{}",
+              "+1",
+              "−1",
+              "+2",
+              "−2",
+              "+2",
+              "−2",
+              "+3",
+              "−3",
+              "+3",
+              "−3",
+              "+3",
+              "−3",
+              "+3",
+              "−3"
+            ],
+            "title": "choices",
+            "ok": [
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "labels": {
+              "7": "[1,2,3]",
+              "8": "[1,2]",
+              "9": "[1,3]",
+              "10": "[1]",
+              "11": "[2,3]",
+              "12": "[2]",
+              "13": "[3]",
+              "14": "[]"
+            }
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "Every backtracking function has: a **base case** (record a finished answer), a loop or pick/not-pick over **choices**, and an **undo** after each recursive call.",

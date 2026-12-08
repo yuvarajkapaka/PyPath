@@ -10,13 +10,110 @@ const content: ConceptContent = {
     "Before the head: `new.next = head; head.prev = new; return new`. After the tail: `tail.next = new; new.prev = tail`.",
   ],
   visual: {
-    kind: "frames",
-    title: "Inserting 5 between 4 and 6",
-    frames: [
-      { cells: [4, 6], pointers: {"a": 0, "b": 1}, caption: "a = 4 and b = 6 are neighbours." },
-      { cells: [4, 5, 6], highlight: [1], pointers: {"a": 0, "new": 1, "b": 2}, caption: "new.prev = a and new.next = b. Nothing points to 5 yet." },
-      { cells: [4, 5, 6], highlight: [0, 2], pointers: {"a": 0, "new": 1, "b": 2}, caption: "a.next = new and b.prev = new. Now 4 ⇄ 5 ⇄ 6." },
-    ],
+    "kind": "scene",
+    "title": "Inserting 5 between 4 and 6",
+    "frames": [
+      {
+        "caption": "a = 4 and b = 6 are neighbours.",
+        "panels": [
+          {
+            "kind": "chain",
+            "id": "c",
+            "nodes": [
+              {
+                "v": 4,
+                "key": 4
+              },
+              {
+                "v": 6,
+                "key": 6
+              }
+            ],
+            "title": "doubly linked list",
+            "doubly": true,
+            "pointers": {
+              "a": 0,
+              "b": 1
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Set the new node's own links first: `new.prev = a` and `new.next = b`. Nothing points to 5 yet.",
+        "panels": [
+          {
+            "kind": "chain",
+            "id": "c",
+            "nodes": [
+              {
+                "v": 4,
+                "key": 4
+              },
+              {
+                "v": 6,
+                "key": 6
+              }
+            ],
+            "title": "doubly linked list",
+            "doubly": true,
+            "pointers": {
+              "a": 0,
+              "b": 1
+            }
+          },
+          {
+            "kind": "flow",
+            "id": "n",
+            "steps": [
+              {
+                "label": "4",
+                "tone": "dim"
+              },
+              {
+                "label": "← prev · 5 · next →",
+                "tone": "hi"
+              },
+              {
+                "label": "6",
+                "tone": "dim"
+              }
+            ],
+            "title": "new node"
+          }
+        ]
+      },
+      {
+        "caption": "Then `a.next = new` and `b.prev = new`. Now 4 ⇄ 5 ⇄ 6, consistent both ways.",
+        "panels": [
+          {
+            "kind": "chain",
+            "id": "c",
+            "nodes": [
+              {
+                "v": 4,
+                "key": 4
+              },
+              {
+                "v": 5,
+                "key": 5,
+                "tone": "ok"
+              },
+              {
+                "v": 6,
+                "key": 6
+              }
+            ],
+            "title": "doubly linked list",
+            "doubly": true,
+            "pointers": {
+              "a": 0,
+              "new": 1,
+              "b": 2
+            }
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "Four pointers: `new.prev`, `new.next`, `a.next`, `b.prev`.",

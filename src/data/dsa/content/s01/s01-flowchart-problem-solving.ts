@@ -10,14 +10,127 @@ const content: ConceptContent = {
     "A loop in a flowchart is an arrow that goes back to an earlier diamond: *'is there another item? yes → process it → back to the question'*.",
   ],
   visual: {
-    kind: "frames",
-    title: "Sum the digits of 472 with a loop",
-    frames: [
-      { cells: [472, 0], pointers: {"n": 0, "total": 1}, caption: "Start: n = 472, total = 0. Decision: is n > 0? Yes." },
-      { cells: [47, 2], highlight: [1], pointers: {"n": 0, "total": 1}, caption: "Add the last digit (2) to total, drop it from n. Loop back." },
-      { cells: [4, 9], highlight: [1], pointers: {"n": 0, "total": 1}, caption: "n > 0? Yes. Add 7, so total = 9. n becomes 4. Loop back." },
-      { cells: [0, 13], highlight: [1], pointers: {"n": 0, "total": 1}, caption: "Add 4: total = 13, n = 0. n > 0? No, so exit the loop and print 13." },
-    ],
+    "kind": "scene",
+    "title": "Sum the digits of 472 with a loop",
+    "frames": [
+      {
+        "caption": "Start: n = 472, total = 0. Decision: is n > 0? Yes.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "n, total = 472, 0\nwhile n > 0:\n    total += n % 10\n    n //= 10\nprint(total)",
+            "line": 2
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "n",
+                "value": 472
+              },
+              {
+                "name": "total",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Add the last digit (472 % 10 = 2) to total, drop it from n with `//= 10`. Loop back.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "n, total = 472, 0\nwhile n > 0:\n    total += n % 10\n    n //= 10\nprint(total)",
+            "line": 4
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "n",
+                "value": 47,
+                "tone": "hi"
+              },
+              {
+                "name": "total",
+                "value": 2,
+                "tone": "hi"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "n > 0? Yes. Add 7, so total = 9. n becomes 4. Loop back.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "n, total = 472, 0\nwhile n > 0:\n    total += n % 10\n    n //= 10\nprint(total)",
+            "line": 4
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "n",
+                "value": 4,
+                "tone": "hi"
+              },
+              {
+                "name": "total",
+                "value": 9,
+                "tone": "hi"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Add 4: total = 13, n = 0. n > 0? No, so exit the loop and print 13.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "n, total = 472, 0\nwhile n > 0:\n    total += n % 10\n    n //= 10\nprint(total)",
+            "line": 5
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "n",
+                "value": 0
+              },
+              {
+                "name": "total",
+                "value": 13,
+                "tone": "ok"
+              }
+            ]
+          },
+          {
+            "kind": "output",
+            "id": "o",
+            "title": "Output",
+            "lines": [
+              "13"
+            ]
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "Every algorithm is built from **sequence**, **selection** (if/else) and **repetition** (loops).",

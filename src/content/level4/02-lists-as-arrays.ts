@@ -1,4 +1,5 @@
 import type { Lesson } from "../types.ts";
+import VISUALS from "./visuals.ts";
 
 const lesson: Lesson = {
   id: "dsa-lists-arrays",
@@ -8,6 +9,8 @@ const lesson: Lesson = {
   glyph: "[i]",
   topic: "Arrays",
   minutes: 14,
+
+  visual: VISUALS["dsa-lists-arrays"],
 
   idea: {
     text: [

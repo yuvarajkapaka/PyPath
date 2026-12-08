@@ -10,14 +10,99 @@ const content: ConceptContent = {
     "Extra parameters like `i`, `left`/`right` or `acc` are how you recurse over lists and strings without slicing them (slices copy, costing O(n) per call).",
   ],
   visual: {
-    kind: "frames",
-    title: "Parameterised: sum 1..3 with an accumulator",
-    frames: [
-      { cells: ["i=3", "acc=0"], highlight: [0], caption: "Call total(3, 0)." },
-      { cells: ["i=2", "acc=3"], highlight: [1], caption: "Add 3 to acc and pass it on: total(2, 3)." },
-      { cells: ["i=1", "acc=5"], highlight: [1], caption: "total(1, 5)." },
-      { cells: ["i=0", "acc=6"], highlight: [1], caption: "Base case i == 0: return acc = 6. The answer was carried down." },
-    ],
+    "kind": "scene",
+    "title": "Parameterised: sum 1..3 with an accumulator",
+    "frames": [
+      {
+        "caption": "Call total(3, 0). The running sum travels **down** in the `acc` parameter.",
+        "panels": [
+          {
+            "kind": "stack",
+            "id": "s",
+            "title": "Call stack",
+            "items": [
+              {
+                "label": "total(3, 0)",
+                "detail": "i = 3, acc = 0"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Add 3 to acc and pass it on: total(2, 3).",
+        "panels": [
+          {
+            "kind": "stack",
+            "id": "s",
+            "title": "Call stack",
+            "items": [
+              {
+                "label": "total(2, 3)",
+                "detail": "i = 2, acc = 3"
+              },
+              {
+                "label": "total(3, 0)",
+                "tone": "none"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "total(1, 5).",
+        "panels": [
+          {
+            "kind": "stack",
+            "id": "s",
+            "title": "Call stack",
+            "items": [
+              {
+                "label": "total(1, 5)",
+                "detail": "i = 1, acc = 5"
+              },
+              {
+                "label": "total(2, 3)",
+                "tone": "none"
+              },
+              {
+                "label": "total(3, 0)",
+                "tone": "none"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Base case i == 0: return acc = 6. The answer was carried down; the callers just pass it back up.",
+        "panels": [
+          {
+            "kind": "stack",
+            "id": "s",
+            "title": "Call stack",
+            "items": [
+              {
+                "label": "total(0, 6)",
+                "detail": "base case → 6",
+                "tone": "ok"
+              },
+              {
+                "label": "total(1, 5)",
+                "tone": "none"
+              },
+              {
+                "label": "total(2, 3)",
+                "tone": "none"
+              },
+              {
+                "label": "total(3, 0)",
+                "tone": "none"
+              }
+            ]
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "**Parameterised** recursion passes the running answer down; the base case returns it.",

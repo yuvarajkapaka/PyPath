@@ -1,4 +1,5 @@
 import type { Lesson } from "../types.ts";
+import VISUALS from "./visuals.ts";
 
 const lesson: Lesson = {
   id: "dsa-hash-maps",
@@ -8,6 +9,8 @@ const lesson: Lesson = {
   glyph: "{k: v}",
   topic: "Hashing",
   minutes: 15,
+
+  visual: VISUALS["dsa-hash-maps"],
 
   idea: {
     text: [

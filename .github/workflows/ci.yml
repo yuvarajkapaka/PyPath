@@ -32,6 +32,8 @@ jobs:
         run: npm run typecheck
       - name: DSA roadmap matches the sheet
         run: npm run check:roadmap
+      - name: Lesson and concept visuals are valid
+        run: npm run check:visuals
       - name: Lesson, challenge and playground solutions (Pyodide)
         run: npm run verify
       - name: Production build

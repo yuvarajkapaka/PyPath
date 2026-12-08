@@ -11,14 +11,171 @@ const content: ConceptContent = {
     "You can even build one from the other: a queue from two stacks, or a stack from a queue by rotating it. These puzzles test whether you really understand the order each structure gives.",
   ],
   visual: {
-    kind: "frames",
-    title: "push 1, 2, 3 then pop, on a stack",
-    frames: [
-      { cells: [1], highlight: [0], caption: "push(1): the stack is [1]." },
-      { cells: [1, 2], highlight: [1], caption: "push(2): 2 sits on top." },
-      { cells: [1, 2, 3], highlight: [2], caption: "push(3): 3 is the top." },
-      { cells: [1, 2], highlight: [1], caption: "pop() returns 3, the last one in. A queue would have returned 1." },
-    ],
+    "kind": "scene",
+    "title": "push 1, 2, 3 then pop: stack vs queue",
+    "frames": [
+      {
+        "caption": "push(1). A stack adds on top; a queue adds at the back.",
+        "panels": [
+          {
+            "kind": "stack",
+            "id": "s",
+            "title": "stack",
+            "items": [
+              {
+                "label": "1"
+              }
+            ]
+          },
+          {
+            "kind": "row",
+            "id": "q",
+            "cells": [
+              1
+            ],
+            "title": "queue",
+            "indexes": false,
+            "keys": [
+              1
+            ],
+            "pointers": {
+              "front": 0
+            }
+          }
+        ]
+      },
+      {
+        "caption": "push(2).",
+        "panels": [
+          {
+            "kind": "stack",
+            "id": "s",
+            "title": "stack",
+            "items": [
+              {
+                "label": "2"
+              },
+              {
+                "label": "1",
+                "tone": "none"
+              }
+            ]
+          },
+          {
+            "kind": "row",
+            "id": "q",
+            "cells": [
+              1,
+              2
+            ],
+            "title": "queue",
+            "indexes": false,
+            "keys": [
+              1,
+              2
+            ],
+            "pointers": {
+              "front": 0
+            }
+          }
+        ]
+      },
+      {
+        "caption": "push(3): 3 is the top of the stack and the back of the queue.",
+        "panels": [
+          {
+            "kind": "stack",
+            "id": "s",
+            "title": "stack",
+            "items": [
+              {
+                "label": "3"
+              },
+              {
+                "label": "2",
+                "tone": "none"
+              },
+              {
+                "label": "1",
+                "tone": "none"
+              }
+            ]
+          },
+          {
+            "kind": "row",
+            "id": "q",
+            "cells": [
+              1,
+              2,
+              3
+            ],
+            "title": "queue",
+            "indexes": false,
+            "keys": [
+              1,
+              2,
+              3
+            ],
+            "pointers": {
+              "front": 0
+            }
+          }
+        ]
+      },
+      {
+        "caption": "pop(): the stack returns 3, the **last** one in (LIFO). The queue returns 1, the **first** one in (FIFO).",
+        "panels": [
+          {
+            "kind": "stack",
+            "id": "s",
+            "title": "stack",
+            "items": [
+              {
+                "label": "2"
+              },
+              {
+                "label": "1",
+                "tone": "none"
+              }
+            ]
+          },
+          {
+            "kind": "row",
+            "id": "q",
+            "cells": [
+              2,
+              3
+            ],
+            "title": "queue",
+            "indexes": false,
+            "keys": [
+              2,
+              3
+            ],
+            "pointers": {
+              "front": 0
+            }
+          },
+          {
+            "kind": "table",
+            "id": "t",
+            "rows": [
+              {
+                "k": "stack.pop()",
+                "v": 3,
+                "tone": "ok"
+              },
+              {
+                "k": "queue.popleft()",
+                "v": 1,
+                "tone": "ok"
+              }
+            ],
+            "title": "returned"
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "Stack = LIFO; queue = FIFO.",

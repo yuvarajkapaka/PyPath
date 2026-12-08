@@ -1,4 +1,5 @@
 import type { Lesson } from "../types.ts";
+import VISUALS from "./visuals.ts";
 
 const lesson: Lesson = {
   id: "comprehensions",
@@ -9,6 +10,8 @@ const lesson: Lesson = {
   topic: "Collections",
   minutes: 15,
   depth: "full",
+
+  visual: VISUALS["comprehensions"],
 
   idea: {
     text: [

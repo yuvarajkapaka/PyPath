@@ -15,6 +15,7 @@ import { celebrateStepIfCleared, xpFor } from "@/lib/dsa";
 import { burst } from "@/lib/confetti";
 import { ExternalLinks, ItemHeader, PrevNext } from "@/components/dsa/problem/ItemHeader";
 import { FramesVisual } from "./FramesVisual";
+import { SceneVisual } from "@/components/visual/SceneVisual";
 import { Link } from "react-router";
 import { ButtonLink } from "@/components/ui/Button";
 import { DifficultyPill, StatusIcon } from "@/components/dsa/bits";
@@ -90,7 +91,7 @@ export function ConceptView({ item, content, primer }: { item: DsaItem; content:
 
       {content.visual && (
         <Block title="See it happen" icon="eye">
-          <FramesVisual visual={content.visual} />
+          {content.visual.kind === "scene" ? <SceneVisual visual={content.visual} tone="dsa" /> : <FramesVisual visual={content.visual} />}
         </Block>
       )}
 

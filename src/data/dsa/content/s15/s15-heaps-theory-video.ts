@@ -12,14 +12,156 @@ const content: ConceptContent = {
     "Python's `heapq` module is a min-heap on a list: `heappush`, `heappop`, `heapify`, and `nlargest`/`nsmallest`. For a max-heap, store negated values.",
   ],
   visual: {
-    kind: "frames",
-    title: "pushing 1 into the min-heap [2, 5, 3, 8]",
-    frames: [
-      { cells: [2, 5, 3, 8, 1], highlight: [4], caption: "Append 1 at the end (index 4). Its parent is index 1 (value 5)." },
-      { cells: [2, 1, 3, 8, 5], highlight: [1], caption: "1 < 5: swap. Now at index 1; its parent is index 0 (value 2)." },
-      { cells: [1, 2, 3, 8, 5], highlight: [0], caption: "1 < 2: swap. 1 is the new root: the minimum." },
-      { cells: [1, 2, 3, 8, 5], highlight: [0, 1, 2, 3, 4], caption: "Every parent ≤ its children again. Only 2 swaps for 5 items." },
-    ],
+    "kind": "scene",
+    "title": "Pushing 1 into the min-heap [2, 5, 3, 8]",
+    "frames": [
+      {
+        "caption": "Append 1 at the end (index 4). Its parent is index (4 − 1) // 2 = 1, value 5.",
+        "panels": [
+          {
+            "kind": "tree",
+            "id": "t",
+            "nodes": [
+              2,
+              5,
+              3,
+              8,
+              1
+            ],
+            "title": "heap",
+            "hi": [
+              4
+            ],
+            "bad": [
+              1
+            ]
+          },
+          {
+            "kind": "row",
+            "id": "r",
+            "cells": [
+              2,
+              5,
+              3,
+              8,
+              1
+            ],
+            "title": "the list",
+            "hi": [
+              4
+            ],
+            "bad": [
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "1 < 5: swap. Now at index 1; its parent is index 0 (value 2).",
+        "panels": [
+          {
+            "kind": "tree",
+            "id": "t",
+            "nodes": [
+              2,
+              1,
+              3,
+              8,
+              5
+            ],
+            "title": "heap",
+            "hi": [
+              1
+            ],
+            "bad": [
+              0
+            ]
+          },
+          {
+            "kind": "row",
+            "id": "r",
+            "cells": [
+              2,
+              1,
+              3,
+              8,
+              5
+            ],
+            "title": "the list",
+            "hi": [
+              1
+            ],
+            "bad": [
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "1 < 2: swap. 1 is the new root: the minimum.",
+        "panels": [
+          {
+            "kind": "tree",
+            "id": "t",
+            "nodes": [
+              1,
+              2,
+              3,
+              8,
+              5
+            ],
+            "title": "heap",
+            "ok": [
+              0
+            ]
+          },
+          {
+            "kind": "row",
+            "id": "r",
+            "cells": [
+              1,
+              2,
+              3,
+              8,
+              5
+            ],
+            "title": "the list",
+            "ok": [
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Every parent ≤ its children again. Only 2 swaps for 5 items: a push climbs at most the tree's height, O(log n).",
+        "panels": [
+          {
+            "kind": "tree",
+            "id": "t",
+            "nodes": [
+              1,
+              2,
+              3,
+              8,
+              5
+            ],
+            "title": "heap",
+            "ok": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "kind": "note",
+            "id": "n",
+            "text": "Parent of i: (i − 1) // 2. Children of i: 2i + 1 and 2i + 2."
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "Min-heap: parent ≤ children; the minimum sits at index 0.",

@@ -10,15 +10,301 @@ const content: ConceptContent = {
     "The same structure works on **bits**. Store each number as its 32 bits, highest bit first. To get the largest XOR with x, walk down from the top bit and at each level go to the child with the **opposite** bit if it exists, since a 1 in a high bit beats everything below it. Sorting the numbers and queries lets you insert only the numbers ≤ m before answering each query offline.",
   ],
   visual: {
-    kind: "frames",
-    title: "Inserting 'car', then searching 'cat'",
-    frames: [
-      { cells: ["root"], highlight: [0], caption: "An empty trie: just the root, with no children." },
-      { cells: ["root", "c", "a", "r*"], highlight: [1, 2, 3], caption: "Insert 'car': create c → a → r, and mark r as a word end (*)." },
-      { cells: ["root", "c", "a", "r*", "t*"], highlight: [4], caption: "Insert 'cat': c and a already exist; only t is new, and it's marked as an end." },
-      { cells: ["root", "c", "a", "r*", "t*"], highlight: [1, 2, 4], dim: [3], caption: "Search 'cat': follow c → a → t. The last node is marked, so 'cat' is stored. 3 steps, however big the trie is." },
-      { cells: ["root", "c", "a", "r*", "t*"], highlight: [1, 2], dim: [3, 4], caption: "starts_with('ca'): following c → a succeeds, so yes. search('ca') is False, because a isn't marked as an end." },
-    ],
+    "kind": "scene",
+    "title": "Inserting 'car' and 'cat', then searching",
+    "frames": [
+      {
+        "caption": "An empty trie: just the root, with no children.",
+        "panels": [
+          {
+            "kind": "graph",
+            "id": "g",
+            "nodes": [
+              {
+                "id": "•",
+                "x": 50,
+                "y": 0,
+                "label": "root",
+                "side": "right"
+              }
+            ],
+            "edges": [],
+            "title": "trie"
+          }
+        ]
+      },
+      {
+        "caption": "Insert 'car': create c → a → r, and mark r as a word end (*).",
+        "panels": [
+          {
+            "kind": "graph",
+            "id": "g",
+            "nodes": [
+              {
+                "id": "•",
+                "x": 50,
+                "y": 0,
+                "label": "root",
+                "side": "right"
+              },
+              {
+                "id": "c",
+                "x": 50,
+                "y": 33,
+                "tone": "hi"
+              },
+              {
+                "id": "a",
+                "x": 50,
+                "y": 66,
+                "tone": "hi"
+              },
+              {
+                "id": "r",
+                "x": 22,
+                "y": 100,
+                "tone": "ok",
+                "label": "end *",
+                "side": "left"
+              }
+            ],
+            "edges": [
+              {
+                "a": "•",
+                "b": "c"
+              },
+              {
+                "a": "c",
+                "b": "a"
+              },
+              {
+                "a": "a",
+                "b": "r"
+              }
+            ],
+            "title": "trie",
+            "directed": true
+          }
+        ]
+      },
+      {
+        "caption": "Insert 'cat': c and a already exist; only t is new, and it's marked as an end.",
+        "panels": [
+          {
+            "kind": "graph",
+            "id": "g",
+            "nodes": [
+              {
+                "id": "•",
+                "x": 50,
+                "y": 0,
+                "label": "root",
+                "side": "right"
+              },
+              {
+                "id": "c",
+                "x": 50,
+                "y": 33
+              },
+              {
+                "id": "a",
+                "x": 50,
+                "y": 66
+              },
+              {
+                "id": "r",
+                "x": 22,
+                "y": 100,
+                "label": "end *",
+                "side": "left"
+              },
+              {
+                "id": "t",
+                "x": 78,
+                "y": 100,
+                "tone": "ok",
+                "label": "end *",
+                "side": "right"
+              }
+            ],
+            "edges": [
+              {
+                "a": "•",
+                "b": "c"
+              },
+              {
+                "a": "c",
+                "b": "a"
+              },
+              {
+                "a": "a",
+                "b": "r"
+              },
+              {
+                "a": "a",
+                "b": "t",
+                "tone": "hi"
+              }
+            ],
+            "title": "trie",
+            "directed": true
+          }
+        ]
+      },
+      {
+        "caption": "Search 'cat': follow c → a → t. The last node is marked, so 'cat' is stored. 3 steps, however big the trie is.",
+        "panels": [
+          {
+            "kind": "graph",
+            "id": "g",
+            "nodes": [
+              {
+                "id": "•",
+                "x": 50,
+                "y": 0,
+                "label": "root",
+                "side": "right"
+              },
+              {
+                "id": "c",
+                "x": 50,
+                "y": 33,
+                "tone": "hi"
+              },
+              {
+                "id": "a",
+                "x": 50,
+                "y": 66,
+                "tone": "hi"
+              },
+              {
+                "id": "r",
+                "x": 22,
+                "y": 100,
+                "label": "end *",
+                "side": "left"
+              },
+              {
+                "id": "t",
+                "x": 78,
+                "y": 100,
+                "tone": "ok",
+                "label": "end *",
+                "side": "right"
+              }
+            ],
+            "edges": [
+              {
+                "a": "•",
+                "b": "c",
+                "tone": "hi"
+              },
+              {
+                "a": "c",
+                "b": "a",
+                "tone": "hi"
+              },
+              {
+                "a": "a",
+                "b": "r"
+              },
+              {
+                "a": "a",
+                "b": "t",
+                "tone": "hi"
+              }
+            ],
+            "title": "trie",
+            "directed": true
+          }
+        ]
+      },
+      {
+        "caption": "starts_with('ca'): following c → a succeeds, so yes. search('ca') is False, because a isn't marked as an end.",
+        "panels": [
+          {
+            "kind": "graph",
+            "id": "g",
+            "nodes": [
+              {
+                "id": "•",
+                "x": 50,
+                "y": 0,
+                "label": "root",
+                "side": "right"
+              },
+              {
+                "id": "c",
+                "x": 50,
+                "y": 33,
+                "tone": "hi"
+              },
+              {
+                "id": "a",
+                "x": 50,
+                "y": 66,
+                "tone": "bad",
+                "label": "not an end",
+                "side": "right"
+              },
+              {
+                "id": "r",
+                "x": 22,
+                "y": 100,
+                "label": "end *",
+                "side": "left"
+              },
+              {
+                "id": "t",
+                "x": 78,
+                "y": 100,
+                "label": "end *",
+                "side": "right"
+              }
+            ],
+            "edges": [
+              {
+                "a": "•",
+                "b": "c",
+                "tone": "hi"
+              },
+              {
+                "a": "c",
+                "b": "a",
+                "tone": "hi"
+              },
+              {
+                "a": "a",
+                "b": "r"
+              },
+              {
+                "a": "a",
+                "b": "t"
+              }
+            ],
+            "title": "trie",
+            "directed": true
+          },
+          {
+            "kind": "table",
+            "id": "t",
+            "rows": [
+              {
+                "k": "starts_with('ca')",
+                "v": "True",
+                "tone": "ok"
+              },
+              {
+                "k": "search('ca')",
+                "v": "False",
+                "tone": "bad"
+              }
+            ],
+            "title": "answers"
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "A node = `children` dict + an `end` flag (or counts). Insert and search are O(word length).",

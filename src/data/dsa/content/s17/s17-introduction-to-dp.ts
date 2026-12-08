@@ -12,14 +12,143 @@ const content: ConceptContent = {
     "**Space optimisation:** if state `i` only needs the last one or two states, keep just those in variables instead of a whole array.",
   ],
   visual: {
-    kind: "frames",
-    title: "Fibonacci, bottom-up",
-    frames: [
-      { cells: [0, 1, "?", "?", "?", "?"], highlight: [0, 1], caption: "Base cases: f(0) = 0, f(1) = 1." },
-      { cells: [0, 1, 1, "?", "?", "?"], highlight: [2], caption: "f(2) = f(1) + f(0) = 1." },
-      { cells: [0, 1, 1, 2, 3, "?"], highlight: [3, 4], caption: "Each new value only needs the two before it." },
-      { cells: [0, 1, 1, 2, 3, 5], highlight: [5], caption: "f(5) = 5 after 4 additions. Plain recursion would make 15 calls." },
-    ],
+    "kind": "scene",
+    "title": "Fibonacci: from repeated calls to a table",
+    "frames": [
+      {
+        "caption": "Plain recursion for f(5) makes 15 calls: the same subproblems again and again (red).",
+        "panels": [
+          {
+            "kind": "tree",
+            "id": "t",
+            "nodes": [
+              "f5",
+              "f4",
+              "f3",
+              "f3",
+              "f2",
+              "f2",
+              "f1",
+              "f2",
+              "f1",
+              "f1",
+              "f0",
+              "f1",
+              "f0"
+            ],
+            "title": "calls made by f(5)",
+            "bad": [
+              3,
+              5,
+              7
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Bottom-up DP fills a table instead. Base cases: f(0) = 0, f(1) = 1.",
+        "panels": [
+          {
+            "kind": "row",
+            "id": "r",
+            "cells": [
+              0,
+              1,
+              "?",
+              "?",
+              "?",
+              "?"
+            ],
+            "title": "dp",
+            "ok": [
+              0,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "f(2) = f(1) + f(0) = 1. Each new value only needs the two before it.",
+        "panels": [
+          {
+            "kind": "row",
+            "id": "r",
+            "cells": [
+              0,
+              1,
+              1,
+              "?",
+              "?",
+              "?"
+            ],
+            "title": "dp",
+            "hi": [
+              2
+            ],
+            "ok": [
+              0,
+              1
+            ],
+            "pointers": {
+              "i": 2
+            }
+          }
+        ]
+      },
+      {
+        "caption": "f(3) = 2, f(4) = 3.",
+        "panels": [
+          {
+            "kind": "row",
+            "id": "r",
+            "cells": [
+              0,
+              1,
+              1,
+              2,
+              3,
+              "?"
+            ],
+            "title": "dp",
+            "hi": [
+              4
+            ],
+            "pointers": {
+              "i": 4
+            }
+          }
+        ]
+      },
+      {
+        "caption": "f(5) = 5 after 4 additions: each subproblem solved exactly once. Only the last two values are ever needed, so O(1) space works too.",
+        "panels": [
+          {
+            "kind": "row",
+            "id": "r",
+            "cells": [
+              0,
+              1,
+              1,
+              2,
+              3,
+              5
+            ],
+            "title": "dp",
+            "ok": [
+              5
+            ],
+            "dim": [
+              0,
+              1,
+              2
+            ],
+            "pointers": {
+              "i": 5
+            }
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "DP = recursion + remembering answers.",

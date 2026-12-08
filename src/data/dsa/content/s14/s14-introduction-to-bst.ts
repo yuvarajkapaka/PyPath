@@ -11,14 +11,133 @@ const content: ConceptContent = {
     "The smallest value is the leftmost node; the largest is the rightmost. A node's **successor** is the smallest value bigger than it.",
   ],
   visual: {
-    kind: "frames",
-    title: "searching for 6 in [8, 3, 10, 1, 6]",
-    frames: [
-      { cells: [8, 3, 10, 1, 6], highlight: [0], caption: "Start at the root, 8. 6 < 8, so go left." },
-      { cells: [8, 3, 10, 1, 6], highlight: [1], caption: "At 3. 6 > 3, so go right." },
-      { cells: [8, 3, 10, 1, 6], highlight: [4], caption: "Found 6 after looking at 3 nodes; 10 and 1 were never checked." },
-      { cells: [1, 3, 6, 8, 10], highlight: [0, 1, 2, 3, 4], caption: "Inorder traversal of the same tree: sorted." },
-    ],
+    "kind": "scene",
+    "title": "Searching for 6 in a BST",
+    "frames": [
+      {
+        "caption": "In a BST, everything left of a node is smaller and everything right is bigger. Start at the root, 8. 6 < 8, so go left.",
+        "panels": [
+          {
+            "kind": "tree",
+            "id": "t",
+            "nodes": [
+              8,
+              3,
+              10,
+              1,
+              6
+            ],
+            "title": "BST",
+            "hi": [
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "At 3. 6 > 3, so go right. The whole subtree under 10 was skipped.",
+        "panels": [
+          {
+            "kind": "tree",
+            "id": "t",
+            "nodes": [
+              8,
+              3,
+              10,
+              1,
+              6
+            ],
+            "title": "BST",
+            "hi": [
+              1
+            ],
+            "dim": [
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Found 6 after looking at 3 nodes. 10 and 1 were never checked: O(height), not O(n).",
+        "panels": [
+          {
+            "kind": "tree",
+            "id": "t",
+            "nodes": [
+              8,
+              3,
+              10,
+              1,
+              6
+            ],
+            "title": "BST",
+            "ok": [
+              4
+            ],
+            "dim": [
+              2,
+              3
+            ],
+            "labels": {
+              "0": "1",
+              "1": "2",
+              "4": "3"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Inorder traversal of a BST visits the values in sorted order.",
+        "panels": [
+          {
+            "kind": "tree",
+            "id": "t",
+            "nodes": [
+              8,
+              3,
+              10,
+              1,
+              6
+            ],
+            "title": "BST",
+            "ok": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "labels": {
+              "3": "1st",
+              "1": "2nd",
+              "4": "3rd",
+              "0": "4th",
+              "2": "5th"
+            }
+          },
+          {
+            "kind": "row",
+            "id": "r",
+            "cells": [
+              1,
+              3,
+              6,
+              8,
+              10
+            ],
+            "title": "inorder",
+            "ok": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "indexes": false
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "Left subtree < node < right subtree, at every node.",

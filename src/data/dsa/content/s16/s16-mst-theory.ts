@@ -12,14 +12,318 @@ const content: ConceptContent = {
     "A **disjoint set union** (DSU) keeps a parent pointer per node. `find` walks to the root (with **path compression**), and `union` links the smaller tree under the larger (**union by size**). Together they make each operation nearly constant time.",
   ],
   visual: {
-    kind: "frames",
-    title: "Kruskal on edges A-B 1, B-C 2, A-C 3, C-D 4",
-    frames: [
-      { cells: ["A-B 1", "B-C 2", "A-C 3", "C-D 4"], highlight: [0], caption: "Cheapest edge A-B: different sets, take it." },
-      { cells: ["A-B 1", "B-C 2", "A-C 3", "C-D 4"], highlight: [1], caption: "B-C: C is new, take it. Now {A, B, C} is one set." },
-      { cells: ["A-B 1", "B-C 2", "A-C 3", "C-D 4"], dim: [2], caption: "A-C: A and C are already connected, so it would form a cycle. Skip." },
-      { cells: ["A-B 1", "B-C 2", "A-C 3", "C-D 4"], highlight: [0, 1, 3], caption: "C-D joins D. 3 edges for 4 nodes, total weight 7." },
-    ],
+    "kind": "scene",
+    "title": "Kruskal on 4 edges",
+    "frames": [
+      {
+        "caption": "Sort the edges by weight. Cheapest is A-B: A and B are in different sets, so take it.",
+        "panels": [
+          {
+            "kind": "graph",
+            "id": "g",
+            "nodes": [
+              {
+                "id": "A",
+                "x": 8,
+                "y": 15,
+                "tone": "hi"
+              },
+              {
+                "id": "B",
+                "x": 60,
+                "y": 15,
+                "tone": "hi"
+              },
+              {
+                "id": "C",
+                "x": 34,
+                "y": 85
+              },
+              {
+                "id": "D",
+                "x": 92,
+                "y": 85
+              }
+            ],
+            "edges": [
+              {
+                "a": "A",
+                "b": "B",
+                "w": 1,
+                "tone": "ok"
+              },
+              {
+                "a": "B",
+                "b": "C",
+                "w": 2
+              },
+              {
+                "a": "A",
+                "b": "C",
+                "w": 3
+              },
+              {
+                "a": "C",
+                "b": "D",
+                "w": 4
+              }
+            ],
+            "title": "graph"
+          },
+          {
+            "kind": "row",
+            "id": "e",
+            "cells": [
+              "A-B 1",
+              "B-C 2",
+              "A-C 3",
+              "C-D 4"
+            ],
+            "title": "edges, cheapest first",
+            "indexes": false,
+            "ok": [
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "B-C: C is new, take it. Now {A, B, C} is one set.",
+        "panels": [
+          {
+            "kind": "graph",
+            "id": "g",
+            "nodes": [
+              {
+                "id": "A",
+                "x": 8,
+                "y": 15,
+                "tone": "hi"
+              },
+              {
+                "id": "B",
+                "x": 60,
+                "y": 15,
+                "tone": "hi"
+              },
+              {
+                "id": "C",
+                "x": 34,
+                "y": 85,
+                "tone": "hi"
+              },
+              {
+                "id": "D",
+                "x": 92,
+                "y": 85
+              }
+            ],
+            "edges": [
+              {
+                "a": "A",
+                "b": "B",
+                "w": 1,
+                "tone": "ok"
+              },
+              {
+                "a": "B",
+                "b": "C",
+                "w": 2,
+                "tone": "ok"
+              },
+              {
+                "a": "A",
+                "b": "C",
+                "w": 3
+              },
+              {
+                "a": "C",
+                "b": "D",
+                "w": 4
+              }
+            ],
+            "title": "graph"
+          },
+          {
+            "kind": "row",
+            "id": "e",
+            "cells": [
+              "A-B 1",
+              "B-C 2",
+              "A-C 3",
+              "C-D 4"
+            ],
+            "title": "edges, cheapest first",
+            "indexes": false,
+            "ok": [
+              0,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "A-C: A and C are already connected, so it would form a cycle. Skip it.",
+        "panels": [
+          {
+            "kind": "graph",
+            "id": "g",
+            "nodes": [
+              {
+                "id": "A",
+                "x": 8,
+                "y": 15,
+                "tone": "hi"
+              },
+              {
+                "id": "B",
+                "x": 60,
+                "y": 15,
+                "tone": "hi"
+              },
+              {
+                "id": "C",
+                "x": 34,
+                "y": 85,
+                "tone": "hi"
+              },
+              {
+                "id": "D",
+                "x": 92,
+                "y": 85
+              }
+            ],
+            "edges": [
+              {
+                "a": "A",
+                "b": "B",
+                "w": 1,
+                "tone": "ok"
+              },
+              {
+                "a": "B",
+                "b": "C",
+                "w": 2,
+                "tone": "ok"
+              },
+              {
+                "a": "A",
+                "b": "C",
+                "w": 3,
+                "tone": "bad"
+              },
+              {
+                "a": "C",
+                "b": "D",
+                "w": 4
+              }
+            ],
+            "title": "graph"
+          },
+          {
+            "kind": "row",
+            "id": "e",
+            "cells": [
+              "A-B 1",
+              "B-C 2",
+              "A-C 3",
+              "C-D 4"
+            ],
+            "title": "edges, cheapest first",
+            "indexes": false,
+            "ok": [
+              0,
+              1
+            ],
+            "bad": [
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "C-D joins D. 3 edges for 4 nodes, total weight 1 + 2 + 4 = 7. That's the minimum spanning tree.",
+        "panels": [
+          {
+            "kind": "graph",
+            "id": "g",
+            "nodes": [
+              {
+                "id": "A",
+                "x": 8,
+                "y": 15,
+                "tone": "ok"
+              },
+              {
+                "id": "B",
+                "x": 60,
+                "y": 15,
+                "tone": "ok"
+              },
+              {
+                "id": "C",
+                "x": 34,
+                "y": 85,
+                "tone": "ok"
+              },
+              {
+                "id": "D",
+                "x": 92,
+                "y": 85,
+                "tone": "ok"
+              }
+            ],
+            "edges": [
+              {
+                "a": "A",
+                "b": "B",
+                "w": 1,
+                "tone": "ok"
+              },
+              {
+                "a": "B",
+                "b": "C",
+                "w": 2,
+                "tone": "ok"
+              },
+              {
+                "a": "A",
+                "b": "C",
+                "w": 3,
+                "tone": "dim"
+              },
+              {
+                "a": "C",
+                "b": "D",
+                "w": 4,
+                "tone": "ok"
+              }
+            ],
+            "title": "graph"
+          },
+          {
+            "kind": "row",
+            "id": "e",
+            "cells": [
+              "A-B 1",
+              "B-C 2",
+              "A-C 3",
+              "C-D 4"
+            ],
+            "title": "edges, cheapest first",
+            "indexes": false,
+            "ok": [
+              0,
+              1,
+              3
+            ],
+            "dim": [
+              2
+            ]
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "A spanning tree of n nodes has n − 1 edges and no cycles.",

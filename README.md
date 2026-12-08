@@ -3,7 +3,7 @@
 Learn Python from your first `print()` to decorators and generators, right in the browser. Real Python runs on the page (Pyodide), so there is nothing to install.
 
 - **35 lessons in 3 levels** (Basics, Intermediate, Advanced). Each level ends with a project.
-- **Every lesson has 6 parts:** the idea, a live example, key points and one common mistake, predict the output, 3 exercises with hints, and a quiz.
+- **Every lesson has 6 parts:** the idea (with a step-by-step **Picture it** visual), a live example, key points and one common mistake, predict the output, 3 exercises with hints, and a quiz.
 - **Practice arena:** 18 challenges you can filter by level, difficulty, topic and status.
 - **Playground:** a free editor with 10 examples, your own saved snippets, `input()` support, and a `.py` download.
 - **Visualize mode:** step through any program line by line and watch its variables change.
@@ -64,7 +64,8 @@ scripts/
 
 1. Copy a file in `src/content/level1/` (or level2/3) and fill in the `Lesson` fields. The comments in `src/content/types.ts` explain each part.
 2. Import it in `src/content/lessons.ts` and add it to its level's list. The position in the list is its position on the map, and a lesson unlocks once all 3 exercises of the lesson before it are solved. `npm run dev` and `npm run build` then regenerate `src/content/catalog.ts` (titles and map info only, so the first page load stays small; each lesson's content loads when opened). Run `npm run gen:catalog` yourself if the dev server is already running.
-3. Run `npm run verify -- --only your-lesson-id`.
+3. Add its **Picture it** visual to that level's `visuals.ts` (keyed by lesson id) and set `visual: VISUALS["your-lesson-id"]` in the lesson file. A visual is 3–8 frames; each frame is a caption plus panels (variables, list cells with pointers, tables, a call stack, code, output, linked lists, trees, graphs, grids, nested boxes, flows, notes). `src/content/visual.ts` documents every panel kind.
+4. Run `npm run verify -- --only your-lesson-id` and `npm run check:visuals` (every lesson must have a valid visual: indexes, pointers and edges in range).
 
 The verifier imports the content straight from TypeScript and runs it all through Pyodide in Node. It checks that:
 
@@ -78,7 +79,7 @@ Use `--verbose` to see each run. Run it before you ship any content change.
 
 The `/dsa` metro map follows Striver's A2Z DSA sheet step by step, in Python. It opens after Python Level 1 and the "Python for DSA" level, or after the 10-question quick test.
 
-- **Concepts** teach an idea through a story, an animated visual, key points, common mistakes, a code template and a 3-question quiz.
+- **Concepts** teach an idea through a story, an animated visual (linked lists, stacks, trees, heaps and graphs are drawn as real diagrams), key points, common mistakes, a code template and a 3-question quiz.
 - **Problems** have tabs for the problem, 3 hints, approaches (Brute → Better → Optimal, unlocked after 3 failed checks or a solve), Visualize and notes. **Interview mode** runs a 30- or 45-minute timer and hides the hints and solutions until you end it.
 - **The judge** runs hidden tests in the browser's Python, including big inputs with time limits, so a slow approach fails with "too slow" rather than passing.
 - **Revision:** every problem you solve comes back for review after 1, 3, 7 and 15 days. Solve it again to move it on; fail a review and its schedule starts over. After the 4th review it counts as mastered. The metro page shows what's due, your solves by difficulty, and recent submissions.

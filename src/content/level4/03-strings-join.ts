@@ -1,4 +1,5 @@
 import type { Lesson } from "../types.ts";
+import VISUALS from "./visuals.ts";
 
 const lesson: Lesson = {
   id: "dsa-strings-join",
@@ -8,6 +9,8 @@ const lesson: Lesson = {
   glyph: "\"\".join",
   topic: "Strings",
   minutes: 13,
+
+  visual: VISUALS["dsa-strings-join"],
 
   idea: {
     text: [

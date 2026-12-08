@@ -1,3 +1,4 @@
+import type { SceneVisual } from "../../content/visual.ts";
 /**
  * Content for one DSA problem or concept. One file per item: src/data/dsa/content/sNN/<id>.ts
  * Everything is written in PyPath's own words (never copied from takeuforward, LeetCode or GeeksforGeeks).
@@ -94,7 +95,10 @@ export interface VisualFrame {
   caption: string;
 }
 
-export interface ConceptVisual {
+export type ConceptVisual = FramesConceptVisual | SceneVisual;
+
+/** The original one-row animation. New visuals use the richer SceneVisual (src/content/visual.ts). */
+export interface FramesConceptVisual {
   kind: "frames";
   title: string;
   frames: VisualFrame[];

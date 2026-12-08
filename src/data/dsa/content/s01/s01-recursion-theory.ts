@@ -10,14 +10,105 @@ const content: ConceptContent = {
     "To write one, trust the smaller call. Assume `f(n - 1)` already works, and ask how to get `f(n)` from it. This 'leap of faith' is the key skill for trees, backtracking and dynamic programming later.",
   ],
   visual: {
-    kind: "frames",
-    title: "The call stack for factorial(3)",
-    frames: [
-      { cells: ["f(3)", "", "", ""], highlight: [0], caption: "factorial(3) needs factorial(2), so it waits." },
-      { cells: ["f(3)", "f(2)", "f(1)", ""], highlight: [2], caption: "The stack grows: f(3) → f(2) → f(1). f(1) is the base case: it returns 1." },
-      { cells: ["f(3)", "f(2) = 2", "", ""], highlight: [1], dim: [2], caption: "f(2) gets its answer: 2 × 1 = 2, and returns it." },
-      { cells: ["f(3) = 6", "", "", ""], highlight: [0], caption: "f(3) = 3 × 2 = 6. The stack is empty again." },
-    ],
+    "kind": "scene",
+    "title": "The call stack for factorial(3)",
+    "frames": [
+      {
+        "caption": "factorial(3) needs factorial(2), so it waits on the stack.",
+        "panels": [
+          {
+            "kind": "stack",
+            "id": "s",
+            "title": "Call stack",
+            "items": [
+              {
+                "label": "f(2)",
+                "detail": "n = 2"
+              },
+              {
+                "label": "f(3)",
+                "detail": "waiting: 3 × ?",
+                "tone": "none"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "The stack grows: f(3) → f(2) → f(1). f(1) is the base case: it returns 1.",
+        "panels": [
+          {
+            "kind": "stack",
+            "id": "s",
+            "title": "Call stack",
+            "items": [
+              {
+                "label": "f(1)",
+                "detail": "base case → 1",
+                "tone": "ok"
+              },
+              {
+                "label": "f(2)",
+                "detail": "waiting: 2 × ?",
+                "tone": "none"
+              },
+              {
+                "label": "f(3)",
+                "detail": "waiting: 3 × ?",
+                "tone": "none"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "f(1) is popped. f(2) gets its answer: 2 × 1 = 2, and returns it.",
+        "panels": [
+          {
+            "kind": "stack",
+            "id": "s",
+            "title": "Call stack",
+            "items": [
+              {
+                "label": "f(2)",
+                "detail": "2 × 1 = 2",
+                "tone": "ok"
+              },
+              {
+                "label": "f(3)",
+                "detail": "waiting: 3 × ?",
+                "tone": "none"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "f(3) = 3 × 2 = 6. The stack is empty again.",
+        "panels": [
+          {
+            "kind": "stack",
+            "id": "s",
+            "title": "Call stack",
+            "items": [
+              {
+                "label": "f(3)",
+                "detail": "3 × 2 = 6",
+                "tone": "ok"
+              }
+            ]
+          },
+          {
+            "kind": "output",
+            "id": "o",
+            "title": "Result",
+            "lines": [
+              "6"
+            ]
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "Every recursive function needs a **base case** and a **recursive case** that moves towards it.",

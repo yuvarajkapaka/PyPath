@@ -1,3 +1,5 @@
+import type { SceneVisual } from "./visual.ts";
+
 /**
  * Lesson content types.
  *
@@ -68,6 +70,9 @@ export interface Lesson {
     text: string[];
     example: { title: string; text: string[] };
   };
+
+  /** "Picture it": a step-by-step picture of the idea, shown under it (see visual.ts). */
+  visual?: SceneVisual;
 
   /** 2. See it work: a live, editable example. */
   example: {

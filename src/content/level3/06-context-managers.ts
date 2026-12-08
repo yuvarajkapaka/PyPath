@@ -1,4 +1,5 @@
 import type { Lesson } from "../types.ts";
+import VISUALS from "./visuals.ts";
 
 const lesson: Lesson = {
   id: "context-managers",
@@ -9,6 +10,8 @@ const lesson: Lesson = {
   topic: "Resources",
   minutes: 14,
   depth: "outline",
+
+  visual: VISUALS["context-managers"],
 
   idea: {
     text: [

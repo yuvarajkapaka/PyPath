@@ -1,4 +1,5 @@
 import type { Lesson } from "../types.ts";
+import VISUALS from "./visuals.ts";
 
 const lesson: Lesson = {
   id: "dsa-grid-trap",
@@ -8,6 +9,8 @@ const lesson: Lesson = {
   glyph: "[[0]*m]",
   topic: "Grids",
   minutes: 14,
+
+  visual: VISUALS["dsa-grid-trap"],
 
   idea: {
     text: [

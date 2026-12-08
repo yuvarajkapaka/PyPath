@@ -12,14 +12,333 @@ const content: ConceptContent = {
     "A grid is a graph too: each cell is a node, joined to its 4 (or 8) neighbours.",
   ],
   visual: {
-    kind: "frames",
-    title: "BFS from node 0 on edges 0-1, 0-2, 1-3, 2-3, 3-4",
-    frames: [
-      { cells: [0, 1, 2, 3, 4], highlight: [0], caption: "Start at 0 (distance 0)." },
-      { cells: [0, 1, 2, 3, 4], highlight: [1, 2], caption: "Its neighbours 1 and 2 are at distance 1." },
-      { cells: [0, 1, 2, 3, 4], highlight: [3], caption: "3 is reached from 1 (and from 2, but it's already visited): distance 2." },
-      { cells: [0, 1, 2, 3, 4], highlight: [4], caption: "4 is next to 3: distance 3. Every node was queued exactly once." },
-    ],
+    "kind": "scene",
+    "title": "BFS from node 0",
+    "frames": [
+      {
+        "caption": "Start at 0 (distance 0). Put it in the queue.",
+        "panels": [
+          {
+            "kind": "graph",
+            "id": "g",
+            "nodes": [
+              {
+                "id": "0",
+                "x": 5,
+                "y": 50,
+                "tone": "hi",
+                "label": "d=0",
+                "side": "above"
+              },
+              {
+                "id": "1",
+                "x": 35,
+                "y": 10
+              },
+              {
+                "id": "2",
+                "x": 35,
+                "y": 90
+              },
+              {
+                "id": "3",
+                "x": 68,
+                "y": 50
+              },
+              {
+                "id": "4",
+                "x": 97,
+                "y": 50
+              }
+            ],
+            "edges": [
+              {
+                "a": "0",
+                "b": "1"
+              },
+              {
+                "a": "0",
+                "b": "2"
+              },
+              {
+                "a": "1",
+                "b": "3"
+              },
+              {
+                "a": "2",
+                "b": "3"
+              },
+              {
+                "a": "3",
+                "b": "4"
+              }
+            ],
+            "title": "graph"
+          },
+          {
+            "kind": "row",
+            "id": "q",
+            "cells": [
+              0
+            ],
+            "title": "queue",
+            "indexes": false
+          }
+        ]
+      },
+      {
+        "caption": "Take 0 out; its neighbours 1 and 2 are at distance 1. Queue them.",
+        "panels": [
+          {
+            "kind": "graph",
+            "id": "g",
+            "nodes": [
+              {
+                "id": "0",
+                "x": 5,
+                "y": 50,
+                "tone": "ok",
+                "label": "d=0",
+                "side": "above"
+              },
+              {
+                "id": "1",
+                "x": 35,
+                "y": 10,
+                "tone": "hi",
+                "label": "d=1",
+                "side": "above"
+              },
+              {
+                "id": "2",
+                "x": 35,
+                "y": 90,
+                "tone": "hi",
+                "label": "d=1",
+                "side": "below"
+              },
+              {
+                "id": "3",
+                "x": 68,
+                "y": 50
+              },
+              {
+                "id": "4",
+                "x": 97,
+                "y": 50
+              }
+            ],
+            "edges": [
+              {
+                "a": "0",
+                "b": "1",
+                "tone": "hi"
+              },
+              {
+                "a": "0",
+                "b": "2",
+                "tone": "hi"
+              },
+              {
+                "a": "1",
+                "b": "3"
+              },
+              {
+                "a": "2",
+                "b": "3"
+              },
+              {
+                "a": "3",
+                "b": "4"
+              }
+            ],
+            "title": "graph"
+          },
+          {
+            "kind": "row",
+            "id": "q",
+            "cells": [
+              1,
+              2
+            ],
+            "title": "queue",
+            "indexes": false
+          }
+        ]
+      },
+      {
+        "caption": "3 is reached from 1 (and from 2, but it's already visited, so it's not queued twice): distance 2.",
+        "panels": [
+          {
+            "kind": "graph",
+            "id": "g",
+            "nodes": [
+              {
+                "id": "0",
+                "x": 5,
+                "y": 50,
+                "tone": "ok",
+                "label": "d=0",
+                "side": "above"
+              },
+              {
+                "id": "1",
+                "x": 35,
+                "y": 10,
+                "tone": "ok",
+                "label": "d=1",
+                "side": "above"
+              },
+              {
+                "id": "2",
+                "x": 35,
+                "y": 90,
+                "tone": "ok",
+                "label": "d=1",
+                "side": "below"
+              },
+              {
+                "id": "3",
+                "x": 68,
+                "y": 50,
+                "tone": "hi",
+                "label": "d=2",
+                "side": "above"
+              },
+              {
+                "id": "4",
+                "x": 97,
+                "y": 50
+              }
+            ],
+            "edges": [
+              {
+                "a": "0",
+                "b": "1",
+                "tone": "ok"
+              },
+              {
+                "a": "0",
+                "b": "2",
+                "tone": "ok"
+              },
+              {
+                "a": "1",
+                "b": "3",
+                "tone": "hi"
+              },
+              {
+                "a": "2",
+                "b": "3",
+                "tone": "dim"
+              },
+              {
+                "a": "3",
+                "b": "4"
+              }
+            ],
+            "title": "graph"
+          },
+          {
+            "kind": "row",
+            "id": "q",
+            "cells": [
+              3
+            ],
+            "title": "queue",
+            "indexes": false
+          }
+        ]
+      },
+      {
+        "caption": "4 is next to 3: distance 3. Every node was queued exactly once: O(V + E).",
+        "panels": [
+          {
+            "kind": "graph",
+            "id": "g",
+            "nodes": [
+              {
+                "id": "0",
+                "x": 5,
+                "y": 50,
+                "tone": "ok",
+                "label": "d=0",
+                "side": "above"
+              },
+              {
+                "id": "1",
+                "x": 35,
+                "y": 10,
+                "tone": "ok",
+                "label": "d=1",
+                "side": "above"
+              },
+              {
+                "id": "2",
+                "x": 35,
+                "y": 90,
+                "tone": "ok",
+                "label": "d=1",
+                "side": "below"
+              },
+              {
+                "id": "3",
+                "x": 68,
+                "y": 50,
+                "tone": "ok",
+                "label": "d=2",
+                "side": "above"
+              },
+              {
+                "id": "4",
+                "x": 97,
+                "y": 50,
+                "tone": "ok",
+                "label": "d=3",
+                "side": "above"
+              }
+            ],
+            "edges": [
+              {
+                "a": "0",
+                "b": "1",
+                "tone": "ok"
+              },
+              {
+                "a": "0",
+                "b": "2",
+                "tone": "ok"
+              },
+              {
+                "a": "1",
+                "b": "3",
+                "tone": "ok"
+              },
+              {
+                "a": "2",
+                "b": "3",
+                "tone": "dim"
+              },
+              {
+                "a": "3",
+                "b": "4",
+                "tone": "ok"
+              }
+            ],
+            "title": "graph"
+          },
+          {
+            "kind": "row",
+            "id": "q",
+            "cells": [
+              "empty"
+            ],
+            "title": "queue",
+            "indexes": false
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "Nodes + edges; edges can be directed and/or weighted.",

@@ -10,13 +10,91 @@ const content: ConceptContent = {
     "The price: twice the links to keep correct. Every insert or delete touches up to four pointers, and `dll_to_array` checks every `prev` for you.",
   ],
   visual: {
-    kind: "frames",
-    title: "Links in both directions",
-    frames: [
-      { cells: ["None", 1, 2, 3, "None"], highlight: [1], pointers: {"head": 1}, caption: "head = 1, and head.prev is None." },
-      { cells: ["None", 1, 2, 3, "None"], highlight: [2], pointers: {"cur": 2}, caption: "From 2, cur.prev is 1 and cur.next is 3." },
-      { cells: ["None", 1, 2, 3, "None"], highlight: [3], pointers: {"tail": 3}, caption: "tail = 3 and tail.next is None. You can walk back to the head with prev." },
-    ],
+    "kind": "scene",
+    "title": "Links in both directions",
+    "frames": [
+      {
+        "caption": "Each node has `prev` and `next`. `head = 1`, and `head.prev` is None.",
+        "panels": [
+          {
+            "kind": "chain",
+            "id": "c",
+            "nodes": [
+              {
+                "v": 1,
+                "tone": "hi"
+              },
+              {
+                "v": 2
+              },
+              {
+                "v": 3
+              }
+            ],
+            "title": "doubly linked list",
+            "doubly": true,
+            "pointers": {
+              "head": 0
+            }
+          }
+        ]
+      },
+      {
+        "caption": "From 2, `cur.prev` is 1 and `cur.next` is 3.",
+        "panels": [
+          {
+            "kind": "chain",
+            "id": "c",
+            "nodes": [
+              {
+                "v": 1,
+                "tone": "ok"
+              },
+              {
+                "v": 2,
+                "tone": "hi"
+              },
+              {
+                "v": 3,
+                "tone": "ok"
+              }
+            ],
+            "title": "doubly linked list",
+            "doubly": true,
+            "pointers": {
+              "cur": 1
+            }
+          }
+        ]
+      },
+      {
+        "caption": "`tail = 3` and `tail.next` is None. You can walk back to the head with `prev`.",
+        "panels": [
+          {
+            "kind": "chain",
+            "id": "c",
+            "nodes": [
+              {
+                "v": 1
+              },
+              {
+                "v": 2
+              },
+              {
+                "v": 3,
+                "tone": "hi"
+              }
+            ],
+            "title": "doubly linked list",
+            "doubly": true,
+            "pointers": {
+              "head": 0,
+              "tail": 2
+            }
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "Each node has `next` **and** `prev`.",

@@ -12,14 +12,178 @@ const content: ConceptContent = {
     "Here trees are written in **level order** with `None` for missing children, like `[1, 2, 3, None, 4]`. `build_tree(list)` makes one; `tree_to_list(root)` turns it back.",
   ],
   visual: {
-    kind: "frames",
-    title: "the tree [1, 2, 3, 4, 5] in level order",
-    frames: [
-      { cells: [1, 2, 3, 4, 5], highlight: [0], caption: "Index 0 is the root: 1." },
-      { cells: [1, 2, 3, 4, 5], highlight: [1, 2], caption: "Its children: 2 (left) and 3 (right)." },
-      { cells: [1, 2, 3, 4, 5], highlight: [3, 4], caption: "Then 2's children: 4 and 5. 3 has none, so it's a leaf." },
-      { cells: [4, 2, 5, 1, 3], highlight: [3], caption: "Inorder (left, node, right) visits 4, 2, 5, 1, 3." },
-    ],
+    "kind": "scene",
+    "title": "The tree [1, 2, 3, 4, 5] in level order",
+    "frames": [
+      {
+        "caption": "Index 0 is the root: 1.",
+        "panels": [
+          {
+            "kind": "tree",
+            "id": "t",
+            "nodes": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "title": "tree",
+            "hi": [
+              0
+            ],
+            "labels": {
+              "0": "root"
+            }
+          },
+          {
+            "kind": "row",
+            "id": "r",
+            "cells": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "title": "level order",
+            "hi": [
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Its children: 2 (left) and 3 (right).",
+        "panels": [
+          {
+            "kind": "tree",
+            "id": "t",
+            "nodes": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "title": "tree",
+            "hi": [
+              1,
+              2
+            ]
+          },
+          {
+            "kind": "row",
+            "id": "r",
+            "cells": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "title": "level order",
+            "hi": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Then 2's children: 4 and 5. 3 has none, so it's a **leaf** (so are 4 and 5).",
+        "panels": [
+          {
+            "kind": "tree",
+            "id": "t",
+            "nodes": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "title": "tree",
+            "hi": [
+              3,
+              4
+            ],
+            "labels": {
+              "2": "leaf",
+              "3": "leaf",
+              "4": "leaf"
+            }
+          },
+          {
+            "kind": "row",
+            "id": "r",
+            "cells": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "title": "level order",
+            "hi": [
+              3,
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Inorder (left, node, right) visits 4, 2, 5, 1, 3. The small numbers show the visit order.",
+        "panels": [
+          {
+            "kind": "tree",
+            "id": "t",
+            "nodes": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "title": "tree",
+            "ok": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "labels": {
+              "3": "1st",
+              "1": "2nd",
+              "4": "3rd",
+              "0": "4th",
+              "2": "5th"
+            }
+          },
+          {
+            "kind": "row",
+            "id": "r",
+            "cells": [
+              4,
+              2,
+              5,
+              1,
+              3
+            ],
+            "title": "inorder",
+            "ok": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "indexes": false
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "Each node: a value, `left`, `right`.",

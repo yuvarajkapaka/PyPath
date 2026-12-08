@@ -10,13 +10,116 @@ const content: ConceptContent = {
     "Inserting at position k means stopping at node k − 1. Again, a dummy node in front makes 'insert at position 1' like every other position.",
   ],
   visual: {
-    kind: "frames",
-    title: "Inserting 25 between 20 and 30",
-    frames: [
-      { cells: [10, 20, 30], highlight: [1], pointers: {"prev": 1}, caption: "Walk to the node before the insert point (20)." },
-      { cells: [10, 20, 25, 30], highlight: [2], pointers: {"prev": 1, "new": 2}, caption: "new.next = prev.next: 25 points to 30 first." },
-      { cells: [10, 20, 25, 30], highlight: [1, 2], pointers: {"prev": 1, "new": 2}, caption: "prev.next = new: 20 now points to 25. Done: 10 → 20 → 25 → 30." },
-    ],
+    "kind": "scene",
+    "title": "Inserting 25 between 20 and 30",
+    "frames": [
+      {
+        "caption": "Walk to the node **before** the insert point (20).",
+        "panels": [
+          {
+            "kind": "chain",
+            "id": "c",
+            "nodes": [
+              {
+                "v": 10,
+                "key": 10
+              },
+              {
+                "v": 20,
+                "key": 20,
+                "tone": "hi"
+              },
+              {
+                "v": 30,
+                "key": 30
+              }
+            ],
+            "title": "list",
+            "pointers": {
+              "prev": 1
+            }
+          }
+        ]
+      },
+      {
+        "caption": "`new.next = prev.next`: 25 points to 30 first, so we don't lose the rest of the list.",
+        "panels": [
+          {
+            "kind": "chain",
+            "id": "c",
+            "nodes": [
+              {
+                "v": 10,
+                "key": 10
+              },
+              {
+                "v": 20,
+                "key": 20,
+                "tone": "hi"
+              },
+              {
+                "v": 30,
+                "key": 30
+              }
+            ],
+            "title": "list",
+            "pointers": {
+              "prev": 1
+            }
+          },
+          {
+            "kind": "flow",
+            "id": "n",
+            "steps": [
+              {
+                "label": "new 25"
+              },
+              {
+                "label": "next →"
+              },
+              {
+                "label": "30",
+                "tone": "ok"
+              }
+            ],
+            "title": "the new node"
+          }
+        ]
+      },
+      {
+        "caption": "`prev.next = new`: 20 now points to 25. Done: 10 → 20 → 25 → 30. Only two arrows changed: O(1).",
+        "panels": [
+          {
+            "kind": "chain",
+            "id": "c",
+            "nodes": [
+              {
+                "v": 10,
+                "key": 10
+              },
+              {
+                "v": 20,
+                "key": 20
+              },
+              {
+                "v": 25,
+                "key": 25,
+                "tone": "ok"
+              },
+              {
+                "v": 30,
+                "key": 30
+              }
+            ],
+            "title": "list",
+            "pointers": {
+              "prev": 1,
+              "new": 2
+            }
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "Order matters: `new.next = prev.next` **before** `prev.next = new`.",

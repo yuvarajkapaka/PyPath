@@ -10,14 +10,118 @@ const content: ConceptContent = {
     "Use `build_list([1, 2, 3])` to make a list and `list_to_array(head)` to read one back. The judge uses the same helpers.",
   ],
   visual: {
-    kind: "frames",
-    title: "Following next pointers",
-    frames: [
-      { cells: [10, 20, 30, "None"], highlight: [0], pointers: {"head": 0}, caption: "head refers to the first node, 10." },
-      { cells: [10, 20, 30, "None"], highlight: [1], dim: [0], pointers: {"head": 0, "cur": 1}, caption: "cur = head.next reaches 20. There's no index: you follow the arrow." },
-      { cells: [10, 20, 30, "None"], highlight: [2], dim: [0, 1], pointers: {"head": 0, "cur": 2}, caption: "cur = cur.next reaches 30." },
-      { cells: [10, 20, 30, "None"], highlight: [3], dim: [0, 1, 2], pointers: {"cur": 3}, caption: "One more step and cur is None: the end of the list." },
-    ],
+    "kind": "scene",
+    "title": "Following next pointers",
+    "frames": [
+      {
+        "caption": "`head` refers to the first node, 10. Each node holds a value and a `next` arrow.",
+        "panels": [
+          {
+            "kind": "chain",
+            "id": "c",
+            "nodes": [
+              {
+                "v": 10,
+                "tone": "hi"
+              },
+              {
+                "v": 20
+              },
+              {
+                "v": 30
+              }
+            ],
+            "title": "linked list",
+            "pointers": {
+              "head": 0
+            }
+          }
+        ]
+      },
+      {
+        "caption": "`cur = head.next` reaches 20. There's no index: you follow the arrow.",
+        "panels": [
+          {
+            "kind": "chain",
+            "id": "c",
+            "nodes": [
+              {
+                "v": 10,
+                "tone": "dim"
+              },
+              {
+                "v": 20,
+                "tone": "hi"
+              },
+              {
+                "v": 30
+              }
+            ],
+            "title": "linked list",
+            "pointers": {
+              "head": 0,
+              "cur": 1
+            }
+          }
+        ]
+      },
+      {
+        "caption": "`cur = cur.next` reaches 30.",
+        "panels": [
+          {
+            "kind": "chain",
+            "id": "c",
+            "nodes": [
+              {
+                "v": 10,
+                "tone": "dim"
+              },
+              {
+                "v": 20,
+                "tone": "dim"
+              },
+              {
+                "v": 30,
+                "tone": "hi"
+              }
+            ],
+            "title": "linked list",
+            "pointers": {
+              "head": 0,
+              "cur": 2
+            }
+          }
+        ]
+      },
+      {
+        "caption": "One more step and `cur` is None: the end of the list. Reaching the k-th node costs k steps.",
+        "panels": [
+          {
+            "kind": "chain",
+            "id": "c",
+            "nodes": [
+              {
+                "v": 10,
+                "tone": "dim"
+              },
+              {
+                "v": 20,
+                "tone": "dim"
+              },
+              {
+                "v": 30,
+                "tone": "dim"
+              }
+            ],
+            "title": "linked list",
+            "pointers": {
+              "head": 0,
+              "cur": 3
+            }
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "A node = `val` + `next`. The last node's `next` is `None`.",

@@ -10,14 +10,190 @@ const content: ConceptContent = {
     "Python's `dict` and `set` are hash tables. Lookups are O(1) on average. In the rare worst case (many keys landing in the same slot) they slow down, but you can rely on O(1) here.",
   ],
   visual: {
-    kind: "frames",
-    title: "Counting [2, 7, 2, 5, 2] with a dict",
-    frames: [
-      { cells: [2, 7, 2, 5, 2], highlight: [0], pointers: {"x": 0}, caption: "counts = {2: 1}" },
-      { cells: [2, 7, 2, 5, 2], highlight: [1], pointers: {"x": 1}, caption: "counts = {2: 1, 7: 1}" },
-      { cells: [2, 7, 2, 5, 2], highlight: [2], pointers: {"x": 2}, caption: "counts = {2: 2, 7: 1}: jump straight to key 2, no searching." },
-      { cells: [2, 7, 2, 5, 2], highlight: [4], pointers: {"x": 4}, caption: "Final: {2: 3, 7: 1, 5: 1}, built in one pass. Any count is now an O(1) lookup." },
-    ],
+    "kind": "scene",
+    "title": "Counting [2, 7, 2, 5, 2] with a dict",
+    "frames": [
+      {
+        "caption": "Read 2: it isn't a key yet, so `counts[2] = 1`.",
+        "panels": [
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              2,
+              7,
+              2,
+              5,
+              2
+            ],
+            "title": "nums",
+            "pointers": {
+              "x": 0
+            },
+            "hi": [
+              0
+            ]
+          },
+          {
+            "kind": "table",
+            "id": "c",
+            "rows": [
+              {
+                "k": 2,
+                "v": 1,
+                "tone": "ok"
+              }
+            ],
+            "title": "counts",
+            "head": [
+              "key",
+              "count"
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Read 7: a new key, count 1.",
+        "panels": [
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              2,
+              7,
+              2,
+              5,
+              2
+            ],
+            "title": "nums",
+            "pointers": {
+              "x": 1
+            },
+            "hi": [
+              1
+            ],
+            "dim": [
+              0
+            ]
+          },
+          {
+            "kind": "table",
+            "id": "c",
+            "rows": [
+              {
+                "k": 2,
+                "v": 1
+              },
+              {
+                "k": 7,
+                "v": 1,
+                "tone": "ok"
+              }
+            ],
+            "title": "counts",
+            "head": [
+              "key",
+              "count"
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Read 2 again: jump straight to key 2 and add 1. No searching.",
+        "panels": [
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              2,
+              7,
+              2,
+              5,
+              2
+            ],
+            "title": "nums",
+            "pointers": {
+              "x": 2
+            },
+            "hi": [
+              2
+            ],
+            "dim": [
+              0,
+              1
+            ]
+          },
+          {
+            "kind": "table",
+            "id": "c",
+            "rows": [
+              {
+                "k": 2,
+                "v": 2,
+                "tone": "hi"
+              },
+              {
+                "k": 7,
+                "v": 1
+              }
+            ],
+            "title": "counts",
+            "head": [
+              "key",
+              "count"
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Final: `{2: 3, 7: 1, 5: 1}`, built in one pass. Any count is now an O(1) lookup.",
+        "panels": [
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              2,
+              7,
+              2,
+              5,
+              2
+            ],
+            "title": "nums",
+            "ok": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "kind": "table",
+            "id": "c",
+            "rows": [
+              {
+                "k": 2,
+                "v": 3,
+                "tone": "ok"
+              },
+              {
+                "k": 7,
+                "v": 1
+              },
+              {
+                "k": 5,
+                "v": 1
+              }
+            ],
+            "title": "counts",
+            "head": [
+              "key",
+              "count"
+            ]
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "**Precompute** counts in one pass, then answer each question in O(1).",
