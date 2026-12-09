@@ -1,10 +1,23 @@
 import { useState } from "react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { DsStruct } from "@/python/protocol";
 import { spring } from "@/lib/motion";
 import { cn } from "@/lib/cn";
+import { bouncy, Ping } from "@/components/visual/fx";
 
 type Of<K extends DsStruct["k"]> = Extract<DsStruct, { k: K }>;
+
+/** A pointer under an array cell: a little triangle and the name in its colour. */
+export function PtrPin({ name }: { name: string }) {
+  return (
+    <span className={cn("flex flex-col items-center border-0 bg-transparent", ptrTone(name).split(" ")[0])}>
+      <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true">
+        <path d="M5 0 10 6H0Z" fill="currentColor" />
+      </svg>
+      <span className={cn("rounded-full border px-1.5 font-mono text-[10.5px] leading-4 font-bold", ptrTone(name))}>{name}</span>
+    </span>
+  );
+}
 
 /** Colour for a pointer name: left-ish pointers violet, right-ish amber, middle green. */
 export function ptrTone(name: string): string {
@@ -50,7 +63,7 @@ export function ArrayView({ s, prev, bars, uid }: { s: Of<"array">; prev?: Of<"a
       <div className="relative inline-block min-w-full px-1 pt-1" style={{ width: slots * CELL + 8 }}>
         {range && range.kind === "window" && hi >= lo && (
           <motion.div
-            className="absolute top-0 rounded-lg border border-dsa/40 bg-dsa/[0.08]"
+            className="absolute top-0 rounded-lg border border-dsa/50 bg-[linear-gradient(180deg,color-mix(in_oklab,var(--dsa)_16%,transparent),color-mix(in_oklab,var(--dsa)_4%,transparent))] shadow-[0_0_18px_-6px_var(--dsa)]"
             style={{ height: bars ? 104 : 46 }}
             animate={{ left: 4 + Math.max(0, lo) * CELL - 2, width: (Math.min(hi, slots - 1) - Math.max(0, lo) + 1) * CELL + 4 }}
             transition={spring}
@@ -70,8 +83,14 @@ export function ArrayView({ s, prev, bars, uid }: { s: Of<"array">; prev?: Of<"a
                   <div className="flex h-24 items-end">
                     <motion.div
                       className={cn(
-                        "w-7 rounded-t-md",
-                        isMid ? "bg-success" : changed ? "bg-accent" : dim ? "bg-line-2" : "bg-dsa/70",
+                        "w-7 rounded-t-md transition-colors duration-300",
+                        isMid
+                          ? "bg-[linear-gradient(to_top,var(--success),color-mix(in_oklab,var(--success)_55%,white))]"
+                          : changed
+                            ? "bg-[linear-gradient(to_top,var(--accent),color-mix(in_oklab,var(--accent)_55%,white))]"
+                            : dim
+                              ? "bg-line-2"
+                              : "bg-[linear-gradient(to_top,var(--dsa),var(--dsa-2))]",
                       )}
                       animate={{ height: real ? h : 0 }}
                       transition={spring}
@@ -80,32 +99,28 @@ export function ArrayView({ s, prev, bars, uid }: { s: Of<"array">; prev?: Of<"a
                 ) : null}
                 <motion.div
                   className={cn(
-                    "mt-1 grid h-9 w-[36px] place-items-center rounded-lg border font-mono text-[13px] transition-colors",
+                    "relative mt-1 grid h-9 w-[36px] place-items-center rounded-lg border font-mono text-[13px] font-semibold transition-[background,border-color,opacity] duration-300",
                     !real
                       ? "border-dashed border-line text-muted"
                       : isMid
-                        ? "border-success bg-success/15 text-ink"
+                        ? "border-success bg-[linear-gradient(160deg,color-mix(in_oklab,var(--success)_30%,transparent),color-mix(in_oklab,var(--success)_10%,transparent))] text-ink shadow-[0_6px_16px_-8px_var(--success)]"
                         : changed
-                          ? "border-accent bg-accent/20 text-ink"
+                          ? "border-accent bg-[linear-gradient(160deg,color-mix(in_oklab,var(--accent)_32%,transparent),color-mix(in_oklab,var(--accent)_10%,transparent))] text-ink shadow-[0_6px_16px_-8px_var(--accent)]"
                           : dim
                             ? "border-line bg-surface text-muted opacity-45"
                             : "border-line-2 bg-code text-ink",
                   )}
-                  animate={changed ? { scale: [1, 1.12, 1] } : { scale: 1 }}
-                  transition={{ duration: 0.3 }}
+                  animate={changed ? { scale: [1, 1.16, 1], y: [0, -4, 0] } : { scale: 1, y: 0 }}
+                  transition={{ duration: 0.35 }}
                 >
                   {real ? s.items[i] : ""}
+                  {changed && <Ping sig={`${i}:${s.items[i]}`} color="var(--accent)" />}
                 </motion.div>
-                <span className="mt-0.5 font-mono text-[10px] text-muted">{i}</span>
+                <span className={cn("mt-0.5 font-mono text-[10px]", isMid ? "font-bold text-success" : "text-muted")}>{i}</span>
                 <div className="flex min-h-5 flex-col items-center gap-0.5">
                   {(byIndex.get(i) ?? []).map((name) => (
-                    <motion.span
-                      key={name}
-                      layoutId={`${uid}-${s.name}-ptr-${name}`}
-                      transition={spring}
-                      className={cn("rounded border px-1 font-mono text-[10.5px] leading-4 font-semibold", ptrTone(name))}
-                    >
-                      ↑{name}
+                    <motion.span key={name} layoutId={`${uid}-${s.name}-ptr-${name}`} transition={bouncy}>
+                      <PtrPin name={name} />
                     </motion.span>
                   ))}
                 </div>
@@ -178,14 +193,17 @@ export function GridView({ s, prev }: { s: Of<"grid">; prev?: Of<"grid"> }) {
                   <motion.div
                     key={`${r}-${c}`}
                     className={cn(
-                      "absolute grid place-items-center border font-mono text-[12.5px]",
-                      isFocus ? "z-10 border-dsa bg-dsa/20 text-ink" : isChanged ? "border-accent bg-accent/20 text-ink" : isDep ? "border-dsa/50 border-dashed bg-dsa/[0.06] text-ink" : "border-line bg-code text-ink-2",
+                      "absolute grid place-items-center border font-mono text-[12.5px] transition-[background,border-color] duration-300",
+                      isFocus
+                        ? "z-10 border-dsa bg-[linear-gradient(160deg,color-mix(in_oklab,var(--dsa)_34%,transparent),color-mix(in_oklab,var(--dsa)_12%,transparent))] font-semibold text-ink shadow-[0_0_0_3px_color-mix(in_oklab,var(--dsa)_22%,transparent)]"
+                        : isChanged ? "border-accent bg-accent/20 text-ink" : isDep ? "border-dsa/50 border-dashed bg-dsa/[0.06] text-ink" : "border-line bg-code text-ink-2",
                     )}
                     style={{ left: c * W, top: r * H, width: W - 2, height: H - 2, borderRadius: 6 }}
                     animate={isChanged ? { scale: [1, 1.1, 1] } : { scale: 1 }}
                     transition={{ duration: 0.3 }}
                   >
                     {v}
+                    {isChanged && <Ping sig={`${r}-${c}:${v}`} color={isFocus ? "var(--dsa)" : "var(--accent)"} />}
                   </motion.div>
                 );
               }),
@@ -249,8 +267,10 @@ export function MapView({ s, prev }: { s: Of<"map">; prev?: Of<"map"> }) {
       {s.pairs.length > 0 &&
         buckets.map((items, b) => (
           <div key={b} className="flex items-center gap-2">
-            <span className="w-14 shrink-0 font-mono text-[10.5px] text-muted">bucket {b}</span>
-            <div className="flex min-h-8 flex-1 flex-wrap items-center gap-1.5 rounded-lg border border-line bg-surface px-1.5 py-1">
+            <span className={cn("w-16 shrink-0 rounded-md px-1.5 py-0.5 text-center font-mono text-[10.5px] font-semibold", items.length ? "bg-[color-mix(in_oklab,var(--k-table)_16%,transparent)] text-[var(--k-table)]" : "text-muted")}>
+              bucket {b}
+            </span>
+            <div className={cn("flex min-h-8 flex-1 flex-wrap items-center gap-1.5 rounded-lg border px-1.5 py-1 transition-colors", items.length ? "border-[color-mix(in_oklab,var(--k-table)_30%,var(--line))] bg-surface" : "border-dashed border-line")}>
               {items.map(([k, v]) => {
                 const isNew = prev && !before.has(k);
                 const isChanged = prev && before.has(k) && before.get(k) !== v;
@@ -258,17 +278,18 @@ export function MapView({ s, prev }: { s: Of<"map">; prev?: Of<"map"> }) {
                   <motion.span
                     key={k}
                     layout
-                    initial={isNew ? { opacity: 0, scale: 0.7 } : false}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={spring}
+                    initial={isNew ? { opacity: 0, scale: 0.5, y: -10 } : false}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    transition={bouncy}
                     className={cn(
-                      "rounded-md border px-1.5 py-0.5 font-mono text-[12px]",
+                      "relative rounded-md border px-1.5 py-0.5 font-mono text-[12px]",
                       isNew ? "border-success bg-success/15" : isChanged ? "border-accent bg-accent/20" : "border-line-2 bg-code",
                     )}
                   >
                     <span className="text-dsa">{k}</span>
                     <span className="text-muted"> : </span>
                     <span className="text-ink">{v}</span>
+                    {(isNew || isChanged) && <Ping sig={`${k}:${v}`} color={isNew ? "var(--success)" : "var(--accent)"} />}
                   </motion.span>
                 );
               })}
@@ -280,49 +301,79 @@ export function MapView({ s, prev }: { s: Of<"map">; prev?: Of<"map"> }) {
   );
 }
 
-/** Sets as chips, stacks as a vertical pile (top first), queues as a line (front on the left). */
+/** Sets as chips, stacks as a vertical pile of plates (top first), queues as a line (front on the left). */
 export function ItemsView({ s, prev }: { s: Of<"set" | "stack" | "queue">; prev?: Of<"set" | "stack" | "queue"> }) {
+  const reduce = useReducedMotion();
   const empty = s.items.length === 0;
   const keyed = keyItems(s.items, prev?.items ?? [], s.k === "queue");
+  const fresh = (f: boolean) =>
+    f
+      ? "border-success bg-[linear-gradient(160deg,color-mix(in_oklab,var(--success)_28%,transparent),color-mix(in_oklab,var(--success)_8%,transparent))] shadow-[0_6px_16px_-8px_var(--success)]"
+      : "border-line-2 bg-code";
   if (s.k === "stack") {
     return (
       <div className="flex flex-col items-start">
-        <span className="mb-1 text-[11px] font-semibold tracking-wide text-muted uppercase">top</span>
-        <div className="flex w-40 flex-col-reverse gap-1 border-x-2 border-b-2 border-line-2 rounded-b-lg p-1.5">
-          {keyed.map(({ v, key, fresh }) => (
-            <motion.div
-              key={key}
-              layout
-              initial={fresh ? { opacity: 0, y: -14 } : false}
-              animate={{ opacity: 1, y: 0 }}
-              transition={spring}
-              className={cn("rounded-md border px-2 py-1 text-center font-mono text-[13px]", fresh ? "border-success bg-success/15" : "border-line-2 bg-code")}
-            >
-              {v}
-            </motion.div>
-          ))}
+        <span className="mb-1 w-40 text-center font-mono text-[10px] font-semibold tracking-wider text-[var(--k-stack)] uppercase">top ↓</span>
+        <div className="flex w-40 flex-col-reverse gap-1 rounded-b-xl border-x-2 border-b-2 border-[color-mix(in_oklab,var(--k-stack)_45%,var(--line-2))] p-1.5">
+          <AnimatePresence initial={false}>
+            {keyed.map(({ v, key, fresh: f }, i) => (
+              <motion.div
+                key={key}
+                layout={!reduce}
+                initial={f && !reduce ? { opacity: 0, y: -34, rotate: -3 } : false}
+                animate={{ opacity: 1, y: 0, rotate: 0 }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -30, x: 26, rotate: 8, scale: 0.9 }}
+                transition={bouncy}
+                className={cn(
+                  "relative rounded-md border border-b-[3px] px-2 py-1 text-center font-mono text-[13px]",
+                  fresh(f),
+                  i === keyed.length - 1 && !f && "border-[color-mix(in_oklab,var(--k-stack)_60%,transparent)]",
+                )}
+              >
+                {v}
+                {f && <Ping sig={key} color="var(--success)" />}
+              </motion.div>
+            ))}
+          </AnimatePresence>
           {empty && <span className="py-1 text-center text-xs text-muted">empty</span>}
         </div>
         {s.len > s.items.length && <p className="mt-1 text-xs text-muted">Showing {s.items.length} of {s.len}.</p>}
       </div>
     );
   }
+  const queue = s.k === "queue";
   return (
     <div>
-      {s.k === "queue" && <div className="mb-1 flex justify-between text-[11px] font-semibold tracking-wide text-muted uppercase"><span>front</span><span>back</span></div>}
-      <div className={cn("flex min-h-10 flex-wrap items-center gap-1.5 rounded-lg border border-line bg-surface p-1.5", s.k === "queue" && "flex-nowrap overflow-x-auto")}>
-        {keyed.map(({ v, key, fresh }) => (
-          <motion.span
-            key={key}
-            layout
-            initial={fresh ? { opacity: 0, scale: 0.7 } : false}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={spring}
-            className={cn("shrink-0 rounded-md border px-2 py-1 font-mono text-[13px]", fresh ? "border-success bg-success/15" : "border-line-2 bg-code")}
-          >
-            {v}
-          </motion.span>
-        ))}
+      {queue && (
+        <div className="mb-1 flex justify-between font-mono text-[10.5px] font-semibold tracking-wide text-[var(--k-row)] uppercase">
+          <span>← front (leaves first)</span>
+          <span>back (joins here) ←</span>
+        </div>
+      )}
+      <div
+        className={cn(
+          "flex min-h-11 flex-wrap items-center gap-1.5 border p-1.5",
+          queue
+            ? "flex-nowrap overflow-x-auto rounded-xl border-[color-mix(in_oklab,var(--k-row)_35%,var(--line))] bg-[repeating-linear-gradient(90deg,transparent_0_10px,color-mix(in_oklab,var(--k-row)_5%,transparent)_10px_11px)]"
+            : "rounded-full border-line bg-surface px-2.5",
+        )}
+      >
+        <AnimatePresence initial={false} mode="popLayout">
+          {keyed.map(({ v, key, fresh: f }) => (
+            <motion.span
+              key={key}
+              layout={!reduce}
+              initial={f && !reduce ? (queue ? { opacity: 0, x: 30 } : { opacity: 0, scale: 0.5 }) : false}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              exit={reduce ? { opacity: 0 } : queue ? { opacity: 0, x: -30 } : { opacity: 0, scale: 0.5 }}
+              transition={bouncy}
+              className={cn("relative shrink-0 border px-2 py-1 font-mono text-[13px]", s.k === "set" ? "rounded-full" : "rounded-md", fresh(f))}
+            >
+              {v}
+              {f && <Ping sig={key} color="var(--success)" />}
+            </motion.span>
+          ))}
+        </AnimatePresence>
         {empty && <span className="px-1 text-xs text-muted">empty</span>}
       </div>
       {s.len > s.items.length && <p className="mt-1 text-xs text-muted">Showing {s.items.length} of {s.len}.</p>}
@@ -381,8 +432,9 @@ export function HeapView({ s, prev }: { s: Of<"heap">; prev?: Of<"heap"> }) {
                 <motion.circle
                   animate={{ cx: p.x, cy: p.y }}
                   r={17}
-                  className={cn(hover === i ? "fill-dsa/30 stroke-dsa" : changed(i) ? "fill-accent/25 stroke-accent" : i === 0 ? "fill-success/15 stroke-success" : "fill-code stroke-line-2")}
-                  strokeWidth={1.5}
+                  className={cn(hover === i ? "fill-dsa/30 stroke-dsa" : changed(i) ? "fill-accent/25 stroke-accent" : i === 0 ? "fill-success/20 stroke-success" : "fill-code stroke-line-2")}
+                  strokeWidth={i === 0 || changed(i) ? 2.2 : 1.5}
+                  style={{ transition: "fill .3s, stroke .3s" }}
                 />
                 <text x={p.x} y={p.y + 4} textAnchor="middle" className="fill-ink font-mono text-[12px]">
                   {v}
@@ -399,7 +451,7 @@ export function HeapView({ s, prev }: { s: Of<"heap">; prev?: Of<"heap"> }) {
             onMouseEnter={() => setHover(i)}
             onMouseLeave={() => setHover(null)}
             className={cn(
-              "flex flex-col items-center rounded-md border px-2 py-0.5 font-mono text-[12.5px]",
+              "relative flex cursor-default flex-col items-center rounded-md border px-2 py-0.5 font-mono text-[12.5px] transition-colors duration-200",
               hover === i ? "border-dsa bg-dsa/20" : changed(i) ? "border-accent bg-accent/20" : "border-line-2 bg-code",
             )}
           >

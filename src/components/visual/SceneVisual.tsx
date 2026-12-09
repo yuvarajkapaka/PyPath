@@ -24,10 +24,9 @@ import { Rich } from "@/components/lesson/RichText";
 import { tokenLines } from "@/components/editor/StaticCode";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
+import { bouncy, Burst, Illo, Pin, Ping, RING, valClass } from "./fx";
 
 const spring = { type: "spring", stiffness: 420, damping: 32 } as const;
-/** A livelier spring for things that land (stack pushes, new cells). */
-const bouncy = { type: "spring", stiffness: 520, damping: 20 } as const;
 
 /** Cell/box colours for each tone. `--viz` is the accent (blue for lessons, violet for DSA). */
 const TONE: Record<Tone | "none", string> = {
@@ -37,7 +36,6 @@ const TONE: Record<Tone | "none", string> = {
   bad: "border-danger/80 bg-[linear-gradient(160deg,color-mix(in_oklab,var(--danger)_28%,transparent),color-mix(in_oklab,var(--danger)_10%,transparent))] text-ink shadow-[0_6px_18px_-8px_color-mix(in_oklab,var(--danger)_70%,transparent)]",
   dim: "border-line bg-transparent text-muted opacity-45",
 };
-const RING: Record<Tone | "none", string | null> = { hi: "var(--viz)", ok: "var(--success)", bad: "var(--danger)", none: null, dim: null };
 
 function toneOf(i: number, p: { hi?: number[]; ok?: number[]; bad?: number[]; dim?: number[] }): Tone | "none" {
   if (p.bad?.includes(i)) return "bad";
@@ -151,7 +149,7 @@ export function SceneVisual({ visual, tone = "lesson" }: { visual: Scene; tone?:
       >
         <figcaption className="flex items-center justify-between gap-3 border-b border-line bg-[linear-gradient(90deg,color-mix(in_oklab,var(--viz)_12%,transparent),transparent_60%)] px-3 py-2.5 sm:px-4">
           <span className="flex min-w-0 items-center gap-2.5">
-            <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-[linear-gradient(135deg,var(--viz),color-mix(in_oklab,var(--viz)_45%,var(--accent)))] text-white shadow-[0_4px_12px_-4px_var(--viz)]">
+            <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-[linear-gradient(135deg,var(--viz),color-mix(in_oklab,var(--viz)_55%,var(--k-vars)))] text-white shadow-[0_4px_12px_-4px_var(--viz)]">
               <Icon name="sparkles" size={15} />
             </span>
             <span className="truncate text-[13px] font-semibold text-ink">{visual.title}</span>
@@ -228,7 +226,7 @@ export function SceneVisual({ visual, tone = "lesson" }: { visual: Scene; tone?:
                   <span
                     key={`${i}-${playing}-${speed}`}
                     className={cn(
-                      "absolute inset-y-0 left-0 rounded-full bg-[linear-gradient(90deg,var(--viz),color-mix(in_oklab,var(--viz)_50%,var(--accent)))]",
+                      "absolute inset-y-0 left-0 rounded-full bg-[linear-gradient(90deg,var(--viz),color-mix(in_oklab,var(--viz)_55%,var(--k-vars)))]",
                       playing && i < last ? "scene-fill" : "w-full",
                     )}
                     style={playing && i < last ? { animationDuration: `${delay}ms` } : undefined}
@@ -314,27 +312,6 @@ function scrollsSideways(el: HTMLElement | null, stop: HTMLElement) {
   return false;
 }
 
-/** Little dots flying out of the "All steps seen" badge. */
-function Burst() {
-  return (
-    <span aria-hidden="true" className="pointer-events-none absolute inset-0">
-      {Array.from({ length: 10 }, (_, k) => {
-        const a = (k / 10) * Math.PI * 2;
-        return (
-          <motion.span
-            key={k}
-            initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
-            animate={{ x: Math.cos(a) * 46, y: Math.sin(a) * 22, opacity: 0, scale: 0.4 }}
-            transition={{ duration: 0.75, ease: "easeOut" }}
-            className="absolute top-1/2 left-1/2 size-1.5 rounded-full"
-            style={{ background: `var(--p${k % 6})` }}
-          />
-        );
-      })}
-    </span>
-  );
-}
-
 /* ───────────── Panel frame: colour + little picture per kind ───────────── */
 
 const KIND_LABEL: Record<Panel["kind"], string> = {
@@ -352,127 +329,6 @@ const KIND_LABEL: Record<Panel["kind"], string> = {
   flow: "flow",
   note: "note",
 };
-
-/** Small two-tone drawings, one per panel kind. */
-function Illo({ kind }: { kind: Panel["kind"] }) {
-  const soft = { fill: "currentColor", fillOpacity: 0.28 };
-  const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" } as const;
-  let body: ReactNode;
-  switch (kind) {
-    case "vars":
-      body = (
-        <>
-          <path d="M3.5 4.5h7.2l9 9-6.3 6.3-9-9.1V4.5Z" {...common} {...soft} />
-          <circle cx="7.6" cy="8.5" r="1.4" {...common} />
-        </>
-      );
-      break;
-    case "row":
-      body = (
-        <>
-          <rect x="2" y="8" width="6" height="8" rx="1.5" {...common} {...soft} />
-          <rect x="9" y="8" width="6" height="8" rx="1.5" {...common} />
-          <rect x="16" y="8" width="6" height="8" rx="1.5" {...common} />
-        </>
-      );
-      break;
-    case "table":
-      body = (
-        <>
-          <rect x="3.5" y="3.5" width="17" height="17" rx="2.5" {...common} />
-          <path d="M3.5 9h17" {...common} />
-          <path d="M10 9v11.5" {...common} />
-          <rect x="4.5" y="4.5" width="15" height="3.5" rx="1" fill="currentColor" fillOpacity={0.28} />
-        </>
-      );
-      break;
-    case "stack":
-      body = (
-        <>
-          <rect x="4" y="15.5" width="16" height="4.5" rx="1.5" {...common} />
-          <rect x="5" y="10" width="14" height="4.5" rx="1.5" {...common} />
-          <rect x="6" y="4.5" width="12" height="4.5" rx="1.5" {...common} {...soft} />
-        </>
-      );
-      break;
-    case "output":
-      body = (
-        <>
-          <rect x="2.5" y="4" width="19" height="16" rx="2.5" {...common} {...soft} />
-          <path d="m6.5 9.5 3 2.5-3 2.5M12 15h5" {...common} />
-        </>
-      );
-      break;
-    case "code":
-      body = <path d="M9 4.5c-2 0-2.8 1-2.8 2.8v2.4L4.2 12l2 2.3v2.4c0 1.8.8 2.8 2.8 2.8m6-15c2 0 2.8 1 2.8 2.8v2.4l2 2.3-2 2.3v2.4c0 1.8-.8 2.8-2.8 2.8" {...common} />;
-      break;
-    case "chain":
-      body = (
-        <>
-          <rect x="1.8" y="8.5" width="8" height="7" rx="3.5" {...common} {...soft} />
-          <rect x="14.2" y="8.5" width="8" height="7" rx="3.5" {...common} />
-          <path d="M9.8 12h4.4" {...common} />
-        </>
-      );
-      break;
-    case "tree":
-      body = (
-        <>
-          <path d="M12 7.5 6.5 16M12 7.5l5.5 8.5" {...common} />
-          <circle cx="12" cy="5.5" r="2.6" {...common} {...soft} />
-          <circle cx="6" cy="18" r="2.6" {...common} />
-          <circle cx="18" cy="18" r="2.6" {...common} />
-        </>
-      );
-      break;
-    case "graph":
-      body = (
-        <>
-          <path d="M6.5 7.5 17 5.5M6 9l5 8.5M17.5 7.5l1 7M13.5 19l4-2.5" {...common} />
-          <circle cx="5" cy="7.5" r="2.3" {...common} {...soft} />
-          <circle cx="18.5" cy="5.3" r="2.3" {...common} />
-          <circle cx="12" cy="19" r="2.3" {...common} />
-          <circle cx="19" cy="16" r="2.3" {...common} />
-        </>
-      );
-      break;
-    case "grid":
-      body = (
-        <>
-          <rect x="3.5" y="3.5" width="17" height="17" rx="2" {...common} />
-          <path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17" {...common} strokeWidth={1.2} />
-          <rect x="9.2" y="9.2" width="5.6" height="5.6" fill="currentColor" fillOpacity={0.35} />
-        </>
-      );
-      break;
-    case "boxes":
-      body = (
-        <>
-          <rect x="3" y="3" width="18" height="18" rx="3" {...common} />
-          <rect x="7" y="9" width="10" height="8.5" rx="2" {...common} {...soft} strokeDasharray="2.5 2" />
-        </>
-      );
-      break;
-    case "flow":
-      body = (
-        <>
-          <circle cx="4.5" cy="12" r="2.4" {...common} {...soft} />
-          <rect x="9.5" y="9" width="5" height="6" rx="1.3" {...common} />
-          <circle cx="19.5" cy="12" r="2.4" {...common} />
-          <path d="M7 12h2.3M14.7 12h2.3" {...common} />
-        </>
-      );
-      break;
-    case "note":
-      body = <path d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" {...common} {...soft} />;
-      break;
-  }
-  return (
-    <svg viewBox="0 0 24 24" width={15} height={15} aria-hidden="true">
-      {body}
-    </svg>
-  );
-}
 
 function PanelCard({ panel }: { panel: Panel }) {
   const { reduce } = useContext(SceneCtx);
@@ -539,16 +395,6 @@ function renderPanel(p: Panel): ReactNode {
 
 const show = (v: Shown) => String(v);
 
-/** Colour a value the way the code editor colours it: strings green, numbers orange, True/False/None like keywords. */
-function valClass(v: Shown): string {
-  if (typeof v === "number") return "tok-number";
-  const s = v.trim();
-  if (/^[rbfRBF]{0,2}(["']).*\1$/s.test(s)) return "tok-string";
-  if (/^-?\d[\d_]*(\.\d+)?(e-?\d+)?$/.test(s)) return "tok-number";
-  if (s === "True" || s === "False" || s === "None") return "tok-keyword";
-  return "";
-}
-
 /** Animated text: a changed value drops in and the old one falls away. */
 function Val({ v, plain }: { v: Shown; plain?: boolean }) {
   const { reduce } = useContext(SceneCtx);
@@ -566,29 +412,6 @@ function Val({ v, plain }: { v: Shown; plain?: boolean }) {
       </motion.span>
     </AnimatePresence>
   );
-}
-
-/** A ring that ripples out once when a highlighted cell lights up or changes. */
-function Ping({ sig, tone }: { sig: string; tone: Tone | "none" }) {
-  const { reduce } = useContext(SceneCtx);
-  const color = RING[tone];
-  if (reduce || !color) return null;
-  return (
-    <span
-      key={sig}
-      aria-hidden="true"
-      // A spreading shadow (CSS), not a scale: transforms would make the panel scroll sideways.
-      className="scene-ping pointer-events-none absolute inset-0 rounded-[inherit]"
-      style={{ "--ping": color } as CSSProperties}
-    />
-  );
-}
-
-/** A stable colour per pointer name, so `i` keeps its colour from step to step. */
-function ptrColor(name: string) {
-  let h = 7;
-  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 997;
-  return `var(--p${h % 6})`;
 }
 
 const OBJ_COLORS = ["var(--p2)", "var(--p0)", "var(--p3)", "var(--p1)", "var(--p4)"];
@@ -696,28 +519,11 @@ function Pointers({ names, layoutKey, reserve = true }: { names: string[]; layou
   if (!reserve) return null;
   return (
     <div className="flex min-h-8 flex-col items-center gap-0.5">
-      {names.map((name) => {
-        const c = ptrColor(name);
-        return (
-          <motion.span
-            key={name}
-            layoutId={reduce ? undefined : `${layoutKey}-${name}`}
-            transition={bouncy}
-            className="flex flex-col items-center"
-            style={{ color: c }}
-          >
-            <svg width="10" height="7" viewBox="0 0 10 7" aria-hidden="true">
-              <path d="M5 0 10 7H0Z" fill="currentColor" />
-            </svg>
-            <span
-              className="rounded-full px-1.5 font-mono text-[10.5px] leading-[16px] font-bold whitespace-nowrap"
-              style={{ background: `color-mix(in oklab, ${c} 18%, transparent)`, boxShadow: `inset 0 0 0 1px color-mix(in oklab, ${c} 50%, transparent)` }}
-            >
-              {name}
-            </span>
-          </motion.span>
-        );
-      })}
+      {names.map((name) => (
+        <motion.span key={name} layoutId={reduce ? undefined : `${layoutKey}-${name}`} transition={bouncy}>
+          <Pin name={name} />
+        </motion.span>
+      ))}
     </div>
   );
 }

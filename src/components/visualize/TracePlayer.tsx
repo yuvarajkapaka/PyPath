@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { TraceData, TraceFrame, TraceStep, TraceValue } from "@/python/protocol";
 import type { FriendlyError } from "@/python/friendlyErrors";
 import { ValueView, typeLabel, valueKey } from "./ValueView";
@@ -8,6 +8,7 @@ import { Icon, type IconName } from "@/components/ui/Icon";
 import { Segmented } from "@/components/ui/Segmented";
 import { softSpring, spring } from "@/lib/motion";
 import { cn } from "@/lib/cn";
+import { Illo, Ping } from "@/components/visual/fx";
 
 const SPEEDS = { slow: 1100, normal: 650, fast: 300 } as const;
 type Speed = keyof typeof SPEEDS;
@@ -47,6 +48,7 @@ export function TracePlayer({
   maxHeight = 560,
   aside,
   code,
+  tone,
 }: {
   trace: TraceData;
   error: FriendlyError | null;
@@ -59,7 +61,12 @@ export function TracePlayer({
   aside?: ReactNode;
   /** The code with the running line marked, between the controls and the variables (when no editor shows it). */
   code?: ReactNode;
+  /** Accent: blue for lessons, violet for DSA (default: violet when there is a structure view). */
+  tone?: "lesson" | "dsa";
 }) {
+  const reduce = !!useReducedMotion();
+  const dsa = (tone ?? (aside ? "dsa" : "lesson")) === "dsa";
+  const [touched, setTouched] = useState(false);
   const steps = trace.steps;
   const n = steps.length;
   const step = steps[Math.min(index, n - 1)];
@@ -114,6 +121,7 @@ export function TracePlayer({
 
   // Predict mode holds the player on a question until it's answered.
   const go = (i: number) => {
+    setTouched(true);
     if (i > index && pending) return;
     onIndex(Math.max(0, Math.min(n - 1, i)));
   };
@@ -122,6 +130,7 @@ export function TracePlayer({
     setPicked((p) => ({ ...p, [index]: opt }));
   }
   function togglePlay() {
+    setTouched(true);
     if (!playing && last) onIndex(0);
     setPlaying((p) => !p);
   }
@@ -152,16 +161,17 @@ export function TracePlayer({
       tabIndex={-1}
       onKeyDown={onKey}
       aria-label="Visualizer: step through your code"
-      className="glass flex min-w-0 flex-col overflow-hidden rounded-[var(--radius-card)] outline-none"
+      style={{ "--viz": dsa ? "var(--dsa)" : "var(--primary-2)" } as CSSProperties}
+      className="scene glass flex min-w-0 flex-col overflow-hidden rounded-[var(--radius-card)] border border-[color-mix(in_oklab,var(--viz)_30%,var(--line))] shadow-[0_18px_50px_-28px_color-mix(in_oklab,var(--viz)_65%,transparent)] outline-none"
     >
       {/* header */}
-      <header className="flex items-center gap-2 border-b border-line px-3 py-2">
-        <span className="grid size-7 place-items-center rounded-lg bg-accent/15 text-accent-ink">
+      <header className="flex items-center gap-2 border-b border-line bg-[linear-gradient(90deg,color-mix(in_oklab,var(--viz)_14%,transparent),transparent_65%)] px-3 py-2">
+        <span className="grid size-7 place-items-center rounded-lg bg-[linear-gradient(135deg,var(--viz),color-mix(in_oklab,var(--viz)_55%,var(--k-vars)))] text-white shadow-[0_4px_12px_-4px_var(--viz)]">
           <Icon name="eye" size={15} />
         </span>
         <h3 className="text-sm font-semibold text-ink">Visualize</h3>
-        <span className="font-mono text-xs whitespace-nowrap text-muted tabular-nums">
-          step {index + 1} / {n}
+        <span className="rounded-full bg-surface-2 px-2 py-0.5 font-mono text-[11px] whitespace-nowrap text-muted tabular-nums">
+          step <span className="font-semibold text-[var(--viz)]">{index + 1}</span> / {n}
         </span>
         {predict && asked > 0 && (
           <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-accent-ink tabular-nums">
@@ -190,7 +200,10 @@ export function TracePlayer({
             whileTap={{ scale: 0.92 }}
             transition={spring}
             aria-label={playing ? "Pause" : last ? "Play again from the start" : "Play"}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-gradient-to-b from-primary-2 to-primary px-3.5 text-sm font-semibold text-white shadow-[0_8px_20px_-10px_var(--primary)]"
+            className={cn(
+              "inline-flex h-9 items-center gap-1.5 rounded-xl bg-[linear-gradient(180deg,color-mix(in_oklab,var(--viz)_80%,white),var(--viz))] px-3.5 text-sm font-semibold text-white shadow-[0_8px_20px_-10px_var(--viz)]",
+              !touched && !reduce && "scene-pulse",
+            )}
           >
             <AnimatePresence mode="wait" initial={false}>
               <motion.span
@@ -236,21 +249,16 @@ export function TracePlayer({
             ]}
           />
         </div>
-        <div className="flex items-center gap-3">
-          <input
-            type="range"
-            min={0}
-            max={n - 1}
-            value={index}
-            onChange={(e) => {
-              setPlaying(false);
-              go(Number(e.target.value));
-            }}
-            aria-label="Step"
-            aria-valuetext={`Step ${index + 1} of ${n}: ${desc.text}`}
-            className="h-1.5 w-full cursor-pointer accent-primary-2"
-          />
-        </div>
+        <Scrubber
+          trace={trace}
+          index={index}
+          error={!!error}
+          onChange={(i) => {
+            setPlaying(false);
+            go(i);
+          }}
+          valueText={`Step ${index + 1} of ${n}: ${desc.text}`}
+        />
       </div>
 
       {code && <div className="border-b border-line">{code}</div>}
@@ -270,17 +278,20 @@ export function TracePlayer({
                 ? "border-danger/30 bg-danger/[0.07]"
                 : desc.tone === "done"
                   ? "border-success/30 bg-success/[0.07]"
-                  : "border-accent/30 bg-accent/[0.06]",
+                  : "border-[color-mix(in_oklab,var(--viz)_35%,transparent)] bg-[color-mix(in_oklab,var(--viz)_7%,transparent)]",
             )}
           >
-            <span
+            <motion.span
+              initial={reduce ? false : { scale: 0.4, rotate: -25 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={{ type: "spring", stiffness: 520, damping: 18 }}
               className={cn(
                 "mt-0.5 grid size-6 shrink-0 place-items-center rounded-md",
-                desc.tone === "error" ? "bg-danger/15 text-danger" : desc.tone === "done" ? "bg-success/15 text-success" : "bg-accent/15 text-accent-ink",
+                desc.tone === "error" ? "bg-danger/15 text-danger" : desc.tone === "done" ? "bg-success/15 text-success" : "bg-[var(--viz)] text-white",
               )}
             >
               <Icon name={desc.icon} size={14} strokeWidth={desc.icon === "check" ? 3 : 2} />
-            </span>
+            </motion.span>
             <div className="min-w-0 text-sm">
               <p className="font-medium text-ink">{desc.text}</p>
               {desc.code && <p className="mt-0.5 truncate font-mono text-[12.5px] whitespace-pre text-ink-2">{desc.code}</p>}
@@ -321,23 +332,35 @@ export function TracePlayer({
         </div>
 
         {/* printed so far */}
-        <div className="rounded-xl border border-line bg-code/60">
-          <p className="flex items-center gap-1.5 border-b border-line px-3 py-1.5 text-[11px] font-semibold tracking-wider text-muted uppercase">
-            <Icon name="terminal" size={12} /> Printed so far
+        <div className="overflow-hidden rounded-xl border border-[color-mix(in_oklab,var(--k-output)_30%,var(--line))] bg-[#0a0f1a] text-[#d7e3f4]">
+          <p className="flex items-center gap-1.5 border-b border-white/10 px-3 py-1.5 text-[11px] font-semibold tracking-wider text-white/55 uppercase">
+            <span className="mr-1 flex gap-1" aria-hidden="true">
+              <span className="size-2 rounded-full bg-[#ff6b5f]" />
+              <span className="size-2 rounded-full bg-[#febc2e]" />
+              <span className="size-2 rounded-full bg-[#28c840]" />
+            </span>
+            Printed so far
           </p>
-          <pre className="max-h-40 overflow-auto px-3 py-2 font-mono text-[12.5px] leading-[1.6] whitespace-pre-wrap text-ink">
+          <pre className="max-h-40 overflow-auto px-3 py-2 font-mono text-[12.5px] leading-[1.6] whitespace-pre-wrap">
             {printed ? (
               <>
                 {printed.slice(0, printed.length - newlyPrinted.length)}
                 {newlyPrinted && (
-                  <motion.span key={index} className="text-accent-ink" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.35 }}>
+                  <motion.span
+                    key={index}
+                    className="rounded-sm text-[#4ade80]"
+                    initial={reduce ? false : { opacity: 0, backgroundColor: "rgba(74,222,128,0.28)" }}
+                    animate={{ opacity: 1, backgroundColor: "rgba(74,222,128,0)" }}
+                    transition={{ duration: 0.9 }}
+                  >
                     {newlyPrinted}
                   </motion.span>
                 )}
               </>
             ) : (
-              <span className="text-muted">Nothing printed yet.</span>
+              <span className="text-white/40">Nothing printed yet.</span>
             )}
+            <span aria-hidden="true" className="ml-0.5 inline-block h-3.5 w-1.5 translate-y-0.5 bg-[#4ade80] [animation:pp-blink_1s_steps(1)_infinite]" />
           </pre>
         </div>
 
@@ -477,15 +500,23 @@ function FrameCard({
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.15 } }}
       transition={softSpring}
+      style={{ "--kc": frame.name === "<module>" ? "var(--k-vars)" : "var(--k-stack)" } as CSSProperties}
       className={cn(
-        "rounded-xl border p-2.5 transition-colors duration-300",
-        active ? "border-primary-2/40 bg-primary/[0.06]" : "border-line bg-surface",
+        "relative rounded-xl border p-2.5 transition-[border-color,background,box-shadow] duration-300",
+        active
+          ? "border-[color-mix(in_oklab,var(--viz)_50%,transparent)] bg-[linear-gradient(160deg,color-mix(in_oklab,var(--viz)_10%,transparent),transparent_70%)] shadow-[0_10px_28px_-18px_var(--viz)]"
+          : "border-line bg-surface opacity-80",
       )}
     >
       <p className="mb-1.5 flex items-center gap-2 px-1 text-xs font-semibold text-ink-2">
+        <span className="grid size-5 shrink-0 place-items-center rounded-md bg-[color-mix(in_oklab,var(--kc)_16%,transparent)] text-[var(--kc)]">
+          <Illo kind={frame.name === "<module>" ? "vars" : "stack"} />
+        </span>
         <span className="font-mono">{frameTitle(frame)}</span>
         {active && frame.name !== "<module>" && (
-          <span className="rounded-full bg-primary/20 px-1.5 py-0.5 text-[10px] font-semibold text-primary-2">running</span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-[color-mix(in_oklab,var(--viz)_18%,transparent)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--viz)]">
+            <span className="size-1.5 rounded-full bg-[var(--viz)] motion-safe:animate-pulse" /> running
+          </span>
         )}
       </p>
       {data.length === 0 && defs.length === 0 && !ret ? (
@@ -539,14 +570,24 @@ function VarRow({
         <motion.span
           key={stepIndex}
           aria-hidden="true"
-          className={cn("absolute inset-0 rounded-lg", special ? "bg-success/25" : "bg-accent/25")}
+          className={cn("absolute inset-0 rounded-lg", special ? "bg-success/25" : "bg-[color-mix(in_oklab,var(--viz)_26%,transparent)]")}
           initial={{ opacity: 1 }}
           animate={{ opacity: 0 }}
           transition={{ duration: 1.1, ease: "easeOut" }}
         />
       )}
-      <span className={cn("relative w-20 shrink-0 truncate pt-1 font-mono text-[13px] font-semibold sm:w-24", special ? "text-success" : "text-ink")}>
-        {name}
+      <span className="relative flex w-24 shrink-0 items-center pt-0.5 sm:w-28">
+        <span
+          className={cn(
+            "inline-flex max-w-full items-center gap-1 truncate rounded-md rounded-l-[10px] py-0.5 pr-2 pl-1.5 font-mono text-[12.5px] font-semibold ring-1",
+            special
+              ? "bg-success/15 text-success ring-success/40"
+              : "bg-[color-mix(in_oklab,var(--k-vars)_16%,var(--elev))] text-ink ring-[color-mix(in_oklab,var(--k-vars)_40%,transparent)]",
+          )}
+        >
+          <span aria-hidden="true" className={cn("size-1.5 shrink-0 rounded-full", special ? "bg-success" : "bg-[var(--k-vars)]")} />
+          <span className="truncate">{name}</span>
+        </span>
       </span>
       <motion.span
         key={valueKey(v)}
@@ -556,7 +597,10 @@ function VarRow({
         transition={spring}
         style={{ transformOrigin: "0% 50%" }}
       >
-        <ValueView v={v} />
+        <span className="relative inline-block max-w-full rounded-md">
+          <ValueView v={v} />
+          {mark && <Ping sig={`${stepIndex}`} tone={special ? "ok" : "hi"} />}
+        </span>
         {shared && (
           <span className={cn("mt-1 flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium", SHARED_TONES[shared.tone])}>
             <Icon name="route" size={11} />
@@ -564,7 +608,7 @@ function VarRow({
           </span>
         )}
       </motion.span>
-      <span className="relative shrink-0 pt-1.5 text-[10px] text-muted">{typeLabel(v)}</span>
+      <span className="relative mt-1 shrink-0 rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] text-muted">{typeLabel(v)}</span>
       {mark && (
         <span className="sr-only">{mark === "new" ? "(new)" : "(changed)"}</span>
       )}
@@ -634,5 +678,62 @@ function PredictCard({ q, code, picked, onPick }: { q: Question; code: string; p
         </p>
       )}
     </motion.div>
+  );
+}
+
+/**
+ * The step slider: a coloured track that fills as you go, with dots where something was printed
+ * (and a red one for an error). A real range input sits on top, so keyboard and screen readers work.
+ */
+function Scrubber({ trace, index, error, onChange, valueText }: { trace: TraceData; index: number; error: boolean; onChange: (i: number) => void; valueText: string }) {
+  const n = trace.steps.length;
+  const pct = (i: number) => (n > 1 ? (i / (n - 1)) * 100 : 0);
+  const prints = useMemo(() => {
+    const out: number[] = [];
+    trace.steps.forEach((s, i) => {
+      if (i > 0 && s.out > trace.steps[i - 1].out) out.push(i);
+    });
+    // Too many dots turn into noise; keep an even sample.
+    const max = 80;
+    return out.length > max ? out.filter((_, k) => k % Math.ceil(out.length / max) === 0) : out;
+  }, [trace]);
+  return (
+    <div className="relative h-6 rounded-full has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--viz)]">
+      <div className="absolute inset-x-1.5 top-1/2 h-2 -translate-y-1/2 rounded-full bg-line-2">
+        <motion.div
+          className="absolute inset-y-0 left-0 rounded-full bg-[linear-gradient(90deg,var(--viz),color-mix(in_oklab,var(--viz)_55%,var(--k-vars)))]"
+          initial={false}
+          animate={{ width: `${pct(index)}%` }}
+          transition={{ type: "spring", stiffness: 300, damping: 34 }}
+        />
+        {prints.map((i) => (
+          <span
+            key={i}
+            aria-hidden="true"
+            title={`Prints at step ${i + 1}`}
+            className={cn("absolute top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full", i <= index ? "bg-white/90" : "bg-[var(--k-output)]")}
+            style={{ left: `${pct(i)}%` }}
+          />
+        ))}
+        {error && <span aria-hidden="true" className="absolute top-1/2 right-0 size-2.5 translate-x-1/2 -translate-y-1/2 rounded-full bg-danger ring-2 ring-code" />}
+        <motion.span
+          aria-hidden="true"
+          className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[var(--viz)] shadow-[0_0_0_4px_color-mix(in_oklab,var(--viz)_25%,transparent),0_2px_6px_rgb(0_0_0/0.35)]"
+          initial={false}
+          animate={{ left: `${pct(index)}%` }}
+          transition={{ type: "spring", stiffness: 300, damping: 34 }}
+        />
+      </div>
+      <input
+        type="range"
+        min={0}
+        max={n - 1}
+        value={index}
+        onChange={(e) => onChange(Number(e.target.value))}
+        aria-label="Step"
+        aria-valuetext={valueText}
+        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+      />
+    </div>
   );
 }

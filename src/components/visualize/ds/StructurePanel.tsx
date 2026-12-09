@@ -1,7 +1,11 @@
 import { useId, useMemo, useState } from "react";
+import { motion } from "motion/react";
+import { Icon } from "@/components/ui/Icon";
 import type { DsStruct, TraceData, TraceValue } from "@/python/protocol";
 import { Segmented } from "@/components/ui/Segmented";
 import { cn } from "@/lib/cn";
+import { dsKind, Illo } from "@/components/visual/fx";
+import type { CSSProperties } from "react";
 import { ArrayView, GridView, HeapView, ItemsView, MapView } from "./views";
 import { GraphView, LinkedView, RecursionView, TrieView, TreeView, type CallNode } from "./nodes";
 
@@ -127,24 +131,32 @@ export function StructurePanel({ trace, index }: { trace: TraceData; index: numb
   const prevStep = index > 0 ? trace.steps[index - 1] : undefined;
   const prev = chosen ? prevStep?.ds?.find((s) => keyOf(s) === keyOf(chosen)) : undefined;
 
-  const chips = [...options.map((o) => ({ key: o.key, label: "name" in o.s ? o.s.name : KIND_LABEL[o.s.k], kind: KIND_LABEL[o.s.k] }))];
-  if (recActive) chips.push({ key: "rec", label: "calls", kind: KIND_LABEL.rec });
+  const chips = [...options.map((o) => ({ key: o.key, label: "name" in o.s ? o.s.name : KIND_LABEL[o.s.k], kind: KIND_LABEL[o.s.k], k: o.s.k as string }))];
+  if (recActive) chips.push({ key: "rec", label: "calls", kind: KIND_LABEL.rec, k: "rec" });
 
   return (
-    <section className="rounded-xl border border-dsa/25 bg-dsa/[0.04] p-3" aria-label="Data structures">
+    <section className="scene-stage rounded-xl border border-dsa/30 p-3 shadow-[0_10px_30px_-20px_var(--dsa)]" aria-label="Data structures">
       <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
-        <span className="mr-1 text-[11px] font-semibold tracking-wide text-muted uppercase">Picture</span>
+        <span className="mr-1 flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-dsa-2 uppercase">
+          <Icon name="sparkles" size={13} /> Picture
+        </span>
         {chips.map((c) => (
           <button
             key={c.key}
             type="button"
             aria-pressed={c.key === current}
             onClick={() => setPicked(c.key === autoKey ? null : c.key)}
+            style={{ "--kc": `var(--k-${dsKind(c.k)})` } as CSSProperties}
             className={cn(
-              "rounded-full border px-2.5 py-0.5 text-xs transition-colors",
-              c.key === current ? "border-dsa bg-dsa/15 text-ink" : "border-line text-ink-2 hover:border-dsa/50",
+              "inline-flex items-center gap-1.5 rounded-full border py-0.5 pr-2.5 pl-1 text-xs transition-all active:scale-95",
+              c.key === current
+                ? "border-[var(--kc)] bg-[color-mix(in_oklab,var(--kc)_16%,transparent)] text-ink shadow-[0_4px_14px_-8px_var(--kc)]"
+                : "border-line bg-surface text-ink-2 hover:border-[color-mix(in_oklab,var(--kc)_55%,transparent)]",
             )}
           >
+            <span className="grid size-5 place-items-center rounded-full bg-[color-mix(in_oklab,var(--kc)_18%,transparent)] text-[var(--kc)]">
+              <Illo kind={dsKind(c.k)} size={13} />
+            </span>
             <span className="font-mono">{c.label}</span>
             <span className="text-muted"> · {c.kind}</span>
             {c.key === autoKey && <span className="ml-1 text-[10px] text-dsa">auto</span>}
@@ -168,7 +180,11 @@ export function StructurePanel({ trace, index }: { trace: TraceData; index: numb
       {note && note.k === "note" && <p className="text-sm text-muted">{note.text}</p>}
       {!current && !note && <p className="text-sm text-muted">No data structures in this frame yet. Step on to see them appear.</p>}
       {current === "rec" && calls && <RecursionView calls={calls} index={index} />}
-      {chosen && <Picture s={chosen} prev={prev} bars={bars} uid={uid} order={order} />}
+      {chosen && (
+        <motion.div key={current} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
+          <Picture s={chosen} prev={prev} bars={bars} uid={uid} order={order} />
+        </motion.div>
+      )}
     </section>
   );
 }

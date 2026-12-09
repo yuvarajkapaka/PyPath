@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import type { DsStruct } from "@/python/protocol";
 import { softSpring } from "@/lib/motion";
 import { cn } from "@/lib/cn";
@@ -24,7 +24,7 @@ function Labels({ names, x, y }: { names: string[]; x: number; y: number }) {
         <motion.g key={name} initial={false} animate={{ x, y: y - k * 17 }} transition={tr}>
           <foreignObject x={-34} y={-15} width={68} height={16}>
             <div className="flex justify-center">
-              <span className={cn("rounded border px-1 font-mono text-[10.5px] leading-[14px] font-semibold", ptrTone(name))}>{name}</span>
+              <span className={cn("rounded-full border px-1.5 font-mono text-[10.5px] leading-[14px] font-bold", ptrTone(name))}>{name}</span>
             </div>
           </foreignObject>
         </motion.g>
@@ -57,11 +57,12 @@ export function LinkedView({ s, order, uid }: { s: Of<"linked">; order: number[]
   const height = top + H + 46;
   const outgoing = new Set(s.edges.map(([a]) => a));
   const val = new Map(s.nodes.map((n) => [n.id, n.v]));
+  const reduce = useReducedMotion();
   return (
     <div className="overflow-x-auto pb-1">
       <svg width={width} height={height} className="block" role="img" aria-label={`Linked list: ${s.nodes.map((n) => n.v).join(" → ")}`}>
         <defs>
-          <Arrowhead id={`${uid}-ah`} cls="fill-ink-2" />
+          <Arrowhead id={`${uid}-ah`} cls="fill-[var(--k-chain)]" />
           <Arrowhead id={`${uid}-ahp`} cls="fill-dsa" />
         </defs>
         {s.edges.map(([a, b]) => {
@@ -75,7 +76,7 @@ export function LinkedView({ s, order, uid }: { s: Of<"linked">; order: number[]
             const bend = top + H + 22 + Math.min(14, Math.abs(x1 - x2) / 30);
             d = x1 === x2 ? `M${x1 + NW / 2 + 8},${top + H} C${x1 + NW + 20},${bend + 10} ${x1 - 20},${bend + 10} ${x1 + NW / 2 - 8},${top + H}` : `M${x1 + NW / 2},${top + H} C${x1 + NW / 2},${bend} ${x2 + NW / 2},${bend} ${x2 + NW / 2},${top + H + 2}`;
           }
-          return <motion.path key={`${a}-${b}`} initial={{ pathLength: 0, opacity: 0 }} animate={{ d, pathLength: 1, opacity: 1 }} transition={tr} className="fill-none stroke-ink-2" strokeWidth={1.6} markerEnd={`url(#${uid}-ah)`} />;
+          return <motion.path key={`${a}-${b}`} initial={{ pathLength: 0, opacity: 0 }} animate={{ d, pathLength: 1, opacity: 1 }} transition={tr} className="fill-none stroke-[var(--k-chain)]" strokeWidth={2} strokeLinecap="round" markerEnd={`url(#${uid}-ah)`} />;
         })}
         {s.prev.map(([a, b]) => {
           const x1 = xOf.get(a);
@@ -88,8 +89,24 @@ export function LinkedView({ s, order, uid }: { s: Of<"linked">; order: number[]
           const x = xOf.get(id)!;
           return (
             <motion.g key={id} initial={false} animate={{ x, y: top }} transition={tr}>
-              <rect width={NW} height={H} rx={8} className={cn(labels.has(id) ? "fill-dsa/15 stroke-dsa" : "fill-code stroke-line-2")} strokeWidth={1.5} />
-              <text x={NW / 2} y={H / 2 + 4.5} textAnchor="middle" className="fill-ink font-mono text-[13px]">
+              {labels.has(id) && !reduce && (
+                <motion.rect
+                  x={-3}
+                  y={-3}
+                  width={NW + 6}
+                  height={H + 6}
+                  rx={11}
+                  className="fill-none stroke-dsa"
+                  strokeWidth={2}
+                  initial={{ opacity: 0.7 }}
+                  animate={{ opacity: [0.7, 0, 0.7] }}
+                  transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+                />
+              )}
+              <rect width={NW} height={H} rx={8} className={cn(labels.has(id) ? "fill-dsa/20 stroke-dsa" : "fill-code stroke-line-2")} strokeWidth={labels.has(id) ? 2 : 1.5} style={{ transition: "fill .3s, stroke .3s" }} />
+              <line x1={NW - 11} y1={5} x2={NW - 11} y2={H - 5} className="stroke-line-2" strokeWidth={1} />
+              <circle cx={NW - 5.5} cy={H / 2} r={2.2} className="fill-[var(--k-chain)]" />
+              <text x={(NW - 11) / 2} y={H / 2 + 4.5} textAnchor="middle" className="fill-ink font-mono text-[13px] font-semibold">
                 {val.get(id)}
               </text>
               {!outgoing.has(id) && (
@@ -179,6 +196,7 @@ function ForestSvg({
   };
   const width = Math.max(slots * dx + 48 + (wide ? 80 : 0), 160);
   const height = top + (maxDepth + 1) * dy + 8;
+  const reduce = useReducedMotion();
   const edges: [number, number][] = [];
   for (const n of nodes.values()) for (const k of n.kids) if (pos.has(n.id) && pos.has(k)) edges.push([n.id, k]);
   return (
@@ -189,7 +207,14 @@ function ForestSvg({
         const child = nodes.get(b)!;
         return (
           <g key={`${a}-${b}`}>
-            <motion.line initial={false} animate={{ x1: p.x, y1: p.y + r, x2: q.x, y2: q.y - r }} transition={tr} className={cn(child.tone === "memo" ? "stroke-line" : "stroke-line-2")} strokeWidth={1.5} />
+            <motion.line
+              initial={reduce ? false : { x1: p.x, y1: p.y + r, x2: p.x, y2: p.y + r }}
+              animate={{ x1: p.x, y1: p.y + r, x2: q.x, y2: q.y - r }}
+              transition={tr}
+              className={cn(child.tone === "memo" ? "stroke-line" : child.tone === "active" ? "stroke-dsa" : child.tone === "done" ? "stroke-success/60" : "stroke-[color-mix(in_oklab,var(--k-tree)_45%,var(--line-2))]")}
+              strokeWidth={child.tone === "active" ? 2.2 : 1.6}
+              strokeLinecap="round"
+            />
             {edgeLabel && (
               <motion.text initial={false} animate={{ x: (p.x + q.x) / 2 - 7, y: (p.y + q.y) / 2 + 2 }} transition={tr} className="fill-dsa font-mono text-[12px] font-semibold">
                 {edgeLabel(child)}
@@ -212,11 +237,20 @@ function ForestSvg({
                   ? "fill-dsa/15 stroke-dsa"
                   : "fill-code stroke-line-2";
         return (
-          <motion.g key={id} initial={{ opacity: 0, x: p.x, y: p.y }} animate={{ opacity: 1, x: p.x, y: p.y }} transition={tr}>
+          <motion.g key={id} initial={reduce ? false : { opacity: 0, x: p.x, y: p.y, scale: 0.3 }} animate={{ opacity: 1, x: p.x, y: p.y, scale: 1 }} transition={tr}>
+            {(n.tone === "active" || (labels.has(id) && !n.tone)) && !reduce && !wide && (
+              <motion.circle
+                className="fill-none stroke-dsa"
+                strokeWidth={2}
+                initial={{ r, opacity: 0.6 }}
+                animate={{ r: r + 9, opacity: 0 }}
+                transition={{ duration: 1.3, repeat: Infinity, ease: "easeOut" }}
+              />
+            )}
             {wide ? (
-              <rect x={-dx / 2 - 18} y={-r} width={dx + 36} height={r * 2} rx={9} className={ring} strokeWidth={1.4} />
+              <rect x={-dx / 2 - 18} y={-r} width={dx + 36} height={r * 2} rx={9} className={ring} strokeWidth={n.tone === "active" ? 2 : 1.4} style={{ transition: "fill .3s, stroke .3s" }} />
             ) : (
-              <circle r={r} className={ring} strokeWidth={1.5} />
+              <circle r={r} className={ring} strokeWidth={n.tone === "active" || labels.has(id) ? 2 : 1.5} style={{ transition: "fill .3s, stroke .3s" }} />
             )}
             {n.tone === "end" && <circle r={r - 4} className="fill-none stroke-success" strokeWidth={1.5} />}
             <text y={wide ? -1 : 4.5} textAnchor="middle" className={cn("font-mono", wide ? "text-[11px]" : "text-[12.5px]", n.tone === "memo" ? "fill-muted" : "fill-ink")}>
@@ -265,6 +299,7 @@ export function GraphView({ s, uid }: { s: Of<"graph">; uid: string }) {
   const visited = new Set(s.visited);
   const frontier = new Set(s.frontier);
   const drawn = new Set<string>();
+  const reduce = useReducedMotion();
   return (
     <div className="overflow-x-auto pb-1">
       <svg width={C * 2} height={C * 2} className="block" role="img" aria-label={`Graph ${s.name} with ${n} nodes`}>
@@ -289,12 +324,22 @@ export function GraphView({ s, uid }: { s: Of<"graph">; uid: string }) {
                 y1={p.y + uy * 17}
                 x2={q.x - ux * 19}
                 y2={q.y - uy * 19}
-                className={hot ? "stroke-dsa" : "stroke-line-2"}
-                strokeWidth={hot ? 2.2 : 1.4}
+                className={cn(hot ? "stroke-dsa" : visited.has(a) && visited.has(b) ? "stroke-success/50" : "stroke-line-2", hot && !reduce && "scene-dash")}
+                strokeWidth={hot ? 2.6 : 1.5}
+                strokeLinecap="round"
+                style={{ transition: "stroke .3s" }}
                 markerEnd={s.directed ? `url(#${uid}-g)` : undefined}
               />
               {w !== null && (
-                <text x={(p.x + q.x) / 2 + uy * 9} y={(p.y + q.y) / 2 - ux * 9 + 4} textAnchor="middle" className="fill-accent-ink font-mono text-[10.5px]">
+                <text
+                  x={(p.x + q.x) / 2 + uy * 9}
+                  y={(p.y + q.y) / 2 - ux * 9 + 4}
+                  textAnchor="middle"
+                  className="fill-accent-ink font-mono text-[10.5px] font-bold"
+                  paintOrder="stroke"
+                  stroke="var(--code-bg)"
+                  strokeWidth={3}
+                >
                   {w}
                 </text>
               )}
@@ -306,7 +351,23 @@ export function GraphView({ s, uid }: { s: Of<"graph">; uid: string }) {
           const tone = s.current === v ? "fill-dsa/30 stroke-dsa" : frontier.has(v) ? "fill-accent/25 stroke-accent" : visited.has(v) ? "fill-success/20 stroke-success" : "fill-code stroke-line-2";
           return (
             <g key={v} transform={`translate(${p.x},${p.y})`}>
-              <motion.circle r={16} className={tone} strokeWidth={1.6} animate={{ scale: s.current === v ? 1.15 : 1 }} transition={tr} />
+              {s.current === v && !reduce && (
+                <motion.circle
+                  className="fill-none stroke-dsa"
+                  strokeWidth={2}
+                  initial={{ r: 16, opacity: 0.6 }}
+                  animate={{ r: 27, opacity: 0 }}
+                  transition={{ duration: 1.3, repeat: Infinity, ease: "easeOut" }}
+                />
+              )}
+              <motion.circle
+                r={16}
+                className={tone}
+                strokeWidth={s.current === v ? 2.4 : 1.6}
+                animate={{ scale: s.current === v ? 1.15 : 1 }}
+                transition={tr}
+                style={{ transition: "fill .3s, stroke .3s" }}
+              />
               <text y={4.5} textAnchor="middle" className="fill-ink font-mono text-[12px]">
                 {v}
               </text>

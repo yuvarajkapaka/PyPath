@@ -41,7 +41,7 @@ export function ValueView({ v, compact = false }: { v: TraceValue; compact?: boo
             {indexed && !compact && <span className="font-mono text-[9px] leading-none text-muted">{i}</span>}
             <span
               className={cn(
-                "inline-flex min-h-7 min-w-7 items-center justify-center border border-line-2 bg-surface-2 px-1.5 font-mono text-[12.5px]",
+                "inline-flex min-h-7 min-w-7 items-center justify-center border border-[color-mix(in_oklab,var(--k-row,var(--line-2))_45%,var(--line-2))] bg-[color-mix(in_oklab,var(--k-row,transparent)_9%,var(--elev))] px-1.5 font-mono text-[12.5px] shadow-[0_3px_8px_-6px_var(--k-row,transparent)]",
                 v.t === "set" ? "rounded-full" : v.t === "tuple" ? "rounded-md" : "rounded-[5px]",
               )}
             >
@@ -56,10 +56,10 @@ export function ValueView({ v, compact = false }: { v: TraceValue; compact?: boo
   if (v.pairs) {
     if (v.pairs.length === 0) return <span className="font-mono text-muted">{v.obj ? `${v.t}()` : "{}"}</span>;
     return (
-      <span className="inline-grid max-w-full grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-1 rounded-lg border border-line-2 bg-surface-2 p-1.5 align-middle">
+      <span className="inline-grid max-w-full grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-1 rounded-lg border border-[color-mix(in_oklab,var(--k-table,var(--line-2))_40%,var(--line-2))] bg-[color-mix(in_oklab,var(--k-table,transparent)_7%,var(--elev))] p-1.5 align-middle">
         {v.pairs.map(([k, val], i) => (
           <span key={i} className="contents">
-            <span className={cn("font-mono text-[12.5px]", v.obj ? "text-ink-2" : "")}>
+            <span className={cn("font-mono text-[12.5px]", v.obj ? "font-semibold text-[var(--k-table,var(--ink-2))]" : "")}>
               {v.obj ? (k.r ?? "").replace(/^'|'$/g, "") : <ValueView v={k} compact />}
             </span>
             <span className="min-w-0 font-mono text-[12.5px]">
