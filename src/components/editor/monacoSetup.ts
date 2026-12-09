@@ -4,6 +4,25 @@
  */
 import * as monaco from "monaco-editor/editor/editor.api";
 import { conf as pythonConf, language as pythonLanguage } from "monaco-editor/languages/definitions/python/python";
+// editor.api is Monaco's bare core. Add the everyday editing features people expect from VS Code
+// (no autocomplete: learners type their own code). Each is listed in monaco-editor/features/.
+import "monaco-editor/features/codicon/register";
+import "monaco-editor/features/comment/register"; // Ctrl+/
+import "monaco-editor/features/bracketMatching/register"; // highlight the matching bracket
+import "monaco-editor/features/clipboard/register";
+import "monaco-editor/features/cursorUndo/register";
+import "monaco-editor/features/dnd/register"; // drag selected text
+import "monaco-editor/features/find/register"; // Ctrl+F, Ctrl+H
+import "monaco-editor/features/indentation/register";
+import "monaco-editor/features/lineSelection/register"; // Ctrl+L
+import "monaco-editor/features/linesOperations/register"; // Alt+↑/↓ move, Shift+Alt+↓ copy, Ctrl+Shift+K delete
+import "monaco-editor/features/multicursor/register"; // Ctrl+D, Alt+click
+import "monaco-editor/features/smartSelect/register"; // Shift+Alt+→ grow the selection
+import "monaco-editor/features/wordHighlighter/register"; // other uses of the word under the cursor
+import "monaco-editor/features/wordOperations/register"; // Ctrl+←/→, Ctrl+Backspace
+import "monaco-editor/features/wordPartOperations/register";
+import "monaco-editor/features/toggleTabFocusMode/register"; // Ctrl+M: let Tab leave the editor
+import "monaco-editor/features/readOnlyMessage/register";
 import EditorWorker from "monaco-editor/editor/editor.worker?worker";
 import { loader } from "@monaco-editor/react";
 

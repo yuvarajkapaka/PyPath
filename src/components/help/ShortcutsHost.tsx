@@ -2,7 +2,9 @@ import { useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { create } from "zustand";
 import { Icon } from "@/components/ui/Icon";
-import { modKey } from "@/lib/platform";
+import { isMac, modKey } from "@/lib/platform";
+
+const alt = isMac ? "⌥" : "Alt";
 
 /** Open/closed state of the keyboard shortcuts sheet ("?" anywhere, or the link in the search footer). */
 export const useShortcuts = create<{ open: boolean; setOpen: (open: boolean) => void }>()((set) => ({
@@ -30,6 +32,11 @@ const GROUPS: { title: string; icon: "search" | "code" | "play" | "keyboard"; ro
       { keys: [[modKey, "Enter"]], what: "Run the code" },
       { keys: [[modKey, "Shift", "Enter"]], what: "Check your answer" },
       { keys: [[modKey, "S"]], what: "Save the snippet (Playground)" },
+      { keys: [[modKey, "/"]], what: "Comment or uncomment the line" },
+      { keys: [[alt, "↑"], [alt, "↓"]], what: "Move the line up or down" },
+      { keys: [[modKey, "D"]], what: "Also select the next match" },
+      { keys: [[modKey, "F"]], what: "Find in the code" },
+      { keys: [isMac ? ["Ctrl", "Shift", "M"] : ["Ctrl", "M"]], what: "Let Tab leave the editor (keyboard users)" },
     ],
   },
   {

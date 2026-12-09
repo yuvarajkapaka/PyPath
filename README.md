@@ -126,6 +126,8 @@ The local run needs `python3` (3.10 or newer) on your PATH, or set `PYTHON=/path
 | Ctrl/Cmd + Enter | Run |
 | Ctrl/Cmd + Shift + Enter | Check (run the tests) |
 | Ctrl/Cmd + S | Save snippet (Playground) |
+| Ctrl/Cmd + / · Alt + ↑/↓ · Ctrl/Cmd + D · Ctrl/Cmd + F | Editor: comment a line, move a line, select the next match, find |
+| Ctrl + M (Ctrl + Shift + M on Mac) | Editor: let Tab move focus out instead of indenting |
 | ← / → · Home / End · Space · Esc | Visualize: step, jump, play/pause, back to editing |
 | 1–4 | Visualize, Predict mode: pick an answer |
 
