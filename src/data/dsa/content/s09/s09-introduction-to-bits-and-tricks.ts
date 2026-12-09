@@ -11,14 +11,240 @@ const content: ConceptContent = {
     "XOR is the star: `x ^ x = 0`, `x ^ 0 = x`, and order doesn't matter. So XOR-ing a list where everything appears twice leaves only the odd one out.",
   ],
   visual: {
-    kind: "frames",
-    title: "13 & 6, bit by bit",
-    frames: [
-      { cells: ["8", "4", "2", "1"], caption: "Bit values from left to right: 8, 4, 2, 1." },
-      { cells: [1, 1, 0, 1], highlight: [0, 1, 3], caption: "13 = 8 + 4 + 1, so it's 1101." },
-      { cells: [0, 1, 1, 0], highlight: [1, 2], caption: "6 = 4 + 2, so it's 0110." },
-      { cells: [0, 1, 0, 0], highlight: [1], caption: "13 & 6 keeps only bits that are 1 in both: 0100 = 4." },
-    ],
+    "kind": "scene",
+    "title": "13 & 6, bit by bit",
+    "frames": [
+      {
+        "caption": "Each bit stands for a power of two. From the right: 1, 2, 4, 8.",
+        "panels": [
+          {
+            "kind": "row",
+            "id": "p",
+            "cells": [
+              8,
+              4,
+              2,
+              1
+            ],
+            "title": "bit values",
+            "indexes": false,
+            "hi": [
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "13 = 8 + 4 + 1, so its bits are 1101.",
+        "panels": [
+          {
+            "kind": "grid",
+            "id": "g",
+            "cells": [
+              [
+                1,
+                1,
+                0,
+                1
+              ]
+            ],
+            "title": "binary",
+            "rowLabels": [
+              "13"
+            ],
+            "colLabels": [
+              8,
+              4,
+              2,
+              1
+            ],
+            "ok": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                3
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "6 = 4 + 2, so its bits are 0110.",
+        "panels": [
+          {
+            "kind": "grid",
+            "id": "g",
+            "cells": [
+              [
+                1,
+                1,
+                0,
+                1
+              ],
+              [
+                0,
+                1,
+                1,
+                0
+              ]
+            ],
+            "title": "binary",
+            "rowLabels": [
+              "13",
+              "6"
+            ],
+            "colLabels": [
+              8,
+              4,
+              2,
+              1
+            ],
+            "ok": [
+              [
+                1,
+                1
+              ],
+              [
+                1,
+                2
+              ]
+            ],
+            "dim": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                3
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "`&` keeps a bit only if it is 1 in both. Only the 4s column qualifies: 0100 = 4.",
+        "panels": [
+          {
+            "kind": "grid",
+            "id": "g",
+            "cells": [
+              [
+                1,
+                1,
+                0,
+                1
+              ],
+              [
+                0,
+                1,
+                1,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "title": "binary",
+            "rowLabels": [
+              "13",
+              "6",
+              "13 & 6"
+            ],
+            "colLabels": [
+              8,
+              4,
+              2,
+              1
+            ],
+            "hi": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "ok": [
+              [
+                2,
+                1
+              ]
+            ]
+          },
+          {
+            "kind": "output",
+            "id": "o",
+            "title": "Output",
+            "lines": [
+              ">>> 13 & 6",
+              "4"
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "The other operators work column by column too. `n & 1` reads the last bit: 1 means n is odd.",
+        "panels": [
+          {
+            "kind": "table",
+            "id": "t",
+            "rows": [
+              {
+                "k": "13 & 6",
+                "v": "0100 = 4"
+              },
+              {
+                "k": "13 | 6",
+                "v": "1111 = 15",
+                "tone": "ok"
+              },
+              {
+                "k": "13 ^ 6",
+                "v": "1011 = 11",
+                "tone": "hi"
+              },
+              {
+                "k": "13 & 1",
+                "v": "1 → odd"
+              },
+              {
+                "k": "1 << 3",
+                "v": "1000 = 8"
+              }
+            ],
+            "title": "more tricks",
+            "head": [
+              "expression",
+              "result"
+            ]
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "Bit i is worth 2ⁱ; test it with `(n >> i) & 1`.",

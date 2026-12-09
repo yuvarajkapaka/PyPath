@@ -11,14 +11,423 @@ const content: ConceptContent = {
     "**Space complexity** counts extra memory the same way: a new list of size n is O(n) space; a few variables are O(1).",
   ],
   visual: {
-    kind: "frames",
-    title: "Steps needed for n = 16",
-    frames: [
-      { cells: ["O(1)", 1], highlight: [1], caption: "O(1): one step, whatever n is. E.g. reading nums[0]." },
-      { cells: ["O(log n)", 4], highlight: [1], caption: "O(log n): 16 → 8 → 4 → 2 → 1 is 4 halvings. E.g. binary search." },
-      { cells: ["O(n)", 16], highlight: [1], caption: "O(n): one step per item. E.g. summing a list." },
-      { cells: ["O(n²)", 256], highlight: [1], caption: "O(n²): every pair. E.g. a loop inside a loop. At n = 10⁵ that's 10¹⁰ steps." },
-    ],
+    "kind": "scene",
+    "title": "How the number of steps grows with n",
+    "frames": [
+      {
+        "caption": "O(1): one step, however big n is. For example reading `nums[0]`.",
+        "panels": [
+          {
+            "kind": "grid",
+            "id": "g",
+            "cells": [
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                4,
+                10,
+                17
+              ],
+              [
+                16,
+                "1,000",
+                "10⁵"
+              ],
+              [
+                256,
+                "10⁶",
+                "10¹⁰"
+              ]
+            ],
+            "title": "steps needed",
+            "rowLabels": [
+              "O(1)",
+              "O(log n)",
+              "O(n)",
+              "O(n²)"
+            ],
+            "colLabels": [
+              "n = 16",
+              "n = 1,000",
+              "n = 10⁵"
+            ],
+            "hi": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ]
+            ],
+            "dim": [
+              [
+                1,
+                0
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                0
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                3,
+                2
+              ]
+            ]
+          },
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "first = nums[0]"
+          }
+        ]
+      },
+      {
+        "caption": "O(log n): halve the problem each step. 16 → 8 → 4 → 2 → 1 is 4 halvings. That's binary search.",
+        "panels": [
+          {
+            "kind": "grid",
+            "id": "g",
+            "cells": [
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                4,
+                10,
+                17
+              ],
+              [
+                16,
+                "1,000",
+                "10⁵"
+              ],
+              [
+                256,
+                "10⁶",
+                "10¹⁰"
+              ]
+            ],
+            "title": "steps needed",
+            "rowLabels": [
+              "O(1)",
+              "O(log n)",
+              "O(n)",
+              "O(n²)"
+            ],
+            "colLabels": [
+              "n = 16",
+              "n = 1,000",
+              "n = 10⁵"
+            ],
+            "hi": [
+              [
+                1,
+                0
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                1,
+                2
+              ]
+            ],
+            "dim": [
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                0
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                3,
+                2
+              ]
+            ]
+          },
+          {
+            "kind": "row",
+            "id": "h",
+            "cells": [
+              16,
+              8,
+              4,
+              2,
+              1
+            ],
+            "title": "halving n = 16",
+            "ok": [
+              4
+            ],
+            "indexes": false
+          }
+        ]
+      },
+      {
+        "caption": "O(n): one step per item, such as summing a list. Double n and the work doubles.",
+        "panels": [
+          {
+            "kind": "grid",
+            "id": "g",
+            "cells": [
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                4,
+                10,
+                17
+              ],
+              [
+                16,
+                "1,000",
+                "10⁵"
+              ],
+              [
+                256,
+                "10⁶",
+                "10¹⁰"
+              ]
+            ],
+            "title": "steps needed",
+            "rowLabels": [
+              "O(1)",
+              "O(log n)",
+              "O(n)",
+              "O(n²)"
+            ],
+            "colLabels": [
+              "n = 16",
+              "n = 1,000",
+              "n = 10⁵"
+            ],
+            "hi": [
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "dim": [
+              [
+                3,
+                0
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                3,
+                2
+              ]
+            ]
+          },
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "total = 0\nfor x in nums:\n    total += x"
+          }
+        ]
+      },
+      {
+        "caption": "O(n²): every pair of items, usually a loop inside a loop. At n = 10⁵ that's 10¹⁰ steps, far too slow.",
+        "panels": [
+          {
+            "kind": "grid",
+            "id": "g",
+            "cells": [
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                4,
+                10,
+                17
+              ],
+              [
+                16,
+                "1,000",
+                "10⁵"
+              ],
+              [
+                256,
+                "10⁶",
+                "10¹⁰"
+              ]
+            ],
+            "title": "steps needed",
+            "rowLabels": [
+              "O(1)",
+              "O(log n)",
+              "O(n)",
+              "O(n²)"
+            ],
+            "colLabels": [
+              "n = 16",
+              "n = 1,000",
+              "n = 10⁵"
+            ],
+            "hi": [
+              [
+                3,
+                0
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                3,
+                2
+              ]
+            ],
+            "dim": [],
+            "bad": [
+              [
+                3,
+                2
+              ]
+            ]
+          },
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "for i in range(n):\n    for j in range(n):\n        ..."
+          }
+        ]
+      },
+      {
+        "caption": "Rule of thumb: about 10⁸ simple steps take a second. So for n = 10⁵, aim for O(n) or O(n log n), never O(n²).",
+        "panels": [
+          {
+            "kind": "grid",
+            "id": "g",
+            "cells": [
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                4,
+                10,
+                17
+              ],
+              [
+                16,
+                "1,000",
+                "10⁵"
+              ],
+              [
+                256,
+                "10⁶",
+                "10¹⁰"
+              ]
+            ],
+            "title": "steps needed",
+            "rowLabels": [
+              "O(1)",
+              "O(log n)",
+              "O(n)",
+              "O(n²)"
+            ],
+            "colLabels": [
+              "n = 16",
+              "n = 1,000",
+              "n = 10⁵"
+            ],
+            "ok": [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "bad": [
+              [
+                3,
+                2
+              ]
+            ]
+          },
+          {
+            "kind": "note",
+            "id": "n",
+            "text": "Big-O ignores constants: it describes how the cost grows as n grows.",
+            "tone": "ok"
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "Big-O counts how steps **grow** with n and drops constants: 3n + 5 is O(n).",

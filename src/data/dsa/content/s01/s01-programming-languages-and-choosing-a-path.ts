@@ -10,14 +10,157 @@ const content: ConceptContent = {
     "Pick one language and stay with it for this whole track. Switching mid-way costs more than any language's quirks.",
   ],
   visual: {
-    kind: "frames",
-    title: "The same idea in three languages",
-    frames: [
-      { cells: ["Idea", "Python", "C++", "Java"], highlight: [0], caption: "The idea: keep the largest value seen so far." },
-      { cells: ["Idea", "Python", "C++", "Java"], highlight: [1], caption: "Python: for x in nums: best = max(best, x)" },
-      { cells: ["Idea", "Python", "C++", "Java"], highlight: [2], caption: "C++: for (int x : nums) best = max(best, x);" },
-      { cells: ["Idea", "Python", "C++", "Java"], highlight: [3], caption: "Java: for (int x : nums) best = Math.max(best, x); Same idea, different spelling." },
-    ],
+    "kind": "scene",
+    "title": "The same idea in three languages",
+    "frames": [
+      {
+        "caption": "The idea comes first, in plain words: keep the largest value seen so far.",
+        "panels": [
+          {
+            "kind": "flow",
+            "id": "f",
+            "steps": [
+              {
+                "label": "best = first item"
+              },
+              {
+                "label": "look at each item"
+              },
+              {
+                "label": "bigger? it's the new best"
+              }
+            ],
+            "title": "the idea"
+          },
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              3,
+              8,
+              5
+            ],
+            "title": "nums",
+            "ok": [
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Python: short and readable. Great for learning DSA and for interviews.",
+        "panels": [
+          {
+            "kind": "flow",
+            "id": "f",
+            "steps": [
+              {
+                "label": "best = first item"
+              },
+              {
+                "label": "look at each item"
+              },
+              {
+                "label": "bigger? it's the new best"
+              }
+            ],
+            "title": "the idea"
+          },
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "best = nums[0]\nfor x in nums:\n    best = max(best, x)"
+          }
+        ]
+      },
+      {
+        "caption": "C++: the same three steps, plus types and semicolons. Very fast, popular in contests.",
+        "panels": [
+          {
+            "kind": "flow",
+            "id": "f",
+            "steps": [
+              {
+                "label": "best = first item"
+              },
+              {
+                "label": "look at each item"
+              },
+              {
+                "label": "bigger? it's the new best"
+              }
+            ],
+            "title": "the idea"
+          },
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "int best = nums[0];\nfor (int x : nums)\n    best = max(best, x);"
+          }
+        ]
+      },
+      {
+        "caption": "Java: almost the same as C++, with `Math.max`. Common in interviews and big companies.",
+        "panels": [
+          {
+            "kind": "flow",
+            "id": "f",
+            "steps": [
+              {
+                "label": "best = first item"
+              },
+              {
+                "label": "look at each item"
+              },
+              {
+                "label": "bigger? it's the new best"
+              }
+            ],
+            "title": "the idea"
+          },
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "int best = nums[0];\nfor (int x : nums)\n    best = Math.max(best, x);"
+          }
+        ]
+      },
+      {
+        "caption": "Same idea, different spelling. Pick one language, learn it well, and the algorithms carry over.",
+        "panels": [
+          {
+            "kind": "table",
+            "id": "t",
+            "rows": [
+              {
+                "k": "Python",
+                "v": "least typing, slower to run",
+                "tone": "ok"
+              },
+              {
+                "k": "C++",
+                "v": "fastest, most to type"
+              },
+              {
+                "k": "Java",
+                "v": "fast, strict types"
+              }
+            ],
+            "title": "trade-offs",
+            "head": [
+              "language",
+              "in short"
+            ]
+          },
+          {
+            "kind": "note",
+            "id": "n",
+            "text": "The algorithm decides the big-O; the language only changes the constant.",
+            "tone": "ok"
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "Algorithms and data structures are the same in every language. Only the syntax changes.",

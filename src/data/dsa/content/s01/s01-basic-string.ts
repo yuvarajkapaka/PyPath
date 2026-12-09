@@ -11,14 +11,188 @@ const content: ConceptContent = {
     "Handy tools: `.lower()`, `.isalnum()`, `.isdigit()`, `.split()`, `s[::-1]` (reverse) and `sorted(s)`.",
   ],
   visual: {
-    kind: "frames",
-    title: "Reading 'level' from both ends",
-    frames: [
-      { cells: ["l", "e", "v", "e", "l"], highlight: [0, 4], pointers: {"L": 0, "R": 4}, caption: "s[0] == s[4]: both 'l'." },
-      { cells: ["l", "e", "v", "e", "l"], highlight: [1, 3], pointers: {"L": 1, "R": 3}, caption: "s[1] == s[3]: both 'e'." },
-      { cells: ["l", "e", "v", "e", "l"], highlight: [2], pointers: {"L": 2, "R": 2}, caption: "The pointers meet in the middle: it's a palindrome." },
-      { cells: ["l", "e", "v", "e", "l"], dim: [0, 1, 3, 4], caption: "Two pointers, O(n) time, no copy. Strings are read like arrays." },
-    ],
+    "kind": "scene",
+    "title": "Reading 'level' from both ends",
+    "frames": [
+      {
+        "caption": "Two pointers start at the ends. s[0] and s[4] are both 'l': a match, so both move inward.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "l, r = 0, len(s) - 1\nwhile l < r:\n    if s[l] != s[r]:\n        return False\n    l, r = l + 1, r - 1\nreturn True",
+            "line": 3
+          },
+          {
+            "kind": "row",
+            "id": "s",
+            "cells": [
+              "'l'",
+              "'e'",
+              "'v'",
+              "'e'",
+              "'l'"
+            ],
+            "title": "s = 'level'",
+            "pointers": {
+              "l": 0,
+              "r": 4
+            },
+            "hi": [
+              0,
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "s[1] and s[3] are both 'e': another match.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "l, r = 0, len(s) - 1\nwhile l < r:\n    if s[l] != s[r]:\n        return False\n    l, r = l + 1, r - 1\nreturn True",
+            "line": 3
+          },
+          {
+            "kind": "row",
+            "id": "s",
+            "cells": [
+              "'l'",
+              "'e'",
+              "'v'",
+              "'e'",
+              "'l'"
+            ],
+            "title": "s = 'level'",
+            "pointers": {
+              "l": 1,
+              "r": 3
+            },
+            "hi": [
+              1,
+              3
+            ],
+            "ok": [
+              0,
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Now l == r: the pointers met. The middle letter has no partner to check, so 'level' is a palindrome.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "l, r = 0, len(s) - 1\nwhile l < r:\n    if s[l] != s[r]:\n        return False\n    l, r = l + 1, r - 1\nreturn True",
+            "line": 6
+          },
+          {
+            "kind": "row",
+            "id": "s",
+            "cells": [
+              "'l'",
+              "'e'",
+              "'v'",
+              "'e'",
+              "'l'"
+            ],
+            "title": "s = 'level'",
+            "pointers": {
+              "l": 2,
+              "r": 2
+            },
+            "ok": [
+              0,
+              1,
+              3,
+              4
+            ],
+            "hi": [
+              2
+            ]
+          },
+          {
+            "kind": "output",
+            "id": "o",
+            "title": "Result",
+            "lines": [
+              "True"
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "For 'lever' the very first pair differs ('l' vs 'r'), so it returns False straight away.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "l, r = 0, len(s) - 1\nwhile l < r:\n    if s[l] != s[r]:\n        return False\n    l, r = l + 1, r - 1\nreturn True",
+            "line": 4
+          },
+          {
+            "kind": "row",
+            "id": "s",
+            "cells": [
+              "'l'",
+              "'e'",
+              "'v'",
+              "'e'",
+              "'r'"
+            ],
+            "title": "s = 'lever'",
+            "pointers": {
+              "l": 0,
+              "r": 4
+            },
+            "bad": [
+              0,
+              4
+            ]
+          },
+          {
+            "kind": "output",
+            "id": "o",
+            "title": "Result",
+            "lines": [
+              "False"
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "At most n/2 comparisons and no reversed copy: O(n) time, O(1) extra space. A string is read just like an array.",
+        "panels": [
+          {
+            "kind": "row",
+            "id": "s",
+            "cells": [
+              "'l'",
+              "'e'",
+              "'v'",
+              "'e'",
+              "'l'"
+            ],
+            "title": "s = 'level'",
+            "ok": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "kind": "note",
+            "id": "n",
+            "text": "s == s[::-1] also works, but it builds a whole reversed copy first: O(n) extra space."
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "Index, slice, loop over and measure strings just like lists.",

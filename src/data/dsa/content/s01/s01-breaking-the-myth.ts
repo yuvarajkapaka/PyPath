@@ -10,14 +10,233 @@ const content: ConceptContent = {
     "What actually predicts success is **consistency**: an hour a day beats a ten-hour weekend once a month.",
   ],
   visual: {
-    kind: "frames",
-    title: "How skill grows with practice",
-    frames: [
-      { cells: ["Wk 1", "Wk 2", "Wk 3", "Wk 4"], highlight: [0], caption: "Week 1: patterns and basic maths. Everything is new." },
-      { cells: ["Wk 1", "Wk 2", "Wk 3", "Wk 4"], highlight: [1], dim: [0], caption: "Week 2: arrays feel familiar. The basics are now automatic." },
-      { cells: ["Wk 1", "Wk 2", "Wk 3", "Wk 4"], highlight: [2], dim: [0, 1], caption: "Week 3: you spot 'this is a two-pointer problem' before writing code." },
-      { cells: ["Wk 1", "Wk 2", "Wk 3", "Wk 4"], highlight: [3], dim: [0, 1, 2], caption: "Week 4: last month's hard problems are this month's warm-ups." },
-    ],
+    "kind": "scene",
+    "title": "How skill grows with practice",
+    "frames": [
+      {
+        "caption": "Week 1: patterns and basic maths. Everything is new, and that's normal.",
+        "panels": [
+          {
+            "kind": "flow",
+            "id": "w",
+            "steps": [
+              {
+                "label": "Week 1",
+                "tone": "hi"
+              },
+              {
+                "label": "Week 2",
+                "tone": "dim"
+              },
+              {
+                "label": "Week 3",
+                "tone": "dim"
+              },
+              {
+                "label": "Week 4",
+                "tone": "dim"
+              }
+            ]
+          },
+          {
+            "kind": "table",
+            "id": "t",
+            "rows": [
+              {
+                "k": "patterns",
+                "v": "new",
+                "tone": "hi"
+              },
+              {
+                "k": "basic maths",
+                "v": "new",
+                "tone": "hi"
+              }
+            ],
+            "title": "how it feels",
+            "head": [
+              "topic",
+              "feels"
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Week 2: the basics have become automatic. Arrays feel familiar.",
+        "panels": [
+          {
+            "kind": "flow",
+            "id": "w",
+            "steps": [
+              {
+                "label": "Week 1",
+                "tone": "ok"
+              },
+              {
+                "label": "Week 2",
+                "tone": "hi"
+              },
+              {
+                "label": "Week 3",
+                "tone": "dim"
+              },
+              {
+                "label": "Week 4",
+                "tone": "dim"
+              }
+            ]
+          },
+          {
+            "kind": "table",
+            "id": "t",
+            "rows": [
+              {
+                "k": "patterns",
+                "v": "automatic",
+                "tone": "ok"
+              },
+              {
+                "k": "basic maths",
+                "v": "automatic",
+                "tone": "ok"
+              },
+              {
+                "k": "arrays",
+                "v": "familiar",
+                "tone": "hi"
+              }
+            ],
+            "title": "how it feels",
+            "head": [
+              "topic",
+              "feels"
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Week 3: you read a problem and think 'two pointers' before writing any code.",
+        "panels": [
+          {
+            "kind": "flow",
+            "id": "w",
+            "steps": [
+              {
+                "label": "Week 1",
+                "tone": "ok"
+              },
+              {
+                "label": "Week 2",
+                "tone": "ok"
+              },
+              {
+                "label": "Week 3",
+                "tone": "hi"
+              },
+              {
+                "label": "Week 4",
+                "tone": "dim"
+              }
+            ]
+          },
+          {
+            "kind": "table",
+            "id": "t",
+            "rows": [
+              {
+                "k": "patterns",
+                "v": "automatic",
+                "tone": "ok"
+              },
+              {
+                "k": "basic maths",
+                "v": "automatic",
+                "tone": "ok"
+              },
+              {
+                "k": "arrays",
+                "v": "automatic",
+                "tone": "ok"
+              },
+              {
+                "k": "two pointers",
+                "v": "spotted early",
+                "tone": "hi"
+              }
+            ],
+            "title": "how it feels",
+            "head": [
+              "topic",
+              "feels"
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Week 4: last month's hard problems are this month's warm-ups. Skill comes from practice, not talent.",
+        "panels": [
+          {
+            "kind": "flow",
+            "id": "w",
+            "steps": [
+              {
+                "label": "Week 1",
+                "tone": "ok"
+              },
+              {
+                "label": "Week 2",
+                "tone": "ok"
+              },
+              {
+                "label": "Week 3",
+                "tone": "ok"
+              },
+              {
+                "label": "Week 4",
+                "tone": "hi"
+              }
+            ]
+          },
+          {
+            "kind": "table",
+            "id": "t",
+            "rows": [
+              {
+                "k": "patterns",
+                "v": "warm-up",
+                "tone": "ok"
+              },
+              {
+                "k": "basic maths",
+                "v": "warm-up",
+                "tone": "ok"
+              },
+              {
+                "k": "arrays",
+                "v": "automatic",
+                "tone": "ok"
+              },
+              {
+                "k": "two pointers",
+                "v": "automatic",
+                "tone": "ok"
+              }
+            ],
+            "title": "how it feels",
+            "head": [
+              "topic",
+              "feels"
+            ]
+          },
+          {
+            "kind": "note",
+            "id": "n",
+            "text": "Small daily practice beats rare long sessions.",
+            "tone": "ok"
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "DSA is a learnable skill built from a small set of **reusable patterns**.",

@@ -10,14 +10,284 @@ const content: ConceptContent = {
     "The big idea of this step is **binary search on the answer**. Many problems ask for 'the smallest speed / capacity / largest distance such that something is possible'. If 'possible with value v' is monotonic (once it's yes, bigger values stay yes), binary search over v and write a greedy `feasible(v)` check that runs in O(n).",
   ],
   visual: {
-    kind: "frames",
-    title: "Lower bound of 7 in a sorted list",
-    frames: [
-      { cells: [1, 3, 5, 7, 7, 9, 11, "end"], pointers: {"lo": 0, "mid": 3, "hi": 7}, caption: "Find the first i with nums[i] >= 7. The answer is in [lo, hi] (hi starts at 'end', past the last item). mid = 3." },
-      { cells: [1, 3, 5, 7, 7, 9, 11, "end"], dim: [4, 5, 6, 7], pointers: {"lo": 0, "mid": 1, "hi": 3}, caption: "nums[3] = 7 >= 7, so 3 might be the answer; keep the left half: hi = 3. mid = 1." },
-      { cells: [1, 3, 5, 7, 7, 9, 11, "end"], dim: [0, 1, 4, 5, 6, 7], pointers: {"lo": 2, "mid": 2, "hi": 3}, caption: "nums[1] = 3 < 7: the answer is further right, lo = 2. mid = 2." },
-      { cells: [1, 3, 5, 7, 7, 9, 11, "end"], highlight: [3], dim: [0, 1, 2, 4, 5, 6, 7], pointers: {"lo": 3, "hi": 3}, caption: "nums[2] = 5 < 7, so lo = 3. Now lo == hi: the lower bound is index 3." },
-    ],
+    "kind": "scene",
+    "title": "Lower bound of 7 in a sorted list",
+    "frames": [
+      {
+        "caption": "Find the first index with nums[i] >= 7. The answer lies in [lo, hi]; hi starts at 'end', past the last item. mid = 3.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "lo, hi = 0, len(nums)\nwhile lo < hi:\n    mid = (lo + hi) // 2\n    if nums[mid] >= x:\n        hi = mid\n    else:\n        lo = mid + 1\nreturn lo",
+            "line": 3
+          },
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              1,
+              3,
+              5,
+              7,
+              7,
+              9,
+              11,
+              "end"
+            ],
+            "title": "nums",
+            "pointers": {
+              "lo": 0,
+              "mid": 3,
+              "hi": 7
+            },
+            "hi": [
+              3
+            ]
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "lo",
+                "value": 0
+              },
+              {
+                "name": "hi",
+                "value": 7
+              },
+              {
+                "name": "mid",
+                "value": 3,
+                "tone": "hi"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "nums[3] = 7 >= 7, so 3 might be the answer: keep it and drop the right half. hi = 3, mid = 1.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "lo, hi = 0, len(nums)\nwhile lo < hi:\n    mid = (lo + hi) // 2\n    if nums[mid] >= x:\n        hi = mid\n    else:\n        lo = mid + 1\nreturn lo",
+            "line": 5
+          },
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              1,
+              3,
+              5,
+              7,
+              7,
+              9,
+              11,
+              "end"
+            ],
+            "title": "nums",
+            "pointers": {
+              "lo": 0,
+              "mid": 1,
+              "hi": 3
+            },
+            "hi": [
+              1
+            ],
+            "dim": [
+              4,
+              5,
+              6,
+              7
+            ]
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "lo",
+                "value": 0
+              },
+              {
+                "name": "hi",
+                "value": 3,
+                "tone": "hi"
+              },
+              {
+                "name": "mid",
+                "value": 1,
+                "tone": "hi"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "nums[1] = 3 < 7: the answer is further right. lo = 2, mid = 2.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "lo, hi = 0, len(nums)\nwhile lo < hi:\n    mid = (lo + hi) // 2\n    if nums[mid] >= x:\n        hi = mid\n    else:\n        lo = mid + 1\nreturn lo",
+            "line": 7
+          },
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              1,
+              3,
+              5,
+              7,
+              7,
+              9,
+              11,
+              "end"
+            ],
+            "title": "nums",
+            "pointers": {
+              "lo": 2,
+              "mid": 2,
+              "hi": 3
+            },
+            "hi": [
+              2
+            ],
+            "dim": [
+              0,
+              1,
+              4,
+              5,
+              6,
+              7
+            ]
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "lo",
+                "value": 2,
+                "tone": "hi"
+              },
+              {
+                "name": "hi",
+                "value": 3
+              },
+              {
+                "name": "mid",
+                "value": 2,
+                "tone": "hi"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "nums[2] = 5 < 7, so lo = 3. Now lo == hi and the loop ends: the lower bound is index 3.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "lo, hi = 0, len(nums)\nwhile lo < hi:\n    mid = (lo + hi) // 2\n    if nums[mid] >= x:\n        hi = mid\n    else:\n        lo = mid + 1\nreturn lo",
+            "line": 8
+          },
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              1,
+              3,
+              5,
+              7,
+              7,
+              9,
+              11,
+              "end"
+            ],
+            "title": "nums",
+            "pointers": {
+              "lo": 3,
+              "hi": 3
+            },
+            "ok": [
+              3
+            ],
+            "dim": [
+              0,
+              1,
+              2,
+              4,
+              5,
+              6,
+              7
+            ]
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "lo",
+                "value": 3,
+                "tone": "ok"
+              },
+              {
+                "name": "hi",
+                "value": 3,
+                "tone": "ok"
+              }
+            ]
+          },
+          {
+            "kind": "output",
+            "id": "o",
+            "title": "Result",
+            "lines": [
+              "3"
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "The range of candidates halved each time (7 → 3 → 1 → 0): O(log n). If x were bigger than everything, the answer would be 'end'.",
+        "panels": [
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              1,
+              3,
+              5,
+              7,
+              7,
+              9,
+              11,
+              "end"
+            ],
+            "title": "nums",
+            "ok": [
+              3
+            ]
+          },
+          {
+            "kind": "note",
+            "id": "n",
+            "text": "The same loop gives upper bound with `>` instead of `>=`, and works for 'first day that works' answer searches.",
+            "tone": "ok"
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "Binary search needs a **monotonic** yes/no question, not necessarily a sorted list.",

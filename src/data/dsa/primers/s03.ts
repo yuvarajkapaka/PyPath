@@ -10,15 +10,204 @@ const content: ConceptContent = {
     "When you need 'have I seen this before?', use a **dict or set** (Two Sum). When positions matter less than values, **sorting first** often turns an O(n²) search into a scan. And some tricks are pure maths: the sum 0 + 1 + … + n finds a missing number, and reversing pieces of a list rotates it in place.",
   ],
   visual: {
-    kind: "frames",
-    title: "Move zeros: read and write pointers",
-    frames: [
-      { cells: [0, 1, 0, 3, 12], pointers: {"w": 0, "r": 0}, caption: "w marks where the next non-zero goes. r reads a 0: skip it." },
-      { cells: [1, 0, 0, 3, 12], highlight: [0], pointers: {"w": 1, "r": 1}, caption: "r reads 1: swap it into position w, then move w on." },
-      { cells: [1, 0, 0, 3, 12], highlight: [0], pointers: {"w": 1, "r": 2}, caption: "r reads 0: skip." },
-      { cells: [1, 3, 0, 0, 12], highlight: [0, 1], pointers: {"w": 2, "r": 3}, caption: "r reads 3: swap it into position w." },
-      { cells: [1, 3, 12, 0, 0], highlight: [0, 1, 2], pointers: {"w": 3, "r": 4}, caption: "r reads 12: swap. Done in one pass: the non-zeros kept their order and the zeros ended up at the back." },
-    ],
+    "kind": "scene",
+    "title": "Move zeros: read and write pointers",
+    "frames": [
+      {
+        "caption": "w marks where the next non-zero goes. r reads a 0: skip it.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "w = 0\nfor r in range(len(a)):\n    if a[r] != 0:\n        a[w], a[r] = a[r], a[w]\n        w += 1",
+            "line": 3
+          },
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              0,
+              1,
+              0,
+              3,
+              12
+            ],
+            "title": "a",
+            "keys": [
+              "z1",
+              "a",
+              "z2",
+              "b",
+              "c"
+            ],
+            "pointers": {
+              "w": 0,
+              "r": 0
+            },
+            "dim": [
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "r reads 1: swap it into position w, then move w on.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "w = 0\nfor r in range(len(a)):\n    if a[r] != 0:\n        a[w], a[r] = a[r], a[w]\n        w += 1",
+            "line": 4
+          },
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              1,
+              0,
+              0,
+              3,
+              12
+            ],
+            "title": "a",
+            "keys": [
+              "a",
+              "z1",
+              "z2",
+              "b",
+              "c"
+            ],
+            "pointers": {
+              "w": 1,
+              "r": 1
+            },
+            "ok": [
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "r reads 0: skip. w stays put, waiting for the next non-zero.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "w = 0\nfor r in range(len(a)):\n    if a[r] != 0:\n        a[w], a[r] = a[r], a[w]\n        w += 1",
+            "line": 3
+          },
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              1,
+              0,
+              0,
+              3,
+              12
+            ],
+            "title": "a",
+            "keys": [
+              "a",
+              "z1",
+              "z2",
+              "b",
+              "c"
+            ],
+            "pointers": {
+              "w": 1,
+              "r": 2
+            },
+            "ok": [
+              0
+            ],
+            "dim": [
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "r reads 3: swap it into position w.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "w = 0\nfor r in range(len(a)):\n    if a[r] != 0:\n        a[w], a[r] = a[r], a[w]\n        w += 1",
+            "line": 4
+          },
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              1,
+              3,
+              0,
+              0,
+              12
+            ],
+            "title": "a",
+            "keys": [
+              "a",
+              "b",
+              "z2",
+              "z1",
+              "c"
+            ],
+            "pointers": {
+              "w": 2,
+              "r": 3
+            },
+            "ok": [
+              0,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "r reads 12: swap. One pass, O(n), no extra list: the non-zeros kept their order and the zeros ended up at the back.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "w = 0\nfor r in range(len(a)):\n    if a[r] != 0:\n        a[w], a[r] = a[r], a[w]\n        w += 1",
+            "line": 5
+          },
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              1,
+              3,
+              12,
+              0,
+              0
+            ],
+            "title": "a",
+            "keys": [
+              "a",
+              "b",
+              "c",
+              "z1",
+              "z2"
+            ],
+            "pointers": {
+              "w": 3
+            },
+            "ok": [
+              0,
+              1,
+              2
+            ],
+            "dim": [
+              3,
+              4
+            ]
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "Before coding, ask: can I answer in **one pass** if I remember the right thing (best so far, current run, a count)?",

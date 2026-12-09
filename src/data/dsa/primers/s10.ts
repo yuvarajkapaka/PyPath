@@ -10,15 +10,740 @@ const content: ConceptContent = {
     "When greedy fails, you need DP (Step 17). The classic example is coins of 1, 3 and 4 making 6: greedy picks 4 + 1 + 1, but 3 + 3 is better. Interval problems are the biggest family here: **sort by start** to merge or insert, and **sort by end** to choose as many non-overlapping intervals as possible.",
   ],
   visual: {
-    kind: "frames",
-    title: "N meetings in one room: sort by end, take what fits",
-    frames: [
-      { cells: ["1–2", "3–4", "0–6", "5–7", "8–9", "5–9"], caption: "Meetings sorted by end time. Rule: take a meeting if it starts after the last one taken ends." },
-      { cells: ["1–2", "3–4", "0–6", "5–7", "8–9", "5–9"], highlight: [0], caption: "Take 1–2: it ends earliest, leaving the most time free. Last end = 2." },
-      { cells: ["1–2", "3–4", "0–6", "5–7", "8–9", "5–9"], highlight: [0, 1], caption: "3–4 starts after 2: take it. Last end = 4." },
-      { cells: ["1–2", "3–4", "0–6", "5–7", "8–9", "5–9"], highlight: [0, 1, 3], dim: [2], caption: "0–6 starts too early: skip. 5–7 fits: take it. Last end = 7." },
-      { cells: ["1–2", "3–4", "0–6", "5–7", "8–9", "5–9"], highlight: [0, 1, 3, 4], dim: [2, 5], caption: "8–9 fits; 5–9 doesn't. 4 meetings, the maximum." },
-    ],
+    "kind": "scene",
+    "title": "N meetings in one room: sort by end, take what fits",
+    "frames": [
+      {
+        "caption": "Meetings sorted by end time. Rule: take a meeting if it starts after the last one you took has ended.",
+        "panels": [
+          {
+            "kind": "grid",
+            "id": "g",
+            "cells": [
+              [
+                "",
+                "",
+                "■",
+                "",
+                "",
+                ""
+              ],
+              [
+                "■",
+                "",
+                "■",
+                "",
+                "",
+                ""
+              ],
+              [
+                "",
+                "",
+                "■",
+                "",
+                "",
+                ""
+              ],
+              [
+                "",
+                "■",
+                "■",
+                "",
+                "",
+                ""
+              ],
+              [
+                "",
+                "",
+                "■",
+                "",
+                "",
+                ""
+              ],
+              [
+                "",
+                "",
+                "■",
+                "■",
+                "",
+                "■"
+              ],
+              [
+                "",
+                "",
+                "",
+                "■",
+                "",
+                "■"
+              ],
+              [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "■"
+              ],
+              [
+                "",
+                "",
+                "",
+                "",
+                "■",
+                "■"
+              ]
+            ],
+            "title": "meetings (sorted by end) over time",
+            "rowLabels": [
+              "0:00",
+              "1:00",
+              "2:00",
+              "3:00",
+              "4:00",
+              "5:00",
+              "6:00",
+              "7:00",
+              "8:00"
+            ],
+            "colLabels": [
+              "1–2",
+              "3–4",
+              "0–6",
+              "5–7",
+              "8–9",
+              "5–9"
+            ],
+            "ok": [],
+            "bad": [],
+            "hi": []
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "last end",
+                "value": "—"
+              },
+              {
+                "name": "taken",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Take 1–2: it ends earliest, which leaves the most time free for the rest. last end = 2.",
+        "panels": [
+          {
+            "kind": "grid",
+            "id": "g",
+            "cells": [
+              [
+                "",
+                "",
+                "■",
+                "",
+                "",
+                ""
+              ],
+              [
+                "■",
+                "",
+                "■",
+                "",
+                "",
+                ""
+              ],
+              [
+                "",
+                "",
+                "■",
+                "",
+                "",
+                ""
+              ],
+              [
+                "",
+                "■",
+                "■",
+                "",
+                "",
+                ""
+              ],
+              [
+                "",
+                "",
+                "■",
+                "",
+                "",
+                ""
+              ],
+              [
+                "",
+                "",
+                "■",
+                "■",
+                "",
+                "■"
+              ],
+              [
+                "",
+                "",
+                "",
+                "■",
+                "",
+                "■"
+              ],
+              [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "■"
+              ],
+              [
+                "",
+                "",
+                "",
+                "",
+                "■",
+                "■"
+              ]
+            ],
+            "title": "meetings (sorted by end) over time",
+            "rowLabels": [
+              "0:00",
+              "1:00",
+              "2:00",
+              "3:00",
+              "4:00",
+              "5:00",
+              "6:00",
+              "7:00",
+              "8:00"
+            ],
+            "colLabels": [
+              "1–2",
+              "3–4",
+              "0–6",
+              "5–7",
+              "8–9",
+              "5–9"
+            ],
+            "ok": [
+              [
+                1,
+                0
+              ]
+            ],
+            "bad": [],
+            "hi": []
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "last end",
+                "value": 2,
+                "tone": "hi"
+              },
+              {
+                "name": "taken",
+                "value": 1,
+                "tone": "hi"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "3–4 starts at 3, after 2: take it. last end = 4.",
+        "panels": [
+          {
+            "kind": "grid",
+            "id": "g",
+            "cells": [
+              [
+                "",
+                "",
+                "■",
+                "",
+                "",
+                ""
+              ],
+              [
+                "■",
+                "",
+                "■",
+                "",
+                "",
+                ""
+              ],
+              [
+                "",
+                "",
+                "■",
+                "",
+                "",
+                ""
+              ],
+              [
+                "",
+                "■",
+                "■",
+                "",
+                "",
+                ""
+              ],
+              [
+                "",
+                "",
+                "■",
+                "",
+                "",
+                ""
+              ],
+              [
+                "",
+                "",
+                "■",
+                "■",
+                "",
+                "■"
+              ],
+              [
+                "",
+                "",
+                "",
+                "■",
+                "",
+                "■"
+              ],
+              [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "■"
+              ],
+              [
+                "",
+                "",
+                "",
+                "",
+                "■",
+                "■"
+              ]
+            ],
+            "title": "meetings (sorted by end) over time",
+            "rowLabels": [
+              "0:00",
+              "1:00",
+              "2:00",
+              "3:00",
+              "4:00",
+              "5:00",
+              "6:00",
+              "7:00",
+              "8:00"
+            ],
+            "colLabels": [
+              "1–2",
+              "3–4",
+              "0–6",
+              "5–7",
+              "8–9",
+              "5–9"
+            ],
+            "ok": [
+              [
+                1,
+                0
+              ],
+              [
+                3,
+                1
+              ]
+            ],
+            "bad": [],
+            "hi": []
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "last end",
+                "value": 4,
+                "tone": "hi"
+              },
+              {
+                "name": "taken",
+                "value": 2,
+                "tone": "hi"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "0–6 starts too early: skip it. 5–7 fits: take it. last end = 7.",
+        "panels": [
+          {
+            "kind": "grid",
+            "id": "g",
+            "cells": [
+              [
+                "",
+                "",
+                "■",
+                "",
+                "",
+                ""
+              ],
+              [
+                "■",
+                "",
+                "■",
+                "",
+                "",
+                ""
+              ],
+              [
+                "",
+                "",
+                "■",
+                "",
+                "",
+                ""
+              ],
+              [
+                "",
+                "■",
+                "■",
+                "",
+                "",
+                ""
+              ],
+              [
+                "",
+                "",
+                "■",
+                "",
+                "",
+                ""
+              ],
+              [
+                "",
+                "",
+                "■",
+                "■",
+                "",
+                "■"
+              ],
+              [
+                "",
+                "",
+                "",
+                "■",
+                "",
+                "■"
+              ],
+              [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "■"
+              ],
+              [
+                "",
+                "",
+                "",
+                "",
+                "■",
+                "■"
+              ]
+            ],
+            "title": "meetings (sorted by end) over time",
+            "rowLabels": [
+              "0:00",
+              "1:00",
+              "2:00",
+              "3:00",
+              "4:00",
+              "5:00",
+              "6:00",
+              "7:00",
+              "8:00"
+            ],
+            "colLabels": [
+              "1–2",
+              "3–4",
+              "0–6",
+              "5–7",
+              "8–9",
+              "5–9"
+            ],
+            "ok": [
+              [
+                1,
+                0
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                5,
+                3
+              ],
+              [
+                6,
+                3
+              ]
+            ],
+            "bad": [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                5,
+                2
+              ]
+            ],
+            "hi": []
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "last end",
+                "value": 7,
+                "tone": "hi"
+              },
+              {
+                "name": "taken",
+                "value": 3,
+                "tone": "hi"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "8–9 fits, 5–9 doesn't. 4 meetings, the most possible. Sorting costs O(n log n), the scan O(n).",
+        "panels": [
+          {
+            "kind": "grid",
+            "id": "g",
+            "cells": [
+              [
+                "",
+                "",
+                "■",
+                "",
+                "",
+                ""
+              ],
+              [
+                "■",
+                "",
+                "■",
+                "",
+                "",
+                ""
+              ],
+              [
+                "",
+                "",
+                "■",
+                "",
+                "",
+                ""
+              ],
+              [
+                "",
+                "■",
+                "■",
+                "",
+                "",
+                ""
+              ],
+              [
+                "",
+                "",
+                "■",
+                "",
+                "",
+                ""
+              ],
+              [
+                "",
+                "",
+                "■",
+                "■",
+                "",
+                "■"
+              ],
+              [
+                "",
+                "",
+                "",
+                "■",
+                "",
+                "■"
+              ],
+              [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "■"
+              ],
+              [
+                "",
+                "",
+                "",
+                "",
+                "■",
+                "■"
+              ]
+            ],
+            "title": "meetings (sorted by end) over time",
+            "rowLabels": [
+              "0:00",
+              "1:00",
+              "2:00",
+              "3:00",
+              "4:00",
+              "5:00",
+              "6:00",
+              "7:00",
+              "8:00"
+            ],
+            "colLabels": [
+              "1–2",
+              "3–4",
+              "0–6",
+              "5–7",
+              "8–9",
+              "5–9"
+            ],
+            "ok": [
+              [
+                1,
+                0
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                5,
+                3
+              ],
+              [
+                6,
+                3
+              ],
+              [
+                8,
+                4
+              ]
+            ],
+            "bad": [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                5,
+                2
+              ],
+              [
+                5,
+                5
+              ],
+              [
+                6,
+                5
+              ],
+              [
+                7,
+                5
+              ],
+              [
+                8,
+                5
+              ]
+            ],
+            "hi": []
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "last end",
+                "value": 9
+              },
+              {
+                "name": "taken",
+                "value": 4,
+                "tone": "ok"
+              }
+            ]
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "Greedy = sort by the right key, then one pass making the locally best choice. Usually O(n log n).",

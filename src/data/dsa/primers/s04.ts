@@ -10,15 +10,324 @@ const content: ConceptContent = {
     "This works with negative numbers, where a sliding window doesn't (adding an item can make the sum go down). The same trick works for XOR, because `a ^ b ^ b == a`: a subarray's XOR is `prefix_j ^ prefix_i`. And a plain **set** answers 'is x present?' in O(1), which is all Longest Consecutive Sequence needs.",
   ],
   visual: {
-    kind: "frames",
-    title: "Count subarrays with sum k = 3 in [1, 2, 1, 2]",
-    frames: [
-      { cells: [0], highlight: [0], caption: "Prefix sums so far: just the empty prefix, 0. seen = {0: 1}." },
-      { cells: [0, 1], highlight: [1], caption: "Add 1: prefix 1. Is 1 − 3 = −2 in seen? No. seen = {0: 1, 1: 1}." },
-      { cells: [0, 1, 3], highlight: [0, 2], caption: "Add 2: prefix 3. 3 − 3 = 0 was seen once, so [1, 2] sums to 3. count = 1." },
-      { cells: [0, 1, 3, 4], highlight: [1, 3], caption: "Add 1: prefix 4. 4 − 3 = 1 was seen once, so [2, 1] sums to 3. count = 2." },
-      { cells: [0, 1, 3, 4, 6], highlight: [2, 4], caption: "Add 2: prefix 6. 6 − 3 = 3 was seen once, so [1, 2] (the last two) sums to 3. count = 3." },
-    ],
+    "kind": "scene",
+    "title": "Count subarrays with sum k = 3 in [1, 2, 1, 2]",
+    "frames": [
+      {
+        "caption": "Before reading anything the prefix sum is 0, the empty prefix. seen = {0: 1}.",
+        "panels": [
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              1,
+              2,
+              1,
+              2
+            ],
+            "title": "nums"
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "prefix",
+                "value": 0
+              },
+              {
+                "name": "count",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "kind": "table",
+            "id": "s",
+            "rows": [
+              {
+                "k": 0,
+                "v": 1
+              }
+            ],
+            "title": "seen",
+            "head": [
+              "prefix",
+              "times"
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Add 1: prefix 1. Is 1 − 3 = −2 in seen? No. Record prefix 1.",
+        "panels": [
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              1,
+              2,
+              1,
+              2
+            ],
+            "title": "nums",
+            "pointers": {
+              "i": 0
+            },
+            "hi": [
+              0
+            ]
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "prefix",
+                "value": 1,
+                "tone": "hi"
+              },
+              {
+                "name": "count",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "kind": "table",
+            "id": "s",
+            "rows": [
+              {
+                "k": 0,
+                "v": 1
+              },
+              {
+                "k": 1,
+                "v": 1
+              }
+            ],
+            "title": "seen",
+            "head": [
+              "prefix",
+              "times"
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Add 2: prefix 3. 3 − 3 = 0 was seen once, so the part after it, [1, 2], sums to 3. count = 1.",
+        "panels": [
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              1,
+              2,
+              1,
+              2
+            ],
+            "title": "nums",
+            "pointers": {
+              "i": 1
+            },
+            "ok": [
+              0,
+              1
+            ]
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "prefix",
+                "value": 3,
+                "tone": "hi"
+              },
+              {
+                "name": "count",
+                "value": 1,
+                "tone": "ok"
+              }
+            ]
+          },
+          {
+            "kind": "table",
+            "id": "s",
+            "rows": [
+              {
+                "k": 0,
+                "v": 1,
+                "tone": "ok"
+              },
+              {
+                "k": 1,
+                "v": 1
+              },
+              {
+                "k": 3,
+                "v": 1
+              }
+            ],
+            "title": "seen",
+            "head": [
+              "prefix",
+              "times"
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Add 1: prefix 4. 4 − 3 = 1 was seen once, so [2, 1] sums to 3. count = 2.",
+        "panels": [
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              1,
+              2,
+              1,
+              2
+            ],
+            "title": "nums",
+            "pointers": {
+              "i": 2
+            },
+            "ok": [
+              1,
+              2
+            ],
+            "dim": [
+              0
+            ]
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "prefix",
+                "value": 4,
+                "tone": "hi"
+              },
+              {
+                "name": "count",
+                "value": 2,
+                "tone": "ok"
+              }
+            ]
+          },
+          {
+            "kind": "table",
+            "id": "s",
+            "rows": [
+              {
+                "k": 0,
+                "v": 1
+              },
+              {
+                "k": 1,
+                "v": 1,
+                "tone": "ok"
+              },
+              {
+                "k": 3,
+                "v": 1
+              },
+              {
+                "k": 4,
+                "v": 1
+              }
+            ],
+            "title": "seen",
+            "head": [
+              "prefix",
+              "times"
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Add 2: prefix 6. 6 − 3 = 3 was seen once, so the last [1, 2] sums to 3. count = 3, in one pass.",
+        "panels": [
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              1,
+              2,
+              1,
+              2
+            ],
+            "title": "nums",
+            "pointers": {
+              "i": 3
+            },
+            "ok": [
+              2,
+              3
+            ],
+            "dim": [
+              0,
+              1
+            ]
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "prefix",
+                "value": 6,
+                "tone": "hi"
+              },
+              {
+                "name": "count",
+                "value": 3,
+                "tone": "ok"
+              }
+            ]
+          },
+          {
+            "kind": "table",
+            "id": "s",
+            "rows": [
+              {
+                "k": 0,
+                "v": 1
+              },
+              {
+                "k": 1,
+                "v": 1
+              },
+              {
+                "k": 3,
+                "v": 1,
+                "tone": "ok"
+              },
+              {
+                "k": 4,
+                "v": 1
+              },
+              {
+                "k": 6,
+                "v": 1
+              }
+            ],
+            "title": "seen",
+            "head": [
+              "prefix",
+              "times"
+            ]
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "Subarray sum = difference of two prefix sums. 'Sum equals k' ⇔ an earlier prefix equals `current − k`.",

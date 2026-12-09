@@ -10,14 +10,191 @@ const content: ConceptContent = {
     "A **program** is a list of instructions. Python reads your code and turns it into those simple steps for you.",
   ],
   visual: {
-    kind: "frames",
-    title: "Memory as a row of boxes",
-    frames: [
-      { cells: ["", "", "", "", ""], caption: "Memory is a row of numbered boxes, empty for now." },
-      { cells: [42, "", "", "", ""], highlight: [0], pointers: {"score": 0}, caption: "score = 42 puts 42 in a box and labels it score." },
-      { cells: [42, 7, 3, 9, ""], highlight: [1, 2, 3], pointers: {"score": 0, "nums": 1}, caption: "nums = [7, 3, 9] uses boxes side by side." },
-      { cells: [42, 7, 3, 9, ""], highlight: [3], pointers: {"nums[2]": 3}, caption: "nums[2] jumps straight to the third box: no searching needed." },
-    ],
+    "kind": "scene",
+    "title": "Memory as a row of boxes",
+    "frames": [
+      {
+        "caption": "Memory is a long row of numbered boxes. The number of a box is its address.",
+        "panels": [
+          {
+            "kind": "row",
+            "id": "m",
+            "cells": [
+              "·",
+              "·",
+              "·",
+              "·",
+              "·",
+              "·"
+            ],
+            "title": "memory (addresses 0–5)"
+          }
+        ]
+      },
+      {
+        "caption": "`score = 42` puts 42 in a box and labels it score.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "score = 42\nnums = [7, 3, 9]\nprint(nums[2])",
+            "line": 1
+          },
+          {
+            "kind": "row",
+            "id": "m",
+            "cells": [
+              42,
+              "·",
+              "·",
+              "·",
+              "·",
+              "·"
+            ],
+            "title": "memory",
+            "hi": [
+              0
+            ],
+            "pointers": {
+              "score": 0
+            }
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Names",
+            "items": [
+              {
+                "name": "score",
+                "value": 42,
+                "tone": "hi"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "`nums = [7, 3, 9]` takes boxes that sit side by side. The name remembers where they start.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "score = 42\nnums = [7, 3, 9]\nprint(nums[2])",
+            "line": 2
+          },
+          {
+            "kind": "row",
+            "id": "m",
+            "cells": [
+              42,
+              "·",
+              7,
+              3,
+              9,
+              "·"
+            ],
+            "title": "memory",
+            "hi": [
+              2,
+              3,
+              4
+            ],
+            "pointers": {
+              "score": 0,
+              "nums": 2
+            }
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Names",
+            "items": [
+              {
+                "name": "score",
+                "value": 42
+              },
+              {
+                "name": "nums",
+                "value": "[7, 3, 9]",
+                "tone": "hi"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "`nums[2]` is at start + 2 = box 4. One jump, no searching: that's why indexing is O(1).",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "score = 42\nnums = [7, 3, 9]\nprint(nums[2])",
+            "line": 3
+          },
+          {
+            "kind": "row",
+            "id": "m",
+            "cells": [
+              42,
+              "·",
+              7,
+              3,
+              9,
+              "·"
+            ],
+            "title": "memory",
+            "ok": [
+              4
+            ],
+            "dim": [
+              2,
+              3
+            ],
+            "pointers": {
+              "nums": 2,
+              "nums[2]": 4
+            }
+          },
+          {
+            "kind": "output",
+            "id": "o",
+            "title": "Output",
+            "lines": [
+              "9"
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "The computer only ever does tiny steps like these (store, jump, compare), but billions of them per second.",
+        "panels": [
+          {
+            "kind": "row",
+            "id": "m",
+            "cells": [
+              42,
+              "·",
+              7,
+              3,
+              9,
+              "·"
+            ],
+            "title": "memory",
+            "ok": [
+              0,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "kind": "note",
+            "id": "n",
+            "text": "Python adds a layer on top (a list really holds references), but the idea of a numbered row of boxes is the same."
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "The **CPU** runs instructions, **RAM** holds the data you're working on, and **storage** keeps it when the power is off.",

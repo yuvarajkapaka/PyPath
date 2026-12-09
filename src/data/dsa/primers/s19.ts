@@ -10,15 +10,249 @@ const content: ConceptContent = {
     "**LPS (KMP)**: `lps[i]` is the length of the longest proper prefix of `s[:i+1]` that's also its suffix. After a mismatch you fall back to `lps[j-1]` instead of starting over. **Z-function**: `z[i]` is how far `s[i:]` matches the start of s. Both find a pattern p in t when run on `p + '#' + t`: a value equal to `len(p)` marks a match. They also answer prefix/suffix questions directly. The easier problems here are careful single passes: split words, count runs, balance brackets.",
   ],
   visual: {
-    kind: "frames",
-    title: "Building the LPS array of 'aabaaab'",
-    frames: [
-      { cells: ["a", "a", "b", "a", "a", "a", "b"], pointers: {"i": 1, "len": 0}, caption: "lps[0] = 0. At i = 1, s[1] = 'a' equals s[len = 0]: extend, lps[1] = 1." },
-      { cells: ["a", "a", "b", "a", "a", "a", "b"], highlight: [2], pointers: {"i": 2, "len": 1}, caption: "s[2] = 'b' ≠ s[1] = 'a': fall back len = lps[0] = 0. 'b' ≠ 'a' again: lps[2] = 0." },
-      { cells: ["a", "a", "b", "a", "a", "a", "b"], highlight: [3, 4], pointers: {"i": 4, "len": 1}, caption: "i = 3 and 4 match s[0], s[1]: lps[3] = 1, lps[4] = 2." },
-      { cells: ["a", "a", "b", "a", "a", "a", "b"], highlight: [5], pointers: {"i": 5, "len": 2}, caption: "s[5] = 'a' ≠ s[2] = 'b': fall back to len = lps[1] = 1. Now s[5] = s[1]: lps[5] = 2. No re-scanning." },
-      { cells: ["a", "a", "b", "a", "a", "a", "b"], highlight: [4, 5, 6], pointers: {"i": 6, "len": 2}, caption: "s[6] = 'b' = s[2]: lps[6] = 3. Final lps = [0, 1, 0, 1, 2, 2, 3]." },
-    ],
+    "kind": "scene",
+    "title": "Building the LPS array of 'aabaaab'",
+    "frames": [
+      {
+        "caption": "lps[i] = length of the longest proper prefix that is also a suffix of s[:i+1]. lps[0] = 0. s[1] = s[0] = 'a', so lps[1] = 1.",
+        "panels": [
+          {
+            "kind": "row",
+            "id": "s",
+            "cells": [
+              "'a'",
+              "'a'",
+              "'b'",
+              "'a'",
+              "'a'",
+              "'a'",
+              "'b'"
+            ],
+            "title": "s",
+            "pointers": {
+              "len": 0,
+              "i": 1
+            },
+            "ok": [
+              0,
+              1
+            ]
+          },
+          {
+            "kind": "row",
+            "id": "l",
+            "cells": [
+              0,
+              1,
+              "?",
+              "?",
+              "?",
+              "?",
+              "?"
+            ],
+            "title": "lps",
+            "ok": [
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "s[2] = 'b' ≠ s[1] = 'a': fall back to len = lps[0] = 0. 'b' ≠ s[0] = 'a' too, so lps[2] = 0.",
+        "panels": [
+          {
+            "kind": "row",
+            "id": "s",
+            "cells": [
+              "'a'",
+              "'a'",
+              "'b'",
+              "'a'",
+              "'a'",
+              "'a'",
+              "'b'"
+            ],
+            "title": "s",
+            "pointers": {
+              "len": 0,
+              "i": 2
+            },
+            "bad": [
+              0,
+              2
+            ]
+          },
+          {
+            "kind": "row",
+            "id": "l",
+            "cells": [
+              0,
+              1,
+              0,
+              "?",
+              "?",
+              "?",
+              "?"
+            ],
+            "title": "lps",
+            "bad": [
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "i = 3 and i = 4 match s[0] and s[1]: lps[3] = 1, lps[4] = 2.",
+        "panels": [
+          {
+            "kind": "row",
+            "id": "s",
+            "cells": [
+              "'a'",
+              "'a'",
+              "'b'",
+              "'a'",
+              "'a'",
+              "'a'",
+              "'b'"
+            ],
+            "title": "s",
+            "pointers": {
+              "len": 1,
+              "i": 4
+            },
+            "ok": [
+              0,
+              1,
+              3,
+              4
+            ]
+          },
+          {
+            "kind": "row",
+            "id": "l",
+            "cells": [
+              0,
+              1,
+              0,
+              1,
+              2,
+              "?",
+              "?"
+            ],
+            "title": "lps",
+            "ok": [
+              3,
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "s[5] = 'a' ≠ s[2] = 'b': fall back to len = lps[1] = 1. Now s[5] = s[1], so lps[5] = 2. Nothing is re-scanned.",
+        "panels": [
+          {
+            "kind": "row",
+            "id": "s",
+            "cells": [
+              "'a'",
+              "'a'",
+              "'b'",
+              "'a'",
+              "'a'",
+              "'a'",
+              "'b'"
+            ],
+            "title": "s",
+            "pointers": {
+              "len": 1,
+              "i": 5
+            },
+            "ok": [
+              1,
+              5
+            ],
+            "bad": [
+              2
+            ]
+          },
+          {
+            "kind": "row",
+            "id": "l",
+            "cells": [
+              0,
+              1,
+              0,
+              1,
+              2,
+              2,
+              "?"
+            ],
+            "title": "lps",
+            "ok": [
+              5
+            ],
+            "hi": [
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "s[6] = 'b' = s[2]: lps[6] = 3. Final lps = [0, 1, 0, 1, 2, 2, 3], built in O(n).",
+        "panels": [
+          {
+            "kind": "row",
+            "id": "s",
+            "cells": [
+              "'a'",
+              "'a'",
+              "'b'",
+              "'a'",
+              "'a'",
+              "'a'",
+              "'b'"
+            ],
+            "title": "s",
+            "pointers": {
+              "len": 2,
+              "i": 6
+            },
+            "ok": [
+              0,
+              1,
+              2,
+              4,
+              5,
+              6
+            ]
+          },
+          {
+            "kind": "row",
+            "id": "l",
+            "cells": [
+              0,
+              1,
+              0,
+              1,
+              2,
+              2,
+              3
+            ],
+            "title": "lps",
+            "ok": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ]
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "Naive matching is O(n·m). Rabin–Karp, KMP (LPS) and Z all run in O(n + m).",

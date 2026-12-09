@@ -14,16 +14,290 @@ const content: ConceptContent = {
     "The other classic tricks come from the same toolbox. Divisors come in **pairs** (`i` and `n // i`), so checking up to √n is enough for primes and divisor lists. And the greatest common divisor uses Euclid's rule: `gcd(a, b) = gcd(b, a % b)`, which shrinks the numbers very fast.",
   ],
   visual: {
-    kind: "frames",
-    title: "Peeling the digits of 4096",
-    frames: [
-      { cells: [4, 0, 9, 6], caption: "Start with n = 4096." },
-      { cells: [4, 0, 9, 6], highlight: [3], pointers: { "n % 10": 3 }, caption: "n % 10 = 6: the last digit." },
-      { cells: [4, 0, 9, "·"], dim: [3], highlight: [2], pointers: { "n % 10": 2 }, caption: "n // 10 = 409. Now the last digit is 9." },
-      { cells: [4, 0, "·", "·"], dim: [2, 3], highlight: [1], pointers: { "n % 10": 1 }, caption: "n = 40, last digit 0." },
-      { cells: [4, "·", "·", "·"], dim: [1, 2, 3], highlight: [0], pointers: { "n % 10": 0 }, caption: "n = 4, last digit 4." },
-      { cells: ["·", "·", "·", "·"], dim: [0, 1, 2, 3], caption: "n = 0: stop. The loop ran 4 times, once per digit." },
-    ],
+    "kind": "scene",
+    "title": "Peeling the digits of 4096",
+    "frames": [
+      {
+        "caption": "Start with n = 4096. `n % 10` reads the last digit, and `n // 10` drops it.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "n = 4096\nwhile n > 0:\n    d = n % 10\n    n //= 10",
+            "line": 1
+          },
+          {
+            "kind": "row",
+            "id": "n",
+            "cells": [
+              "4",
+              "0",
+              "9",
+              "6"
+            ],
+            "title": "n",
+            "keys": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "hi": [
+              3
+            ],
+            "indexes": false
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "n",
+                "value": 4096
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "4096 % 10 = 6, the last digit. Then 4096 // 10 = 409.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "n = 4096\nwhile n > 0:\n    d = n % 10\n    n //= 10",
+            "line": 4
+          },
+          {
+            "kind": "row",
+            "id": "n",
+            "cells": [
+              "4",
+              "0",
+              "9"
+            ],
+            "title": "n",
+            "keys": [
+              "a",
+              "b",
+              "c"
+            ],
+            "hi": [
+              2
+            ],
+            "indexes": false
+          },
+          {
+            "kind": "row",
+            "id": "p",
+            "cells": [
+              6
+            ],
+            "title": "digits peeled",
+            "keys": [
+              "d"
+            ],
+            "ok": [
+              0
+            ],
+            "indexes": false
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "n",
+                "value": 409,
+                "tone": "hi"
+              },
+              {
+                "name": "d",
+                "value": 6,
+                "tone": "hi"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "409 % 10 = 9, and n becomes 40.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "n = 4096\nwhile n > 0:\n    d = n % 10\n    n //= 10",
+            "line": 4
+          },
+          {
+            "kind": "row",
+            "id": "n",
+            "cells": [
+              "4",
+              "0"
+            ],
+            "title": "n",
+            "keys": [
+              "a",
+              "b"
+            ],
+            "hi": [
+              1
+            ],
+            "indexes": false
+          },
+          {
+            "kind": "row",
+            "id": "p",
+            "cells": [
+              6,
+              9
+            ],
+            "title": "digits peeled",
+            "keys": [
+              "d",
+              "c"
+            ],
+            "ok": [
+              1
+            ],
+            "indexes": false
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "n",
+                "value": 40,
+                "tone": "hi"
+              },
+              {
+                "name": "d",
+                "value": 9,
+                "tone": "hi"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "40 % 10 = 0, and n becomes 4.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "n = 4096\nwhile n > 0:\n    d = n % 10\n    n //= 10",
+            "line": 4
+          },
+          {
+            "kind": "row",
+            "id": "n",
+            "cells": [
+              "4"
+            ],
+            "title": "n",
+            "keys": [
+              "a"
+            ],
+            "hi": [
+              0
+            ],
+            "indexes": false
+          },
+          {
+            "kind": "row",
+            "id": "p",
+            "cells": [
+              6,
+              9,
+              0
+            ],
+            "title": "digits peeled",
+            "keys": [
+              "d",
+              "c",
+              "b"
+            ],
+            "ok": [
+              2
+            ],
+            "indexes": false
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "n",
+                "value": 4,
+                "tone": "hi"
+              },
+              {
+                "name": "d",
+                "value": 0,
+                "tone": "hi"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "4 % 10 = 4, n becomes 0 and the loop stops. 4 digits, 4 rounds: the cost is the number of digits, O(log₁₀ n).",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "n = 4096\nwhile n > 0:\n    d = n % 10\n    n //= 10",
+            "line": 2
+          },
+          {
+            "kind": "row",
+            "id": "p",
+            "cells": [
+              6,
+              9,
+              0,
+              4
+            ],
+            "title": "digits peeled",
+            "keys": [
+              "d",
+              "c",
+              "b",
+              "a"
+            ],
+            "ok": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "indexes": false
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "n",
+                "value": 0,
+                "tone": "dim"
+              },
+              {
+                "name": "d",
+                "value": 4
+              }
+            ]
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "`n % 10` gives the last digit; `n //= 10` removes it. Loop `while n > 0` to visit every digit: O(log n).",

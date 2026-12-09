@@ -10,14 +10,233 @@ const content: ConceptContent = {
     "In-place means changing the list you were given (e.g. swapping items) instead of building a new one. It saves memory, which interviewers often ask for.",
   ],
   visual: {
-    kind: "frames",
-    title: "One pass for the running maximum",
-    frames: [
-      { cells: [5, 1, 8, 3, 8], highlight: [0], pointers: {"i": 0}, caption: "best = nums[0] = 5." },
-      { cells: [5, 1, 8, 3, 8], highlight: [1], pointers: {"i": 1}, caption: "1 < 5: best stays 5." },
-      { cells: [5, 1, 8, 3, 8], highlight: [2], pointers: {"i": 2}, caption: "8 > 5: best = 8." },
-      { cells: [5, 1, 8, 3, 8], highlight: [4], pointers: {"i": 4}, caption: "After one pass: best = 8. Each item was looked at once: O(n)." },
-    ],
+    "kind": "scene",
+    "title": "One pass for the running maximum",
+    "frames": [
+      {
+        "caption": "Start with the first item: `best = nums[0]`, which is 5.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "best = nums[0]\nfor x in nums:\n    if x > best:\n        best = x\nprint(best)",
+            "line": 1
+          },
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              5,
+              1,
+              8,
+              3,
+              8
+            ],
+            "title": "nums",
+            "pointers": {
+              "i": 0
+            },
+            "hi": [
+              0
+            ]
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "best",
+                "value": 5,
+                "tone": "hi"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "i = 1: is 1 bigger than 5? No, so best stays 5.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "best = nums[0]\nfor x in nums:\n    if x > best:\n        best = x\nprint(best)",
+            "line": 3
+          },
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              5,
+              1,
+              8,
+              3,
+              8
+            ],
+            "title": "nums",
+            "pointers": {
+              "i": 1
+            },
+            "hi": [
+              1
+            ],
+            "dim": [
+              0
+            ]
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "best",
+                "value": 5
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "i = 2: 8 > 5, so best becomes 8.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "best = nums[0]\nfor x in nums:\n    if x > best:\n        best = x\nprint(best)",
+            "line": 4
+          },
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              5,
+              1,
+              8,
+              3,
+              8
+            ],
+            "title": "nums",
+            "pointers": {
+              "i": 2
+            },
+            "ok": [
+              2
+            ],
+            "dim": [
+              0,
+              1
+            ]
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "best",
+                "value": 8,
+                "tone": "hi"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "i = 3: 3 is smaller. i = 4: 8 is not *bigger* than 8, so best stays.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "best = nums[0]\nfor x in nums:\n    if x > best:\n        best = x\nprint(best)",
+            "line": 3
+          },
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              5,
+              1,
+              8,
+              3,
+              8
+            ],
+            "title": "nums",
+            "pointers": {
+              "i": 4
+            },
+            "hi": [
+              4
+            ],
+            "ok": [
+              2
+            ],
+            "dim": [
+              0,
+              1,
+              3
+            ]
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "best",
+                "value": 8
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Done: 8. Each item was looked at once, so the time is O(n), and the extra space is one variable, O(1).",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "best = nums[0]\nfor x in nums:\n    if x > best:\n        best = x\nprint(best)",
+            "line": 5
+          },
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              5,
+              1,
+              8,
+              3,
+              8
+            ],
+            "title": "nums",
+            "ok": [
+              2
+            ]
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "best",
+                "value": 8,
+                "tone": "ok"
+              }
+            ]
+          },
+          {
+            "kind": "output",
+            "id": "o",
+            "title": "Output",
+            "lines": [
+              "8"
+            ]
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "`nums[i]` is O(1); valid indexes are `0 … len(nums) - 1`, and negative indexes count from the end.",

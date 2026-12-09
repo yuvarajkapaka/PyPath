@@ -12,14 +12,250 @@ const content: ConceptContent = {
     "**Counting 'exactly K'** is usually `at_most(K) − at_most(K − 1)`, where `at_most` adds `right − left + 1` (the number of valid windows ending at `right`) at each step.",
   ],
   visual: {
-    kind: "frames",
-    title: "longest stretch with at most one 0",
-    frames: [
-      { cells: [1, 0, 1, 1, 0, 1], highlight: [0, 1, 2, 3], caption: "Grow right: [1, 0, 1, 1] has one 0, length 4." },
-      { cells: [1, 0, 1, 1, 0, 1], highlight: [0, 1, 2, 3, 4], caption: "Adding index 4 makes two 0s: the window is broken." },
-      { cells: [1, 0, 1, 1, 0, 1], highlight: [2, 3, 4], caption: "Shrink left past the first 0: [1, 1, 0] is valid again." },
-      { cells: [1, 0, 1, 1, 0, 1], highlight: [2, 3, 4, 5], caption: "Grow again: [1, 1, 0, 1], length 4. The best stays 4." },
-    ],
+    "kind": "scene",
+    "title": "Longest stretch with at most one 0",
+    "frames": [
+      {
+        "caption": "Grow the window to the right: [1, 0, 1, 1] holds one 0, so it's valid. Length 4.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "l = zeros = best = 0\nfor r in range(len(a)):\n    zeros += a[r] == 0\n    while zeros > 1:\n        zeros -= a[l] == 0\n        l += 1\n    best = max(best, r - l + 1)",
+            "line": 7
+          },
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              1,
+              0,
+              1,
+              1,
+              0,
+              1
+            ],
+            "title": "a",
+            "pointers": {
+              "l": 0,
+              "r": 3
+            },
+            "hi": [
+              0,
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "zeros",
+                "value": 1
+              },
+              {
+                "name": "best",
+                "value": 4,
+                "tone": "ok"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "r = 4 adds a second 0. Now the window breaks the rule.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "l = zeros = best = 0\nfor r in range(len(a)):\n    zeros += a[r] == 0\n    while zeros > 1:\n        zeros -= a[l] == 0\n        l += 1\n    best = max(best, r - l + 1)",
+            "line": 4
+          },
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              1,
+              0,
+              1,
+              1,
+              0,
+              1
+            ],
+            "title": "a",
+            "pointers": {
+              "l": 0,
+              "r": 4
+            },
+            "hi": [
+              0,
+              2,
+              3
+            ],
+            "bad": [
+              1,
+              4
+            ]
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "zeros",
+                "value": 2,
+                "tone": "bad"
+              },
+              {
+                "name": "best",
+                "value": 4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Shrink from the left until it's valid again: drop 1, then drop the first 0. l = 2, zeros = 1.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "l = zeros = best = 0\nfor r in range(len(a)):\n    zeros += a[r] == 0\n    while zeros > 1:\n        zeros -= a[l] == 0\n        l += 1\n    best = max(best, r - l + 1)",
+            "line": 6
+          },
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              1,
+              0,
+              1,
+              1,
+              0,
+              1
+            ],
+            "title": "a",
+            "pointers": {
+              "l": 2,
+              "r": 4
+            },
+            "hi": [
+              2,
+              3,
+              4
+            ],
+            "dim": [
+              0,
+              1
+            ]
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "zeros",
+                "value": 1,
+                "tone": "hi"
+              },
+              {
+                "name": "best",
+                "value": 4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Grow again: [1, 1, 0, 1] has length 4. The best stays 4.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "l = zeros = best = 0\nfor r in range(len(a)):\n    zeros += a[r] == 0\n    while zeros > 1:\n        zeros -= a[l] == 0\n        l += 1\n    best = max(best, r - l + 1)",
+            "line": 7
+          },
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              1,
+              0,
+              1,
+              1,
+              0,
+              1
+            ],
+            "title": "a",
+            "pointers": {
+              "l": 2,
+              "r": 5
+            },
+            "hi": [
+              2,
+              3,
+              4,
+              5
+            ],
+            "dim": [
+              0,
+              1
+            ]
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "zeros",
+                "value": 1
+              },
+              {
+                "name": "best",
+                "value": 4,
+                "tone": "ok"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Each index enters the window once and leaves at most once, so it's O(n), not the O(n²) of trying every subarray.",
+        "panels": [
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              1,
+              0,
+              1,
+              1,
+              0,
+              1
+            ],
+            "title": "a",
+            "ok": [
+              0,
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "kind": "note",
+            "id": "n",
+            "text": "Grow with r, shrink with l only while the window is broken.",
+            "tone": "ok"
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "Use it for contiguous subarrays and substrings.",

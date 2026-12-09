@@ -106,7 +106,7 @@ export default function MonacoEditor({
   }, [highlightLine, error]);
 
   return (
-    <div style={{ height }} className="pp-monaco">
+    <div style={{ height }} className="pp-monaco" data-code-editor={readOnly ? undefined : ""}>
       <Editor
         height="100%"
         language="python"

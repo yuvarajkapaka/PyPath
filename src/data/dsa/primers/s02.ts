@@ -10,15 +10,262 @@ const content: ConceptContent = {
     "A sort is **stable** if equal items keep their original order. Insertion, bubble and merge sort are stable; selection and quick sort are not. In real code you'll call Python's `sorted()` (Timsort, stable, O(n log n)), but knowing how sorting works is what lets you count inversions, find the k-th smallest item, and spot when a problem is 'sort first, then scan'.",
   ],
   visual: {
-    kind: "frames",
-    title: "Insertion sort on [5, 2, 4, 1, 3]",
-    frames: [
-      { cells: [5, 2, 4, 1, 3], highlight: [0], caption: "The first item on its own is already a sorted part." },
-      { cells: [2, 5, 4, 1, 3], highlight: [0, 1], caption: "Take 2 and slide it left past 5. The sorted part is now [2, 5]." },
-      { cells: [2, 4, 5, 1, 3], highlight: [0, 1, 2], caption: "Take 4: it slides past 5 and stops after 2." },
-      { cells: [1, 2, 4, 5, 3], highlight: [0, 1, 2, 3], caption: "Take 1: it slides all the way to the front." },
-      { cells: [1, 2, 3, 4, 5], highlight: [0, 1, 2, 3, 4], caption: "Take 3: it stops after 2. Sorted. Each item moved left at most i places, so the worst case is O(n²)." },
-    ],
+    "kind": "scene",
+    "title": "Insertion sort on [5, 2, 4, 1, 3]",
+    "frames": [
+      {
+        "caption": "The first item on its own is already a sorted part (green).",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "for i in range(1, len(a)):\n    x, j = a[i], i - 1\n    while j >= 0 and a[j] > x:\n        a[j + 1] = a[j]\n        j -= 1\n    a[j + 1] = x",
+            "line": 1
+          },
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              5,
+              2,
+              4,
+              1,
+              3
+            ],
+            "title": "a",
+            "keys": [
+              5,
+              2,
+              4,
+              1,
+              3
+            ],
+            "ok": [
+              0
+            ],
+            "pointers": {
+              "i": 1
+            }
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "shifts",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Take 2 and slide it left past 5. The sorted part is now [2, 5].",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "for i in range(1, len(a)):\n    x, j = a[i], i - 1\n    while j >= 0 and a[j] > x:\n        a[j + 1] = a[j]\n        j -= 1\n    a[j + 1] = x",
+            "line": 6
+          },
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              2,
+              5,
+              4,
+              1,
+              3
+            ],
+            "title": "a",
+            "keys": [
+              2,
+              5,
+              4,
+              1,
+              3
+            ],
+            "ok": [
+              1
+            ],
+            "hi": [
+              0
+            ],
+            "pointers": {
+              "i": 2
+            }
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "shifts",
+                "value": 1,
+                "tone": "hi"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Take 4: it slides past 5 and stops after 2.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "for i in range(1, len(a)):\n    x, j = a[i], i - 1\n    while j >= 0 and a[j] > x:\n        a[j + 1] = a[j]\n        j -= 1\n    a[j + 1] = x",
+            "line": 6
+          },
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              2,
+              4,
+              5,
+              1,
+              3
+            ],
+            "title": "a",
+            "keys": [
+              2,
+              4,
+              5,
+              1,
+              3
+            ],
+            "ok": [
+              0,
+              2
+            ],
+            "hi": [
+              1
+            ],
+            "pointers": {
+              "i": 3
+            }
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "shifts",
+                "value": 2,
+                "tone": "hi"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Take 1: it is smaller than everything, so it slides all the way to the front (3 shifts).",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "for i in range(1, len(a)):\n    x, j = a[i], i - 1\n    while j >= 0 and a[j] > x:\n        a[j + 1] = a[j]\n        j -= 1\n    a[j + 1] = x",
+            "line": 6
+          },
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              1,
+              2,
+              4,
+              5,
+              3
+            ],
+            "title": "a",
+            "keys": [
+              1,
+              2,
+              4,
+              5,
+              3
+            ],
+            "ok": [
+              1,
+              2,
+              3
+            ],
+            "hi": [
+              0
+            ],
+            "pointers": {
+              "i": 4
+            }
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "shifts",
+                "value": 5,
+                "tone": "hi"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Take 3: it stops after 2. Sorted. Item i can shift up to i places, so the worst case is O(n²); a nearly sorted list is close to O(n).",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "for i in range(1, len(a)):\n    x, j = a[i], i - 1\n    while j >= 0 and a[j] > x:\n        a[j + 1] = a[j]\n        j -= 1\n    a[j + 1] = x",
+            "line": 6
+          },
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "title": "a",
+            "keys": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "ok": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "shifts",
+                "value": 7,
+                "tone": "ok"
+              }
+            ]
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "Selection, bubble and insertion sort grow a sorted part one item at a time: O(n²), O(1) extra space.",

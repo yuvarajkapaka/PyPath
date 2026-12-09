@@ -671,8 +671,10 @@ function Row({ p }: { p: RowPanel }) {
       .map(([n]) => n);
   // A pointer past the end (e.g. "len" or an exclusive end) gets its own slot.
   const extra = Object.values(p.pointers ?? {}).some((at) => at >= p.cells.length);
+  // 8+ slots don't fit a phone at full size, so long rows use smaller cells there.
+  const dense = p.cells.length + (extra ? 1 : 0) >= 8;
   return (
-    <div className="flex w-max gap-1 sm:gap-1.5">
+    <div className={cn("flex w-max sm:gap-1.5", dense ? "gap-0.5" : "gap-1")}>
       <AnimatePresence initial={false}>
         {p.cells.map((c, k) => {
           const t = toneOf(k, p);
@@ -689,7 +691,8 @@ function Row({ p }: { p: RowPanel }) {
               <div
                 title={`index ${k}: ${show(c)}`}
                 className={cn(
-                  "relative grid h-9 min-w-9 place-items-center rounded-lg border px-1 font-mono text-[13px] font-semibold transition-[background,border-color,box-shadow,opacity] duration-300 sm:h-11 sm:min-w-11 sm:px-1.5 sm:text-[15px]",
+                  "relative grid place-items-center rounded-lg border font-mono font-semibold transition-[background,border-color,box-shadow,opacity] duration-300 sm:h-11 sm:min-w-11 sm:px-1.5 sm:text-[15px]",
+                  dense ? "h-8 min-w-[1.875rem] px-0.5 text-[12px]" : "h-9 min-w-9 px-1 text-[13px]",
                   TONE[t],
                 )}
               >

@@ -11,14 +11,170 @@ const content: ConceptContent = {
     "**tuple**: an immutable list. Being hashable, it can be a dict key or a set item, e.g. a grid cell `(row, col)`.",
   ],
   visual: {
-    kind: "frames",
-    title: "Is 42 in the collection?",
-    frames: [
-      { cells: [7, 19, 3, 42, 8], highlight: [0], pointers: {"list scan": 0}, caption: "List: check 7… not it." },
-      { cells: [7, 19, 3, 42, 8], highlight: [1, 2], pointers: {"list scan": 2}, caption: "…19, 3… still scanning. O(n) in the worst case." },
-      { cells: [7, 19, 3, 42, 8], highlight: [3], pointers: {"found": 3}, caption: "Found after 4 checks. A million items could mean a million checks." },
-      { cells: [7, 19, 3, 42, 8], highlight: [3], pointers: {"set: hash(42)": 3}, caption: "Set: hash 42 straight to its bucket. One step, O(1), however big the set is." },
-    ],
+    "kind": "scene",
+    "title": "Is 42 in the collection?",
+    "frames": [
+      {
+        "caption": "`42 in nums` on a list checks one item at a time. First 7: not it.",
+        "panels": [
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              7,
+              17,
+              3,
+              42,
+              12
+            ],
+            "title": "list",
+            "pointers": {
+              "i": 0
+            },
+            "bad": [
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "17, 3: still not it. The list has no idea where 42 might be, so it keeps scanning.",
+        "panels": [
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              7,
+              17,
+              3,
+              42,
+              12
+            ],
+            "title": "list",
+            "pointers": {
+              "i": 2
+            },
+            "bad": [
+              0,
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Found after 4 checks. A list of a million items could need a million checks: O(n).",
+        "panels": [
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              7,
+              17,
+              3,
+              42,
+              12
+            ],
+            "title": "list",
+            "pointers": {
+              "i": 3
+            },
+            "ok": [
+              3
+            ],
+            "dim": [
+              0,
+              1,
+              2
+            ]
+          },
+          {
+            "kind": "output",
+            "id": "o",
+            "title": "42 in list",
+            "lines": [
+              "True  (4 checks)"
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "A set stores each item in a bucket chosen by its hash. hash(42) points straight at bucket 2: one step.",
+        "panels": [
+          {
+            "kind": "flow",
+            "id": "h",
+            "steps": [
+              {
+                "label": "42"
+              },
+              {
+                "label": "hash % 8",
+                "sub": "= 2",
+                "tone": "hi"
+              },
+              {
+                "label": "bucket 2",
+                "tone": "ok"
+              }
+            ],
+            "title": "set lookup"
+          },
+          {
+            "kind": "row",
+            "id": "b",
+            "cells": [
+              "·",
+              17,
+              42,
+              3,
+              12,
+              "·",
+              "·",
+              7
+            ],
+            "title": "set buckets",
+            "ok": [
+              2
+            ],
+            "pointers": {
+              "42": 2
+            }
+          }
+        ]
+      },
+      {
+        "caption": "So pick the container by what you'll ask it. Many 'is it in there?' questions → use a set or dict.",
+        "panels": [
+          {
+            "kind": "table",
+            "id": "t",
+            "rows": [
+              {
+                "k": "x in list",
+                "v": "O(n)",
+                "tone": "bad"
+              },
+              {
+                "k": "x in set",
+                "v": "O(1) on average",
+                "tone": "ok"
+              },
+              {
+                "k": "d[key] in dict",
+                "v": "O(1) on average",
+                "tone": "ok"
+              }
+            ],
+            "title": "cost of one lookup",
+            "head": [
+              "operation",
+              "time"
+            ]
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "`list`: O(1) index, append and pop from the end; O(n) insert/remove at the front and `x in list`.",

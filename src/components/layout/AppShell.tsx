@@ -9,9 +9,11 @@ import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { PageError } from "@/pages/PageError";
 import { SearchHost } from "@/components/search/SearchHost";
 import { UpdateToast } from "./UpdateToast";
+import { focusFirstEditor, useHasEditor } from "@/components/editor/skipToEditor";
 
 export function AppShell() {
   const location = useLocation();
+  const hasEditor = useHasEditor();
   useEffect(() => preloadPages(), []);
 
   return (
@@ -30,6 +32,18 @@ export function AppShell() {
       >
         Skip to content
       </a>
+      {hasEditor && (
+        <a
+          href="#main"
+          onClick={(e) => {
+            e.preventDefault();
+            focusFirstEditor();
+          }}
+          className="fixed top-3 left-3 z-50 -translate-y-20 rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-[#1a1400] focus:translate-y-0"
+        >
+          Skip to the code editor
+        </a>
+      )}
       <NavBar />
       <main id="main" tabIndex={-1} className="relative scroll-mt-20 pb-28 outline-none md:pb-16">
         <AnimatePresence mode="wait" onExitComplete={() => window.scrollTo({ top: 0 })}>

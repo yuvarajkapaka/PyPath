@@ -10,14 +10,230 @@ const content: ConceptContent = {
     "Break big problems into smaller ones you already know how to solve. 'Find the second largest' is 'find the largest' plus a small twist.",
   ],
   visual: {
-    kind: "frames",
-    title: "Finding the largest number, by hand",
-    frames: [
-      { cells: [4, 9, 2, 7], highlight: [0], pointers: {"best": 0}, caption: "Start: the best so far is the first number, 4." },
-      { cells: [4, 9, 2, 7], highlight: [1], pointers: {"best": 1}, caption: "9 beats 4, so best moves to 9." },
-      { cells: [4, 9, 2, 7], highlight: [2], pointers: {"best": 1}, caption: "2 doesn't beat 9. Keep 9." },
-      { cells: [4, 9, 2, 7], highlight: [3], pointers: {"best": 1}, caption: "7 doesn't beat 9. Done: the answer is 9. That hand-run is the algorithm." },
-    ],
+    "kind": "scene",
+    "title": "Finding the largest number, by hand",
+    "frames": [
+      {
+        "caption": "Do it by hand first. The best so far is the first number, 4. Write that down as step 1.",
+        "panels": [
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              4,
+              9,
+              2,
+              7
+            ],
+            "title": "numbers",
+            "pointers": {
+              "x": 0
+            },
+            "hi": [
+              0
+            ]
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "best",
+                "value": 4,
+                "tone": "hi"
+              }
+            ]
+          },
+          {
+            "kind": "flow",
+            "id": "f",
+            "steps": [
+              {
+                "label": "1. best = first number",
+                "tone": "hi"
+              }
+            ],
+            "title": "your steps",
+            "dir": "col"
+          }
+        ]
+      },
+      {
+        "caption": "Next is 9. Is it bigger than best? Yes, so best = 9. That gives step 2.",
+        "panels": [
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              4,
+              9,
+              2,
+              7
+            ],
+            "title": "numbers",
+            "pointers": {
+              "x": 1
+            },
+            "ok": [
+              1
+            ],
+            "dim": [
+              0
+            ]
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "best",
+                "value": 9,
+                "tone": "hi"
+              }
+            ]
+          },
+          {
+            "kind": "flow",
+            "id": "f",
+            "steps": [
+              {
+                "label": "1. best = first number"
+              },
+              {
+                "label": "2. for each next number:",
+                "sub": "if it's bigger, it becomes best",
+                "tone": "hi"
+              }
+            ],
+            "title": "your steps",
+            "dir": "col"
+          }
+        ]
+      },
+      {
+        "caption": "2 is not bigger, nor is 7. Keep 9. Step 2 just repeats.",
+        "panels": [
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              4,
+              9,
+              2,
+              7
+            ],
+            "title": "numbers",
+            "pointers": {
+              "x": 3
+            },
+            "hi": [
+              3
+            ],
+            "ok": [
+              1
+            ],
+            "dim": [
+              0,
+              2
+            ]
+          },
+          {
+            "kind": "vars",
+            "id": "v",
+            "title": "Variables",
+            "items": [
+              {
+                "name": "best",
+                "value": 9
+              }
+            ]
+          },
+          {
+            "kind": "flow",
+            "id": "f",
+            "steps": [
+              {
+                "label": "1. best = first number"
+              },
+              {
+                "label": "2. for each next number:",
+                "sub": "if it's bigger, it becomes best",
+                "tone": "hi"
+              }
+            ],
+            "title": "your steps",
+            "dir": "col"
+          }
+        ]
+      },
+      {
+        "caption": "No numbers left, so the answer is 9 (step 3). The steps you did by hand, written down, are the algorithm.",
+        "panels": [
+          {
+            "kind": "row",
+            "id": "a",
+            "cells": [
+              4,
+              9,
+              2,
+              7
+            ],
+            "title": "numbers",
+            "ok": [
+              1
+            ]
+          },
+          {
+            "kind": "flow",
+            "id": "f",
+            "steps": [
+              {
+                "label": "1. best = first number"
+              },
+              {
+                "label": "2. for each next number:",
+                "sub": "if it's bigger, it becomes best"
+              },
+              {
+                "label": "3. answer = best",
+                "tone": "ok"
+              }
+            ],
+            "title": "your steps",
+            "dir": "col"
+          },
+          {
+            "kind": "output",
+            "id": "o",
+            "title": "Answer",
+            "lines": [
+              "9"
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Turning the steps into code is now a translation job, one line per step.",
+        "panels": [
+          {
+            "kind": "code",
+            "id": "c",
+            "code": "best = nums[0]            # step 1\nfor x in nums[1:]:        # step 2\n    if x > best:\n        best = x\nprint(best)               # step 3",
+            "line": 2
+          },
+          {
+            "kind": "output",
+            "id": "o",
+            "title": "Output",
+            "lines": [
+              "9"
+            ]
+          }
+        ]
+      }
+    ]
   },
   keyPoints: [
     "Before coding, write down the **input**, the **output**, and any **rules** (constraints).",

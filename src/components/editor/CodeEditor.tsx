@@ -3,6 +3,7 @@ import { cn } from "@/lib/cn";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { Icon } from "@/components/ui/Icon";
 import { LINE_HEIGHT, PADDING, StaticCode } from "./StaticCode";
+import { useRegisterEditor } from "./skipToEditor";
 
 /** Monaco is big (~700 KB gzipped), so it downloads the first time someone clicks into an editor. */
 let monacoLoaded = false;
@@ -156,6 +157,7 @@ function LightEditor({
     <div
       ref={ref}
       role="textbox"
+      data-code-editor={readOnly ? undefined : ""}
       aria-multiline="true"
       aria-readonly={readOnly || undefined}
       aria-busy={loading || undefined}
@@ -193,6 +195,7 @@ export function CodeEditor(props: CodeEditorProps) {
   // Opened by the learner (click, tap, typing), so Monaco takes the focus once it's ready.
   const [focus, setFocus] = useState(false);
   const [failed, setFailed] = useState(false);
+  useRegisterEditor(!props.readOnly);
 
   function open(pos: Pos) {
     setCaret(pos);
