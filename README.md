@@ -137,7 +137,7 @@ A "Skip to content" link is the first thing you reach with Tab.
 `npm run build` creates a static site in `dist/`. Host it anywhere static. Set up a **single-page-app fallback** (serve `index.html` for unknown paths) so links like `/lesson/loops` work on reload.
 
 - The first load is about 225 KB of gzipped JS (app, React, Motion). Lesson content (about 110 KB) is a separate chunk, fetched once the browser is idle or a lesson opens.
-- Editors first show a light, highlighted copy of the code. The Monaco editor (about 720 KB gzipped) downloads when you click, tap or tab into one (or hover it, to get a head start), and then opens with the cursor where you clicked. Pyodide loads only when a page shows an editor.
+- Editors first show a light, highlighted copy of the code. The Monaco editor (about 720 KB gzipped) downloads when you click, tap or tab into one (or hover it, to get a head start), and then opens with the cursor where you clicked. Anything typed while it downloads goes straight into the code, so no keystrokes are lost. Pyodide loads only when a page shows an editor.
 
 ## Offline
 
@@ -146,6 +146,8 @@ A "Skip to content" link is the first thing you reach with Tab.
 - **Pages:** fetched from the network first, so a deploy shows up straight away. With no connection, the cached app shell is served.
 - **`/assets/*`:** cache first. Their names are hashed, so they never change. The app preloads every page when idle, so one visit fills this cache. The last two builds are kept, so an open tab from the previous build can still load its chunks.
 - **Pyodide** (about 12 MB from jsDelivr): cache first, and kept across app updates until the Pyodide version changes.
+
+New deploys: `src/lib/updates.ts` registers the worker and asks for a new `sw.js` every 30 minutes and when the tab comes back (at most every 5 minutes). When a new worker takes over a tab that was already running, a "new version is ready" toast (`UpdateToast`) offers a reload.
 
 ## Your data
 

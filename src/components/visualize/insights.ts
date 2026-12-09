@@ -77,12 +77,24 @@ export function changeSummary(step: TraceStep, prev: TraceStep | undefined): str
   const b = step.stack[step.stack.length - 1];
   if (!a || !b || a.name !== b.name || prev.stack.length !== step.stack.length) return "";
   const parts: string[] = [];
+  // Names sharing one object that changed in place are reported once: "the list a and b share".
+  const inPlace = new Map<number, string[]>();
+  for (const [k, v] of Object.entries(b.vars)) {
+    const old = a.vars[k];
+    if (old && v.id !== undefined && old.id === v.id && valueKey(old) !== valueKey(v)) inPlace.set(v.id, [...(inPlace.get(v.id) ?? []), k]);
+  }
+  const told = new Set<number>();
   for (const [k, v] of Object.entries(b.vars)) {
     if (isCallable(v)) continue;
     const old = a.vars[k];
     if (!old) parts.push(`${k} is new: ${shortVal(v)}`);
     else if (valueKey(old) !== valueKey(v)) {
-      if (old.id !== undefined && old.id === v.id) parts.push(`${k} was changed in place`);
+      if (old.id !== undefined && old.id === v.id) {
+        if (told.has(v.id)) continue;
+        told.add(v.id);
+        const names = inPlace.get(v.id) ?? [k];
+        parts.push(names.length > 1 ? `the ${kindOf(v)} ${names.slice(0, -1).join(", ")} and ${names[names.length - 1]} share was changed in place` : `${k} was changed in place`);
+      }
       else if (isSimple(old) && isSimple(v)) parts.push(`${k} went from ${shortVal(old)} to ${shortVal(v)}`);
       else parts.push(`${k} is now ${shortVal(v)}`);
     }

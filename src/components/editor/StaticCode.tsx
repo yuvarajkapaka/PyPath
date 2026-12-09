@@ -29,6 +29,7 @@ export function StaticCode({
   maxLines,
   highlightLine,
   errorLine,
+  caret,
   className,
   ...rest
 }: {
@@ -37,6 +38,8 @@ export function StaticCode({
   maxLines?: number;
   highlightLine?: number | null;
   errorLine?: number | null;
+  /** A text caret (while the light editor takes typing before Monaco is ready). */
+  caret?: { lineNumber: number; column: number } | null;
   className?: string;
 } & HTMLAttributes<HTMLDivElement>) {
   const lines = useMemo(() => tokenLines(code), [code]);
@@ -56,6 +59,13 @@ export function StaticCode({
           <div key={i} className={cn("relative flex min-w-fit whitespace-pre", err && "pp-error-line", step && "pp-step-line")} aria-current={step ? "step" : undefined}>
             <span className="w-[42px] shrink-0 pr-[10px] text-right text-muted/50 select-none">{n}</span>
             {step && <span aria-hidden="true" className="absolute top-0 bottom-0 left-[46px] w-[3px] rounded-sm bg-accent" />}
+            {caret?.lineNumber === n && (
+              <span
+                aria-hidden="true"
+                className="absolute top-[3px] bottom-[3px] w-[2px] bg-ink motion-safe:animate-pulse"
+                style={{ left: `calc(52px + ${caret.column - 1}ch)` }}
+              />
+            )}
             <span className="pr-4 pl-[10px] text-ink">
               {(lines[i] ?? []).map((t, j) =>
                 t.cls ? (

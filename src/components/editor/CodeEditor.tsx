@@ -1,4 +1,5 @@
 import { lazy, Suspense, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { cn } from "@/lib/cn";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { Icon } from "@/components/ui/Icon";
 import { LINE_HEIGHT, PADDING, StaticCode } from "./StaticCode";
@@ -70,17 +71,64 @@ function EditorFailed({ value, minLines, maxLines, onRetry }: Pick<CodeEditorPro
   );
 }
 
+type Pos = { lineNumber: number; column: number };
+
+/** Type into code held as text (before Monaco is ready): one key at a time, returning the new text and caret. */
+function typeKey(value: string, at: Pos, key: string): { value: string; at: Pos } | null {
+  const lines = value.split("\n");
+  const ln = Math.min(Math.max(at.lineNumber, 1), lines.length);
+  const line = lines[ln - 1];
+  const col = Math.min(Math.max(at.column, 1), line.length + 1);
+  const before = line.slice(0, col - 1);
+  const after = line.slice(col - 1);
+  if (key === "Enter") {
+    // Keep the indentation, and indent one more level after a colon, like the editor does.
+    const indent = (/^\s*/.exec(line)?.[0] ?? "") + (before.trimEnd().endsWith(":") ? "    " : "");
+    lines.splice(ln - 1, 1, before, indent + after);
+    return { value: lines.join("\n"), at: { lineNumber: ln + 1, column: indent.length + 1 } };
+  }
+  if (key === "Backspace") {
+    if (col > 1) {
+      lines[ln - 1] = before.slice(0, -1) + after;
+      return { value: lines.join("\n"), at: { lineNumber: ln, column: col - 1 } };
+    }
+    if (ln === 1) return null;
+    const prevLen = lines[ln - 2].length;
+    lines.splice(ln - 2, 2, lines[ln - 2] + line);
+    return { value: lines.join("\n"), at: { lineNumber: ln - 1, column: prevLen + 1 } };
+  }
+  if (key.length !== 1) return null;
+  lines[ln - 1] = before + key + after;
+  return { value: lines.join("\n"), at: { lineNumber: ln, column: col + 1 } };
+}
+
 /**
- * The light editor: highlighted code that looks like the real one. Clicking, tapping or tabbing
- * into it opens Monaco with the cursor where you clicked. Ctrl+Enter still runs the code.
+ * The light editor: highlighted code that looks like the real one. Clicking, tapping or typing into
+ * it starts the Monaco download; until Monaco is ready, what you type goes straight into the code
+ * (a caret shows where), so nothing is lost. Ctrl+Enter still runs the code.
  */
-function LightEditor({ props, onOpen }: { props: CodeEditorProps; onOpen: (pos?: CodeEditorProps["initialPosition"]) => void }) {
+function LightEditor({
+  props,
+  caret,
+  loading,
+  onOpen,
+  onCaret,
+}: {
+  props: CodeEditorProps;
+  caret: Pos | null;
+  loading: boolean;
+  onOpen: (pos: Pos) => void;
+  onCaret: (pos: Pos) => void;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const lines = props.value.split("\n");
-  function posFrom(e: PointerEvent) {
-    const r = ref.current!.getBoundingClientRect();
-    const lineNumber = Math.max(1, Math.min(lines.length, Math.floor((e.clientY - r.top + ref.current!.scrollTop - PADDING) / LINE_HEIGHT) + 1));
-    const column = Math.max(1, Math.round((e.clientX - r.left - 52) / 8.43) + 1);
+  const end = (): Pos => ({ lineNumber: lines.length, column: lines[lines.length - 1].length + 1 });
+  function posFrom(e: PointerEvent): Pos {
+    const el = ref.current!;
+    const r = el.getBoundingClientRect();
+    const lineNumber = Math.max(1, Math.min(lines.length, Math.floor((e.clientY - r.top + el.scrollTop - PADDING) / LINE_HEIGHT) + 1));
+    const ch = parseFloat(getComputedStyle(el).fontSize) * 0.6;
+    const column = Math.max(1, Math.round((e.clientX - r.left - 52 + el.scrollLeft) / ch) + 1);
     return { lineNumber, column: Math.min(column, (lines[lineNumber - 1]?.length ?? 0) + 1) };
   }
   function onKey(e: KeyboardEvent) {
@@ -88,10 +136,20 @@ function LightEditor({ props, onOpen }: { props: CodeEditorProps; onOpen: (pos?:
       e.preventDefault();
       if (e.shiftKey) props.onCheck?.();
       else props.onRun?.();
-    } else if (e.key === "Enter" || (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey)) {
-      e.preventDefault();
-      onOpen();
+      return;
     }
+    if (props.readOnly || e.ctrlKey || e.metaKey || e.altKey) return;
+    const typing = e.key === "Enter" || e.key === "Backspace" || e.key.length === 1;
+    if (!typing) return;
+    e.preventDefault();
+    const at = caret ?? end();
+    // A plain Enter on a closed editor just opens it (the keyboard way in); anything else is typed.
+    if (!caret && e.key === "Enter") return onOpen(at);
+    const r = typeKey(props.value, at, e.key);
+    if (r) props.onChange?.(r.value);
+    const next = r?.at ?? at;
+    if (caret) onCaret(next);
+    else onOpen(next);
   }
   const readOnly = props.readOnly;
   return (
@@ -100,12 +158,16 @@ function LightEditor({ props, onOpen }: { props: CodeEditorProps; onOpen: (pos?:
       role="textbox"
       aria-multiline="true"
       aria-readonly={readOnly || undefined}
+      aria-busy={loading || undefined}
       aria-label={`${props.ariaLabel ?? "Python code editor"}${readOnly ? "" : ". Press Enter to edit"}`}
       tabIndex={0}
       onPointerEnter={readOnly ? undefined : () => void loadMonaco().catch(() => {})}
-      onPointerDown={readOnly ? undefined : (e) => e.button === 0 && onOpen(posFrom(e))}
+      onPointerDown={readOnly ? undefined : (e) => e.button === 0 && (caret ? onCaret(posFrom(e)) : onOpen(posFrom(e)))}
       onKeyDown={onKey}
-      className={readOnly ? "outline-none" : "cursor-text outline-none focus-visible:ring-2 focus-visible:ring-primary-2/60 focus-visible:ring-inset"}
+      className={cn(
+        "relative",
+        readOnly ? "outline-none" : "cursor-text outline-none focus-visible:ring-2 focus-visible:ring-primary-2/60 focus-visible:ring-inset",
+      )}
     >
       <StaticCode
         code={props.value}
@@ -113,38 +175,51 @@ function LightEditor({ props, onOpen }: { props: CodeEditorProps; onOpen: (pos?:
         maxLines={props.maxLines ?? 28}
         highlightLine={props.highlightLine}
         errorLine={props.error?.line}
+        caret={caret}
         title={props.error?.message}
       />
+      {loading && <div className="pp-shimmer pointer-events-none absolute inset-0" />}
     </div>
   );
 }
 
+type Phase = "light" | "loading" | "monaco";
+
 export function CodeEditor(props: CodeEditorProps) {
   const [attempt, setAttempt] = useState(0);
-  // `focus`: opened by the learner (click, tap, Tab + Enter), so the editor takes the focus once it's ready.
-  const [open, setOpen] = useState<{ pos?: CodeEditorProps["initialPosition"]; focus?: boolean } | null>(() =>
-    monacoLoaded || props.autoFocus ? {} : null,
-  );
-  if (!open || (props.readOnly && !monacoLoaded)) {
-    return <LightEditor props={props} onOpen={(pos) => setOpen({ pos, focus: true })} />;
+  const [phase, setPhase] = useState<Phase>(() => (monacoLoaded || props.autoFocus ? "monaco" : "light"));
+  // Where the caret is while Monaco loads; Monaco opens with its cursor there.
+  const [caret, setCaret] = useState<Pos | null>(null);
+  // Opened by the learner (click, tap, typing), so Monaco takes the focus once it's ready.
+  const [focus, setFocus] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  function open(pos: Pos) {
+    setCaret(pos);
+    setFocus(true);
+    setPhase("loading");
+    loadMonaco().then(
+      () => setPhase("monaco"),
+      () => setFailed(true),
+    );
+  }
+
+  const retry = () => {
+    MonacoEditor = lazy(loadMonaco);
+    setFailed(false);
+    setAttempt((a) => a + 1);
+    if (phase === "loading") open(caret ?? { lineNumber: 1, column: 1 });
+  };
+  const failure = <EditorFailed value={props.value} minLines={props.minLines} maxLines={props.maxLines} onRetry={retry} />;
+
+  if (failed) return failure;
+  if (phase !== "monaco" || (props.readOnly && !monacoLoaded)) {
+    return <LightEditor props={props} caret={phase === "loading" ? caret : null} loading={phase === "loading"} onOpen={open} onCaret={setCaret} />;
   }
   return (
-    <ErrorBoundary
-      resetKey={attempt}
-      fallback={() => (
-        <EditorFailed
-          value={props.value}
-          minLines={props.minLines}
-          maxLines={props.maxLines}
-          onRetry={() => {
-            MonacoEditor = lazy(loadMonaco);
-            setAttempt((a) => a + 1);
-          }}
-        />
-      )}
-    >
+    <ErrorBoundary resetKey={attempt} fallback={() => failure}>
       <Suspense fallback={<EditorFallback value={props.value} minLines={props.minLines} maxLines={props.maxLines} />}>
-        <MonacoEditor {...props} autoFocus={props.autoFocus || open.focus} initialPosition={open.pos} />
+        <MonacoEditor {...props} autoFocus={props.autoFocus || focus} initialPosition={caret ?? undefined} />
       </Suspense>
     </ErrorBoundary>
   );

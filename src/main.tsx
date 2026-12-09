@@ -3,12 +3,11 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
 import { LayoutGroup, MotionConfig } from "motion/react";
 import { AppShell } from "@/components/layout/AppShell";
+import { startServiceWorker } from "@/lib/updates";
 import "@/styles/index.css";
 
-// Offline support and "install app" (production only: the dev server serves changing, unhashed files).
-if (import.meta.env.PROD && "serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
-}
+// Offline support, "install app" and new-version checks (production only: the dev server serves changing, unhashed files).
+startServiceWorker();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
