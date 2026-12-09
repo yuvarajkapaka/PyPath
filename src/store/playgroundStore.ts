@@ -13,6 +13,7 @@ interface PlaygroundState {
   loadKey: number;
   setCode: (code: string) => void;
   setName: (name: string) => void;
+  setStdin: (stdin: string) => void;
   load: (p: { code: string; name: string; stdin?: string; source: PlaygroundSource }) => void;
   setSource: (source: PlaygroundSource) => void;
 }
@@ -28,6 +29,7 @@ export const usePlayground = create<PlaygroundState>()(
       loadKey: 0,
       setCode: (code) => set({ code }),
       setName: (name) => set({ name }),
+      setStdin: (stdin) => set({ stdin }),
       load: ({ code, name, stdin = "", source }) => set((s) => ({ code, name, stdin, source, loadKey: s.loadKey + 1 })),
       setSource: (source) => set({ source }),
     }),

@@ -26,6 +26,8 @@ export interface WorkbenchProps {
   /** Hidden tests. When given, a "Check" button appears. */
   tests?: string;
   initialStdin?: string;
+  /** Called as the Input box changes, e.g. so the Playground can keep and share it. */
+  onStdinChange?: (stdin: string) => void;
   /** "auto" shows the Input box when the code calls input(). */
   showInput?: "auto" | boolean;
   onResult?: (result: RunResult, mode: RunMode) => void;
@@ -58,6 +60,7 @@ export function Workbench({
   onCodeChange,
   tests,
   initialStdin = "",
+  onStdinChange,
   showInput = "auto",
   onResult,
   layout = "stack",
@@ -214,7 +217,14 @@ export function Workbench({
           ariaLabel={ariaLabel}
         />
 
-        <InputBox open={inputOpen} value={stdin} onChange={setStdin} />
+        <InputBox
+          open={inputOpen}
+          value={stdin}
+          onChange={(v) => {
+            setStdin(v);
+            onStdinChange?.(v);
+          }}
+        />
 
         {/* actions */}
         <div className="flex flex-wrap items-center gap-2 border-t border-line px-3 py-2.5">

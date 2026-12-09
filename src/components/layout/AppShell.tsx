@@ -8,6 +8,7 @@ import { CelebrationToaster } from "@/components/game/CelebrationToaster";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { PageError } from "@/pages/PageError";
 import { SearchHost } from "@/components/search/SearchHost";
+import { ShortcutsHost } from "@/components/help/ShortcutsHost";
 import { UpdateToast } from "./UpdateToast";
 import { focusFirstEditor, useHasEditor } from "@/components/editor/skipToEditor";
 
@@ -63,6 +64,7 @@ export function AppShell() {
       <MobileTabBar />
       <CelebrationToaster />
       <SearchHost />
+      <ShortcutsHost />
       <UpdateToast />
     </>
   );

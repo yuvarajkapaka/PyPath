@@ -13,6 +13,7 @@ import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { modKey } from "@/lib/platform";
 import { softSpring, spring } from "@/lib/motion";
 import { cn } from "@/lib/cn";
+import { hasSharedHash, MAX_LINK, readShared, shareLink } from "@/lib/share";
 
 type Pending = { code: string; name: string; stdin?: string; source: PlaygroundSource } | null;
 
@@ -35,7 +36,7 @@ const slug = (name: string) =>
     .replace(/^_+|_+$/g, "") || "main";
 
 export default function Playground() {
-  const { code, name, stdin, source, loadKey, setCode, setName, load, setSource } = usePlayground();
+  const { code, name, stdin, source, loadKey, setCode, setName, setStdin, load, setSource } = usePlayground();
   const snippets = useProgress((s) => s.snippets);
   const saveSnippet = useProgress((s) => s.saveSnippet);
   const deleteSnippet = useProgress((s) => s.deleteSnippet);
@@ -44,6 +45,9 @@ export default function Playground() {
   const [panelOpen, setPanelOpen] = useState(false);
   const [pending, setPending] = useState<Pending>(null);
   const [savedFlash, setSavedFlash] = useState(0);
+  const [share, setShare] = useState<{ link: string; copied: boolean } | { tooLong: true } | null>(null);
+  const [notice, setNotice] = useState<{ text: string; bad?: boolean } | null>(null);
+  const shareInput = useRef<HTMLInputElement>(null);
 
   const savedSnippet = source.kind === "snippet" ? snippets.find((s) => s.id === source.id) : undefined;
   const example = source.kind === "example" ? EXAMPLES.find((e) => e.id === source.id) : undefined;
@@ -81,14 +85,54 @@ export default function Playground() {
     return () => clearTimeout(t);
   }, [savedFlash]);
 
+  /** Opens code, or asks first when that would drop unsaved changes. True if it opened straight away. */
   function open(p: NonNullable<Pending>) {
     if (dirty) {
       setPending(p);
-      return;
+      return false;
     }
     load(p);
     setPending(null);
     if (!desktop) setPanelOpen(false);
+    return true;
+  }
+
+  // A shared link (/playground#code=…) opens its code here, asking first if that would drop unsaved work.
+  const openRef = useRef(open);
+  openRef.current = open;
+  useEffect(() => {
+    async function fromHash() {
+      if (!hasSharedHash(location.hash)) return;
+      const shared = await readShared(location.hash);
+      // Drop the code from the address bar, so a reload doesn't open it again.
+      history.replaceState(history.state, "", location.pathname + location.search);
+      if (!shared) {
+        setNotice({ text: "That share link is damaged or incomplete, so nothing was opened.", bad: true });
+        return;
+      }
+      if (openRef.current({ code: shared.code, name: shared.name, stdin: shared.stdin, source: { kind: "blank" } }))
+        setNotice({ text: `Opened "${shared.name}" from a shared link. Save it to keep it in My snippets.` });
+    }
+    void fromHash();
+    window.addEventListener("hashchange", fromHash);
+    return () => window.removeEventListener("hashchange", fromHash);
+  }, []);
+
+  async function makeLink() {
+    const link = await shareLink({ code, name: name.trim() || "Untitled", stdin });
+    if (link.length > MAX_LINK) {
+      setShare({ tooLong: true });
+      return;
+    }
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(link);
+      copied = true;
+    } catch {
+      // No clipboard access (e.g. permissions): the link is shown, selected, to copy by hand.
+    }
+    setShare({ link, copied });
+    requestAnimationFrame(() => shareInput.current?.select());
   }
 
   function download() {
@@ -275,12 +319,92 @@ export default function Playground() {
                 <Icon name="plus" size={16} />
                 <span className="hidden sm:inline">New</span>
               </Button>
+              <Button variant="ghost" size="md" onClick={() => void makeLink()} title="Copy a link to this code" aria-label="Share: copy a link to this code">
+                <Icon name="share" size={16} />
+                <span className="hidden sm:inline">Share</span>
+              </Button>
               <Button variant="ghost" size="md" onClick={download} title="Download as a .py file" aria-label="Download as a .py file">
                 <Icon name="arrowRight" size={16} className="rotate-90" />
                 <span className="hidden sm:inline">.py</span>
               </Button>
             </div>
           </div>
+
+          {/* share link, and the note after opening one */}
+          <AnimatePresence>
+            {share && (
+              <motion.div
+                key="share"
+                role="status"
+                initial={{ opacity: 0, y: -8, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                transition={softSpring}
+                className="rounded-2xl border border-primary-2/30 bg-primary/[0.07] p-3"
+              >
+                <div className="flex items-start gap-3">
+                  <Icon name={"tooLong" in share ? "info" : share.copied ? "check" : "share"} size={18} className="mt-0.5 shrink-0 text-primary-2" />
+                  <p className="min-w-0 flex-1 text-sm text-ink-2">
+                    {"tooLong" in share ? (
+                      <>This code is too long for a link. Use the <b className="text-ink">.py</b> button to download it and send the file instead.</>
+                    ) : (
+                      <>
+                        <b className="text-ink">{share.copied ? "Link copied." : "Copy this link."}</b> Whoever opens it gets this code (and its Input) in their own
+                        Playground. The code lives inside the link: nothing is uploaded.
+                      </>
+                    )}
+                  </p>
+                  <button type="button" onClick={() => setShare(null)} aria-label="Close" className="grid size-7 shrink-0 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-ink">
+                    <Icon name="x" size={15} />
+                  </button>
+                </div>
+                {!("tooLong" in share) && (
+                  <div className="mt-2 flex gap-2 sm:pl-[1.875rem]">
+                    <input
+                      ref={shareInput}
+                      readOnly
+                      value={share.link}
+                      aria-label="Share link"
+                      onFocus={(e) => e.target.select()}
+                      className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-2.5 py-1.5 font-mono text-xs text-ink-2 outline-none focus:border-primary-2/60"
+                    />
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() =>
+                        navigator.clipboard.writeText(share.link).then(
+                          () => setShare({ link: share.link, copied: true }),
+                          () => shareInput.current?.select(),
+                        )
+                      }
+                    >
+                      <Icon name="copy" size={14} /> Copy
+                    </Button>
+                  </div>
+                )}
+              </motion.div>
+            )}
+            {notice && !pending && (
+              <motion.div
+                key="notice"
+                role={notice.bad ? "alert" : "status"}
+                initial={{ opacity: 0, y: -8, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                transition={softSpring}
+                className={cn(
+                  "flex items-center gap-3 rounded-2xl border p-3",
+                  notice.bad ? "border-danger/30 bg-danger/[0.07]" : "border-success/30 bg-success/[0.07]",
+                )}
+              >
+                <Icon name={notice.bad ? "info" : "share"} size={18} className={cn("shrink-0", notice.bad ? "text-danger" : "text-success")} />
+                <p className="min-w-0 flex-1 text-sm text-ink-2">{notice.text}</p>
+                <button type="button" onClick={() => setNotice(null)} aria-label="Close" className="grid size-7 shrink-0 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-ink">
+                  <Icon name="x" size={15} />
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* unsaved-changes guard */}
           <AnimatePresence>
@@ -333,6 +457,7 @@ export default function Playground() {
             code={code}
             onCodeChange={setCode}
             initialStdin={stdin}
+            onStdinChange={setStdin}
             showInput="auto"
             layout="side"
             minLines={16}

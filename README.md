@@ -5,7 +5,7 @@ Learn Python from your first `print()` to decorators and generators, right in th
 - **35 lessons in 3 levels** (Basics, Intermediate, Advanced). Each level ends with a project.
 - **Every lesson has 6 parts:** the idea (with a step-by-step **Picture it** visual), a live example, key points and one common mistake, predict the output, 3 exercises with hints, and a quiz.
 - **Practice arena:** 18 challenges you can filter by level, difficulty, topic and status.
-- **Playground:** a free editor with 10 examples, your own saved snippets, `input()` support, and a `.py` download.
+- **Playground:** a free editor with 10 examples, your own saved snippets, `input()` support, a `.py` download, and share links (the code rides inside the link's `#fragment`, so nothing is uploaded).
 - **Visualize mode:** step through any program line by line and watch its variables change. It says what each line just did, marks names that share one list (`b = a`), and **Predict** mode asks what a value will be before the line runs.
 - **Progress:** XP, levels, a daily streak and 15 badges. It saves in your browser automatically.
 - **Plain-English errors:** a friendly explanation of every Python error, with the line highlighted.
@@ -122,13 +122,14 @@ The local run needs `python3` (3.10 or newer) on your PATH, or set `PYTHON=/path
 | Keys | Action |
 | --- | --- |
 | Ctrl/Cmd + K, or `/` | Search lessons, challenges, DSA problems and pages |
+| `?` | Show every shortcut |
 | Ctrl/Cmd + Enter | Run |
 | Ctrl/Cmd + Shift + Enter | Check (run the tests) |
 | Ctrl/Cmd + S | Save snippet (Playground) |
 | ← / → · Home / End · Space · Esc | Visualize: step, jump, play/pause, back to editing |
 | 1–4 | Visualize, Predict mode: pick an answer |
 
-A "Skip to content" link is the first thing you reach with Tab.
+A "Skip to content" link is the first thing you reach with Tab; on pages with an editor, "Skip to the code editor" comes next.
 
 ## Deploying
 

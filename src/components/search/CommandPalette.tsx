@@ -12,6 +12,7 @@ import { Icon, type IconName } from "@/components/ui/Icon";
 import { DifficultyPill } from "@/components/dsa/bits";
 import { cn } from "@/lib/cn";
 import { usePalette } from "./palette";
+import { openShortcuts } from "@/components/help/ShortcutsHost";
 
 type Kind = "page" | "lesson" | "challenge" | "dsa";
 
@@ -297,6 +298,17 @@ export default function CommandPalette() {
           <span>
             <kbd className="font-mono">Esc</kbd> close
           </span>
+          <button
+            type="button"
+            onMouseDown={(ev) => ev.preventDefault()}
+            onClick={() => {
+              setOpen(false);
+              openShortcuts();
+            }}
+            className="rounded transition-colors hover:text-ink"
+          >
+            <kbd className="font-mono">?</kbd> all shortcuts
+          </button>
           <span className="ml-auto">
             {LESSONS.length} lessons · {CHALLENGES.length} challenges · {DSA_ITEMS.length} DSA items
           </span>
