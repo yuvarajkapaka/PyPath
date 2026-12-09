@@ -108,7 +108,7 @@ const content: ProblemContent = {
       why: "No dictionary: the list itself stores the original → copy mapping.",
     },
   ],
-  vizInput: "build_random_list([[7, None], [13, 0], [11, 4]])",
+  vizInput: "build_random_list([[7, None], [13, 0], [11, 1]])",
 };
 
 export default content;

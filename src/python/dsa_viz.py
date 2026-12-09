@@ -17,6 +17,7 @@ the UI knows how to draw:
 Node objects get stable small ids for the whole run, so the UI can animate them.
 """
 
+import math
 from collections import deque
 
 POINTERS = ("i", "j", "k", "l", "r", "left", "right", "lo", "hi", "low", "high", "mid", "start", "end",
@@ -76,7 +77,8 @@ def _is_trienode(v):
 
 
 def _numeric(items):
-    return bool(items) and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in items)
+    # Finite numbers only: inf/nan can't go into JSON (they'd crash the run), and can't be drawn as bars anyway.
+    return bool(items) and all(isinstance(x, (int, float)) and not isinstance(x, bool) and (isinstance(x, int) or math.isfinite(x)) for x in items)
 
 
 def _valid_heap(a):

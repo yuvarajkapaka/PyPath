@@ -9,6 +9,7 @@ import builtins
 import io
 import json
 import linecache
+import math
 import sys
 import time
 import traceback
@@ -458,4 +459,17 @@ def pypath_run(code, stdin_text="", tests="", mode="run"):
     result["ms"] = round((time.perf_counter() - start) * 1000)
     if tracer is not None:
         result["trace"] = {"steps": tracer.steps, "truncated": tracer.truncated, "output": cap.text()}
-    return json.dumps(result)
+    try:
+        return json.dumps(result, allow_nan=False)
+    except ValueError:  # an inf/nan slipped in: JSON has no such numbers, so send null instead of crashing the run
+        return json.dumps(_finite(result))
+
+
+def _finite(v):
+    if isinstance(v, float):
+        return v if math.isfinite(v) else None
+    if isinstance(v, dict):
+        return {k: _finite(x) for k, x in v.items()}
+    if isinstance(v, list):
+        return [_finite(x) for x in v]
+    return v
