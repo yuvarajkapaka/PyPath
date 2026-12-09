@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import type { TraceData, TraceFrame, TraceStep, TraceValue } from "@/python/protocol";
 import type { FriendlyError } from "@/python/friendlyErrors";
 import { ValueView, typeLabel, valueKey } from "./ValueView";
+import { changeSummary, kindOf, questionAt, sharedObjects, type Question, type Shared } from "./insights";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Segmented } from "@/components/ui/Segmented";
 import { softSpring, spring } from "@/lib/motion";
@@ -63,8 +64,16 @@ export function TracePlayer({
   const last = index === n - 1;
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<Speed>("normal");
+  const [predict, setPredict] = useState(false);
+  /** Predict mode: the option picked at each step. */
+  const [picked, setPicked] = useState<Record<number, string>>({});
   const rootRef = useRef<HTMLElement>(null);
   const marks = useMemo(() => diffFrames(step, prev), [step, prev]);
+  const shared = useMemo(() => sharedObjects(step), [step]);
+  const question = useMemo(() => (predict ? questionAt(steps, index) : null), [predict, steps, index]);
+  const pending = question !== null && picked[index] === undefined;
+  const asked = Object.keys(picked).length;
+  const right = Object.entries(picked).filter(([i, v]) => questionAt(steps, Number(i))?.answer === v).length;
 
   // Inside a scrolling side panel, keep the growing player's bottom in view (never pushing its top out).
   useEffect(() => {
@@ -92,15 +101,23 @@ export function TracePlayer({
 
   useEffect(() => {
     if (!playing) return;
-    if (index >= n - 1) {
+    if (index >= n - 1 || pending) {
       setPlaying(false);
       return;
     }
     const t = setTimeout(() => onIndex(index + 1), SPEEDS[speed]);
     return () => clearTimeout(t);
-  }, [playing, index, n, speed, onIndex]);
+  }, [playing, index, n, speed, onIndex, pending]);
 
-  const go = (i: number) => onIndex(Math.max(0, Math.min(n - 1, i)));
+  // Predict mode holds the player on a question until it's answered.
+  const go = (i: number) => {
+    if (i > index && pending) return;
+    onIndex(Math.max(0, Math.min(n - 1, i)));
+  };
+  function answer(opt: string) {
+    if (!pending) return;
+    setPicked((p) => ({ ...p, [index]: opt }));
+  }
   function togglePlay() {
     if (!playing && last) onIndex(0);
     setPlaying((p) => !p);
@@ -114,6 +131,7 @@ export function TracePlayer({
     else if (k === "End") go(n - 1);
     else if (k === " " || k === "k") togglePlay();
     else if (k === "Escape") onExit();
+    else if (pending && question && /^[1-4]$/.test(k) && question.options[Number(k) - 1] !== undefined) answer(question.options[Number(k) - 1]);
     else return;
     e.preventDefault();
   }
@@ -121,6 +139,7 @@ export function TracePlayer({
   const top = step.stack[step.stack.length - 1];
   const finished = last && step.event === "return" && top?.name === "<module>";
   const desc = describe(step, codeLines, finished, error);
+  const changed = finished ? "" : changeSummary(step, prev);
   const printed = trace.output.slice(0, step.out);
   const newlyPrinted = prev ? trace.output.slice(prev.out, step.out) : "";
 
@@ -141,6 +160,11 @@ export function TracePlayer({
         <span className="font-mono text-xs whitespace-nowrap text-muted tabular-nums">
           step {index + 1} / {n}
         </span>
+        {predict && asked > 0 && (
+          <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-accent-ink tabular-nums">
+            {right}/{asked} right
+          </span>
+        )}
         <button
           type="button"
           onClick={onExit}
@@ -179,8 +203,23 @@ export function TracePlayer({
             </AnimatePresence>
             {playing ? "Pause" : last ? "Replay" : "Play"}
           </motion.button>
-          <CtrlButton icon="arrowRight" label="Next step" onClick={() => go(index + 1)} disabled={last} primary />
-          <CtrlButton icon="skip" label="Last step" onClick={() => go(n - 1)} disabled={last} />
+          <CtrlButton icon="arrowRight" label={pending ? "Answer the question first" : "Next step"} onClick={() => go(index + 1)} disabled={last || pending} primary />
+          <CtrlButton icon="skip" label="Last step" onClick={() => go(n - 1)} disabled={last || pending} />
+          <button
+            type="button"
+            aria-pressed={predict}
+            onClick={() => {
+              setPredict((p) => !p);
+              setPlaying(false);
+            }}
+            title="Guess each new value before the line runs"
+            className={cn(
+              "inline-flex h-9 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition-colors",
+              predict ? "border-accent/50 bg-accent/15 text-accent-ink" : "border-line bg-surface text-ink-2 hover:bg-surface-2 hover:text-ink",
+            )}
+          >
+            <Icon name="bulb" size={14} /> Predict
+          </button>
           <Segmented
             label="Speed"
             layoutId="viz-speed"
@@ -241,12 +280,21 @@ export function TracePlayer({
               <p className="font-medium text-ink">{desc.text}</p>
               {desc.code && <p className="mt-0.5 truncate font-mono text-[12.5px] whitespace-pre text-ink-2">{desc.code}</p>}
               {desc.extra && <p className="mt-1 text-[13px] leading-snug text-ink-2">{desc.extra}</p>}
+              {changed && prev && (
+                <p className="mt-1 text-[12.5px] leading-snug text-muted">
+                  Line {prev.line} did: <span className="font-mono text-ink-2">{changed}</span>
+                </p>
+              )}
             </div>
           </motion.div>
         </AnimatePresence>
         <p className="sr-only" aria-live={playing ? "off" : "polite"}>
           Step {index + 1} of {n}. {desc.text}
         </p>
+
+        {question && (
+          <PredictCard key={index} q={question} code={codeLines[question.line - 1]?.trim() ?? ""} picked={picked[index]} onPick={answer} />
+        )}
 
         {aside}
 
@@ -258,6 +306,7 @@ export function TracePlayer({
                 key={`${fi}-${f.name}`}
                 frame={f}
                 marks={marks[fi]}
+                shared={shared[fi]}
                 active={fi === step.stack.length - 1}
                 stepIndex={index}
                 ret={step.event === "return" && fi === step.stack.length - 1 && f.name !== "<module>" ? step.ret : undefined}
@@ -401,12 +450,14 @@ function CtrlButton({
 function FrameCard({
   frame,
   marks,
+  shared,
   active,
   stepIndex,
   ret,
 }: {
   frame: TraceFrame;
   marks: Record<string, "new" | "changed">;
+  shared: Record<string, Shared>;
   active: boolean;
   stepIndex: number;
   ret?: TraceValue;
@@ -438,7 +489,7 @@ function FrameCard({
         <ul className="space-y-0.5">
           <AnimatePresence initial={false}>
             {data.map(([name, v]) => (
-              <VarRow key={name} name={name} v={v} mark={marks[name]} stepIndex={stepIndex} />
+              <VarRow key={name} name={name} v={v} mark={marks[name]} shared={shared[name]} stepIndex={stepIndex} />
             ))}
             {ret && <VarRow key="__return__" name="returns" v={ret} mark="new" stepIndex={stepIndex} special />}
           </AnimatePresence>
@@ -459,12 +510,14 @@ function VarRow({
   name,
   v,
   mark,
+  shared,
   stepIndex,
   special,
 }: {
   name: string;
   v: TraceValue;
   mark?: "new" | "changed";
+  shared?: Shared;
   stepIndex: number;
   special?: boolean;
 }) {
@@ -499,11 +552,82 @@ function VarRow({
         style={{ transformOrigin: "0% 50%" }}
       >
         <ValueView v={v} />
+        {shared && (
+          <span className={cn("mt-1 flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium", SHARED_TONES[shared.tone])}>
+            <Icon name="route" size={11} />
+            same {kindOf(v)} as <span className="font-mono font-semibold">{shared.others.join(", ")}</span>
+          </span>
+        )}
       </motion.span>
       <span className="relative shrink-0 pt-1.5 text-[10px] text-muted">{typeLabel(v)}</span>
       {mark && (
         <span className="sr-only">{mark === "new" ? "(new)" : "(changed)"}</span>
       )}
     </motion.li>
+  );
+}
+
+const SHARED_TONES = [
+  "border-accent/40 bg-accent/10 text-accent-ink",
+  "border-primary-2/40 bg-primary/10 text-primary-2",
+  "border-success/40 bg-success/10 text-success",
+  "border-danger/40 bg-danger/10 text-danger",
+];
+
+/** Predict mode: "Line 4 is about to run. What will total be?" with 2–4 choices. */
+function PredictCard({ q, code, picked, onPick }: { q: Question; code: string; picked?: string; onPick: (o: string) => void }) {
+  const done = picked !== undefined;
+  const ok = picked === q.answer;
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.18 }}
+      className="rounded-xl border border-accent/40 bg-accent/[0.06] p-3"
+      role="group"
+      aria-label="Predict the next value"
+    >
+      <p className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-accent-ink uppercase">
+        <Icon name="bulb" size={12} /> Predict
+      </p>
+      <p className="mt-1 text-sm text-ink">
+        Line {q.line} is about to run
+        {code && (
+          <>
+            : <span className="font-mono text-[12.5px] text-ink-2">{code}</span>
+          </>
+        )}
+        . What will <span className="font-mono font-semibold">{q.name}</span> be?
+        {q.before !== null && <span className="text-muted"> (now {q.before})</span>}
+      </p>
+      <div className="mt-2.5 flex flex-wrap gap-2">
+        {q.options.map((o, i) => {
+          const isAnswer = o === q.answer;
+          return (
+            <button
+              key={o}
+              type="button"
+              disabled={done}
+              onClick={() => onPick(o)}
+              className={cn(
+                "inline-flex min-h-9 items-center gap-2 rounded-lg border px-3 py-1.5 font-mono text-[13px] transition-colors",
+                !done && "border-line-2 bg-surface text-ink hover:border-accent/60 hover:bg-surface-2",
+                done && isAnswer && "border-success/50 bg-success/15 text-ink",
+                done && !isAnswer && o === picked && "border-danger/50 bg-danger/12 text-ink line-through",
+                done && !isAnswer && o !== picked && "border-line bg-surface text-muted opacity-60",
+              )}
+            >
+              {!done && <span className="font-sans text-[10px] text-muted">{i + 1}</span>}
+              {o}
+            </button>
+          );
+        })}
+      </div>
+      {done && (
+        <p role="status" className={cn("mt-2.5 text-sm font-medium", ok ? "text-success" : "text-ink-2")}>
+          {ok ? "Right! Press Next to see it happen." : `Not quite: it will be ${q.answer}. Press Next to watch why.`}
+        </p>
+      )}
+    </motion.div>
   );
 }

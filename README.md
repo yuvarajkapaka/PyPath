@@ -6,7 +6,7 @@ Learn Python from your first `print()` to decorators and generators, right in th
 - **Every lesson has 6 parts:** the idea (with a step-by-step **Picture it** visual), a live example, key points and one common mistake, predict the output, 3 exercises with hints, and a quiz.
 - **Practice arena:** 18 challenges you can filter by level, difficulty, topic and status.
 - **Playground:** a free editor with 10 examples, your own saved snippets, `input()` support, and a `.py` download.
-- **Visualize mode:** step through any program line by line and watch its variables change.
+- **Visualize mode:** step through any program line by line and watch its variables change. It says what each line just did, marks names that share one list (`b = a`), and **Predict** mode asks what a value will be before the line runs.
 - **Progress:** XP, levels, a daily streak and 15 badges. It saves in your browser automatically.
 - **Plain-English errors:** a friendly explanation of every Python error, with the line highlighted.
 - **Search everything:** press Ctrl/Cmd + K (or `/`) to jump to any lesson, practice challenge, DSA problem or page.
@@ -80,7 +80,7 @@ Use `--verbose` to see each run. Run it before you ship any content change.
 The `/dsa` metro map follows Striver's A2Z DSA sheet step by step, in Python. It opens after Python Level 1 and the "Python for DSA" level, or after the 10-question quick test.
 
 - **Concepts** teach an idea through a story, an animated visual (linked lists, stacks, trees, heaps and graphs are drawn as real diagrams), key points, common mistakes, a code template and a 3-question quiz.
-- **Problems** have tabs for the problem, 3 hints, approaches (Brute → Better → Optimal, unlocked after 3 failed checks or a solve), Visualize and notes. **Interview mode** runs a 30- or 45-minute timer and hides the hints and solutions until you end it.
+- **Problems** have tabs for the problem, 3 hints, approaches (Brute → Better → Optimal, unlocked after 3 failed checks or a solve; each has **Watch it run**, which steps through that solution on the example input), Visualize and notes. **Interview mode** runs a 30- or 45-minute timer and hides the hints and solutions until you end it.
 - **The judge** runs hidden tests in the browser's Python, including big inputs with time limits, so a slow approach fails with "too slow" rather than passing.
 - **Revision:** every problem you solve comes back for review after 1, 3, 7 and 15 days. Solve it again to move it on; fail a review and its schedule starts over. After the 4th review it counts as mastered. The metro page shows what's due, your solves by difficulty, and recent submissions.
 - **Celebrations:** XP, the daily streak and badges are shared with the Python track. Clearing a whole step and passing a review get their own toasts.
@@ -126,6 +126,7 @@ The local run needs `python3` (3.10 or newer) on your PATH, or set `PYTHON=/path
 | Ctrl/Cmd + Shift + Enter | Check (run the tests) |
 | Ctrl/Cmd + S | Save snippet (Playground) |
 | ← / → · Home / End · Space · Esc | Visualize: step, jump, play/pause, back to editing |
+| 1–4 | Visualize, Predict mode: pick an answer |
 
 A "Skip to content" link is the first thing you reach with Tab.
 
@@ -136,7 +137,7 @@ A "Skip to content" link is the first thing you reach with Tab.
 `npm run build` creates a static site in `dist/`. Host it anywhere static. Set up a **single-page-app fallback** (serve `index.html` for unknown paths) so links like `/lesson/loops` work on reload.
 
 - The first load is about 225 KB of gzipped JS (app, React, Motion). Lesson content (about 110 KB) is a separate chunk, fetched once the browser is idle or a lesson opens.
-- The Monaco editor (about 720 KB gzipped) and Pyodide load only when a page shows an editor.
+- Editors first show a light, highlighted copy of the code. The Monaco editor (about 720 KB gzipped) downloads when you click, tap or tab into one (or hover it, to get a head start), and then opens with the cursor where you clicked. Pyodide loads only when a page shows an editor.
 
 ## Offline
 

@@ -292,6 +292,17 @@ def _snap(value, depth=0):
         return {"t": t, "r": "?"}
 
 
+_SHARED = (list, dict, set, bytearray)
+
+
+def _snap_top(value):
+    """A variable's snapshot. Mutable objects carry their id, so the player can show two names sharing one object."""
+    snap = _snap(value)
+    if isinstance(value, _SHARED) or snap.get("obj"):
+        snap["id"] = id(value)
+    return snap
+
+
 def _short_repr(v):
     try:
         r = repr(v)
@@ -334,7 +345,7 @@ class _Tracer:
             if f.f_code.co_filename == _USER_FILE:
                 local = f.f_globals if f.f_code.co_name == "<module>" else f.f_locals
                 hide = self.preset if f.f_code.co_name == "<module>" else {}
-                vars_ = {k: _snap(v) for k, v in list(local.items()) if _visible(k, v) and hide.get(k, _MISSING) is not v}
+                vars_ = {k: _snap_top(v) for k, v in list(local.items()) if _visible(k, v) and hide.get(k, _MISSING) is not v}
                 stack.append({"name": f.f_code.co_name, "line": f.f_lineno, "vars": vars_})
             f = f.f_back
         stack.reverse()

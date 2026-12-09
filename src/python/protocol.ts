@@ -35,6 +35,8 @@ export interface TraceValue {
   pairs?: [TraceValue, TraceValue][];
   obj?: boolean;
   more?: number;
+  /** Mutable objects only (lists, dicts, sets, instances): Python's id(), to spot names sharing one object. */
+  id?: number;
 }
 
 export interface TraceFrame {

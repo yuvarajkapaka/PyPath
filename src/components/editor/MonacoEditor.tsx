@@ -4,8 +4,7 @@ import { monaco } from "./monacoSetup";
 import { useSettings } from "@/store/settingsStore";
 import type { CodeEditorProps } from "./CodeEditor";
 
-const LINE_HEIGHT = 22;
-const PADDING = 14;
+import { LINE_HEIGHT, PADDING } from "./StaticCode";
 
 // Make sure the code font is loaded before Monaco measures it.
 const fontReady =
@@ -25,6 +24,7 @@ export default function MonacoEditor({
   maxLines = 28,
   ariaLabel = "Python code editor",
   autoFocus,
+  initialPosition,
 }: CodeEditorProps) {
   const theme = useSettings((s) => s.theme);
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
@@ -55,6 +55,10 @@ export default function MonacoEditor({
     };
     editor.onDidChangeModelContent(fit);
     fit();
+    if (initialPosition) {
+      editor.setPosition(initialPosition);
+      editor.revealLineInCenterIfOutsideViewport(initialPosition.lineNumber);
+    }
     if (autoFocus) editor.focus();
   };
 

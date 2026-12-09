@@ -136,7 +136,7 @@ export function ProblemView({ item, content }: { item: DsaItem; content: Problem
           <div {...tabPanelProps(idBase, current)} className="p-4 focus:outline-none sm:p-5">
             {current === "problem" && <ProblemTab item={item} content={content} />}
             {current === "hints" && <HintsTab id={item.id} hints={content.hints} />}
-            {current === "approaches" && <ApproachesTab approaches={content.approaches} unlocked={approachesOpen} fails={fails} />}
+            {current === "approaches" && <ApproachesTab content={content} unlocked={approachesOpen} fails={fails} />}
             {current === "visualize" && <VisualizeTab content={content} code={code} />}
             {current === "notes" && <NotesTab id={item.id} />}
             <a

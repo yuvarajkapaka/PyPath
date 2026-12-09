@@ -25,34 +25,62 @@ export function vizCallLines(content: ProblemContent, input: string): string {
   return `result = ${j.fn}(${input})\nprint(pretty(result))`;
 }
 
-/** Step through your own code on a small input you choose. */
-export function VisualizeTab({ content, code }: { content: ProblemContent; code: string }) {
-  const firstVisible = content.judge.tests.find((t) => t.visible && t.args)?.args ?? "";
-  const [input, setInput] = useState(content.vizInput ?? firstVisible);
+/** Records a DSA trace of some code on an input, and holds the player's state. */
+export function useDsaVisualizer(content: ProblemContent) {
   const [viz, setViz] = useState<{ trace: TraceData; error: FriendlyError | null; code: string } | null>(null);
   const [step, setStep] = useState(0);
   const [note, setNote] = useState<string | null>(null);
   const { run, running } = useCodeRunner();
-  const inputId = useId();
 
-  const go = useCallback(async () => {
-    setNote(null);
-    setViz(null);
-    const src = `${code.replace(/\s+$/, "")}\n\n# ---- your input ----\n${vizCallLines(content, input)}\n`;
-    const res = await run({ code: src, mode: "trace-dsa" });
-    if (res.trace && res.trace.steps.length > 0) {
-      setStep(0);
-      setViz({ trace: res.trace, error: res.error ? toFriendly(res.error) : null, code: src });
-      if (res.trace.truncated) setNote("That's a long run, so only the first 2,000 steps were recorded. Try a smaller input to see the whole thing.");
-    } else if (res.status === "timeout") {
-      setNote("Your code didn't finish. Is there a loop that never ends?");
-    } else if (res.error) {
-      const f = toFriendly(res.error);
-      setNote(`${f.type}${f.line ? ` on line ${f.line}` : ""}: ${f.message}`);
-    } else {
-      setNote("Nothing to show: write some code in the editor first.");
-    }
-  }, [code, content, input, run]);
+  const go = useCallback(
+    async (code: string, input: string) => {
+      setNote(null);
+      setViz(null);
+      const src = `${code.replace(/\s+$/, "")}\n\n# ---- your input ----\n${vizCallLines(content, input)}\n`;
+      const res = await run({ code: src, mode: "trace-dsa" });
+      if (res.trace && res.trace.steps.length > 0) {
+        setStep(0);
+        setViz({ trace: res.trace, error: res.error ? toFriendly(res.error) : null, code: src });
+        if (res.trace.truncated) setNote("That's a long run, so only the first 2,000 steps were recorded. Try a smaller input to see the whole thing.");
+      } else if (res.status === "timeout") {
+        setNote("The code didn't finish. Is there a loop that never ends?");
+      } else if (res.error) {
+        const f = toFriendly(res.error);
+        setNote(`${f.type}${f.line ? ` on line ${f.line}` : ""}: ${f.message}`);
+      } else {
+        setNote("Nothing to show: write some code in the editor first.");
+      }
+    },
+    [content, run],
+  );
+
+  const player = viz && (
+    <TracePlayer
+      trace={viz.trace}
+      error={viz.error}
+      index={step}
+      onIndex={setStep}
+      onExit={() => setViz(null)}
+      codeLines={viz.code.split("\n")}
+      maxHeight={640}
+      aside={<StructurePanel trace={viz.trace} index={step} />}
+    />
+  );
+  const cur = viz?.trace.steps[Math.min(step, viz.trace.steps.length - 1)];
+  return { go, running, note, player, open: viz !== null, close: () => setViz(null), line: cur?.line ?? null, errorLine: viz?.error?.line ?? null };
+}
+
+/** The input "Visualize" starts with: the problem's own small input, or its first visible test. */
+export function defaultVizInput(content: ProblemContent) {
+  return content.vizInput ?? content.judge.tests.find((t) => t.visible && t.args)?.args ?? "";
+}
+
+/** Step through your own code on a small input you choose. */
+export function VisualizeTab({ content, code }: { content: ProblemContent; code: string }) {
+  const [input, setInput] = useState(() => defaultVizInput(content));
+  const { go: visualize, running, note, player } = useDsaVisualizer(content);
+  const inputId = useId();
+  const go = () => visualize(code, input);
 
   const fnLabel = content.judge.mode === "ops" ? content.judge.cls : content.judge.fn;
   return (
@@ -92,12 +120,7 @@ export function VisualizeTab({ content, code }: { content: ProblemContent; code:
           {note}
         </p>
       )}
-      {viz && (
-        <TracePlayer trace={viz.trace} error={viz.error} index={step} onIndex={setStep} onExit={() => setViz(null)} codeLines={viz.code.split("\n")}
-          maxHeight={640}
-          aside={<StructurePanel trace={viz.trace} index={step} />}
-        />
-      )}
+      {player}
     </div>
   );
 }

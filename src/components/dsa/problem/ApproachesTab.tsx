@@ -2,7 +2,11 @@ import { motion, useReducedMotion } from "motion/react";
 import { Paragraphs, Rich } from "@/components/lesson/RichText";
 import { CodeBlock } from "@/components/lesson/CodeBlock";
 import { Icon } from "@/components/ui/Icon";
-import type { Approach } from "@/data/dsa/content-types";
+import { Button } from "@/components/ui/Button";
+import { Spinner } from "@/components/ui/Spinner";
+import { StaticCode } from "@/components/editor/StaticCode";
+import type { Approach, ProblemContent } from "@/data/dsa/content-types";
+import { defaultVizInput, useDsaVisualizer } from "./VisualizeTab";
 import { cn } from "@/lib/cn";
 
 const TONE: Record<Approach["name"], string> = {
@@ -19,7 +23,8 @@ function bigO(text: string) {
 }
 
 /** Brute → Better → Optimal. Locked until the problem is solved or after 3 failed submissions. */
-export function ApproachesTab({ approaches, unlocked, fails }: { approaches: Approach[]; unlocked: boolean; fails: number }) {
+export function ApproachesTab({ content, unlocked, fails }: { content: ProblemContent; unlocked: boolean; fails: number }) {
+  const approaches = content.approaches;
   const reduce = useReducedMotion();
   if (!unlocked) {
     const left = Math.max(0, FAILS_TO_UNLOCK - fails);
@@ -57,7 +62,7 @@ export function ApproachesTab({ approaches, unlocked, fails }: { approaches: App
             <span className="rounded-full border border-line px-2.5 py-0.5 font-mono text-xs text-ink-2">Space {bigO(a.space)}</span>
           </div>
           <Paragraphs items={a.idea} className="mt-3 space-y-2 text-[15px] text-ink-2" />
-          <CodeBlock code={a.code} className="mt-3" />
+          <WatchItRun content={content} approach={a} />
           <dl className="mt-3 grid gap-1 text-sm sm:grid-cols-[auto_1fr] sm:gap-x-3">
             <dt className="text-muted">Time</dt>
             <dd className="text-ink-2">{a.time}</dd>
@@ -76,5 +81,53 @@ export function ApproachesTab({ approaches, unlocked, fails }: { approaches: App
         </motion.li>
       ))}
     </ol>
+  );
+}
+
+/** Step through this approach on the problem's small example input. */
+function WatchItRun({ content, approach }: { content: ProblemContent; approach: Approach }) {
+  const { go, running, note, player, open, close, line, errorLine } = useDsaVisualizer(content);
+  const input = content.vizCall ? null : defaultVizInput(content);
+  const code = approach.code.replace(/\n+$/, "");
+  const codeLines = code.split("\n").length;
+  return (
+    <div className="mt-3 space-y-3">
+      {open ? (
+        <div className="sticky top-16 z-10 overflow-hidden rounded-xl border border-dsa/40 shadow-lg">
+          <StaticCode
+            code={code}
+            maxLines={14}
+            highlightLine={line !== null && line <= codeLines ? line : null}
+            errorLine={errorLine !== null && errorLine <= codeLines ? errorLine : null}
+            className="text-[13px]"
+            aria-label={`${approach.name} solution, running`}
+          />
+        </div>
+      ) : (
+        <CodeBlock code={approach.code} />
+      )}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <Button variant="dsa" size="sm" onClick={() => (open ? close() : void go(approach.code, input ?? ""))} disabled={running}>
+          {running ? <Spinner size={14} /> : <Icon name={open ? "x" : "eye"} size={15} />} {open ? "Close" : "Watch it run"}
+        </Button>
+        {!open && (
+          <span className="min-w-0 text-xs text-muted">
+            {input !== null ? (
+              <>
+                on <span className="font-mono text-ink-2">{input.length > 48 ? input.slice(0, 46) + "…" : input}</span>
+              </>
+            ) : (
+              "on the example calls"
+            )}
+          </span>
+        )}
+      </div>
+      {note && (
+        <p role="status" className="rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-sm text-ink-2">
+          {note}
+        </p>
+      )}
+      {player}
+    </div>
   );
 }
