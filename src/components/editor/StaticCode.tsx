@@ -1,4 +1,4 @@
-import { useMemo, type HTMLAttributes } from "react";
+import { useEffect, useMemo, useRef, type HTMLAttributes } from "react";
 import { highlightPython, type Token } from "@/lib/highlight";
 import { cn } from "@/lib/cn";
 
@@ -43,11 +43,22 @@ export function StaticCode({
   className?: string;
 } & HTMLAttributes<HTMLDivElement>) {
   const lines = useMemo(() => tokenLines(code), [code]);
+  const ref = useRef<HTMLDivElement>(null);
+  // When the code scrolls by itself (maxLines), keep the marked line in view, a little off the edges.
+  useEffect(() => {
+    const el = ref.current;
+    const n = errorLine ?? highlightLine;
+    if (!el || !n || el.scrollHeight <= el.clientHeight) return;
+    const top = PADDING + (n - 1) * LINE_HEIGHT;
+    if (top < el.scrollTop + LINE_HEIGHT || top + LINE_HEIGHT * 2 > el.scrollTop + el.clientHeight)
+      el.scrollTo({ top: Math.max(0, top - el.clientHeight / 3), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [highlightLine, errorLine]);
   const count = Math.max(lines.length, minLines);
   const shown = maxLines ? Math.min(count, maxLines) : count;
   return (
     <div
       {...rest}
+      ref={ref}
       className={cn("relative overflow-auto bg-code font-mono text-[14px]", className)}
       style={{ maxHeight: maxLines ? shown * LINE_HEIGHT + PADDING * 2 : undefined, paddingBlock: PADDING, lineHeight: `${LINE_HEIGHT}px`, fontVariantLigatures: "none", ...rest.style }}
     >

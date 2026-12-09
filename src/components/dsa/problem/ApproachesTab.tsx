@@ -4,7 +4,6 @@ import { CodeBlock } from "@/components/lesson/CodeBlock";
 import { Icon } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
-import { StaticCode } from "@/components/editor/StaticCode";
 import type { Approach, ProblemContent } from "@/data/dsa/content-types";
 import { defaultVizInput, useDsaVisualizer } from "./VisualizeTab";
 import { cn } from "@/lib/cn";
@@ -86,26 +85,12 @@ export function ApproachesTab({ content, unlocked, fails }: { content: ProblemCo
 
 /** Step through this approach on the problem's small example input. */
 function WatchItRun({ content, approach }: { content: ProblemContent; approach: Approach }) {
-  const { go, running, note, player, open, close, line, errorLine } = useDsaVisualizer(content);
+  const { go, running, note, player, open, close } = useDsaVisualizer(content);
   const input = content.vizCall ? null : defaultVizInput(content);
-  const code = approach.code.replace(/\n+$/, "");
-  const codeLines = code.split("\n").length;
   return (
     <div className="mt-3 space-y-3">
-      {open ? (
-        <div className="sticky top-16 z-10 overflow-hidden rounded-xl border border-dsa/40 shadow-lg">
-          <StaticCode
-            code={code}
-            maxLines={14}
-            highlightLine={line !== null && line <= codeLines ? line : null}
-            errorLine={errorLine !== null && errorLine <= codeLines ? errorLine : null}
-            className="text-[13px]"
-            aria-label={`${approach.name} solution, running`}
-          />
-        </div>
-      ) : (
-        <CodeBlock code={approach.code} />
-      )}
+      {/* While it runs, the player shows this code with the running line marked. */}
+      {!open && <CodeBlock code={approach.code} />}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <Button variant="dsa" size="sm" onClick={() => (open ? close() : void go(approach.code, input ?? ""))} disabled={running}>
           {running ? <Spinner size={14} /> : <Icon name={open ? "x" : "eye"} size={15} />} {open ? "Close" : "Watch it run"}

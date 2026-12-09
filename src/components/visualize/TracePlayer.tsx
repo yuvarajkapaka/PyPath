@@ -46,6 +46,7 @@ export function TracePlayer({
   codeLines,
   maxHeight = 560,
   aside,
+  code,
 }: {
   trace: TraceData;
   error: FriendlyError | null;
@@ -56,6 +57,8 @@ export function TracePlayer({
   maxHeight?: number;
   /** Extra view shown above the variables (the DSA data-structure picture). */
   aside?: ReactNode;
+  /** The code with the running line marked, between the controls and the variables (when no editor shows it). */
+  code?: ReactNode;
 }) {
   const steps = trace.steps;
   const n = steps.length;
@@ -249,6 +252,8 @@ export function TracePlayer({
           />
         </div>
       </div>
+
+      {code && <div className="border-b border-line">{code}</div>}
 
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3" style={{ maxHeight }}>
         {/* what's happening */}

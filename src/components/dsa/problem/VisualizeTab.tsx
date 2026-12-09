@@ -1,6 +1,7 @@
 import { useCallback, useId, useState } from "react";
 import { TracePlayer } from "@/components/visualize/TracePlayer";
 import { StructurePanel } from "@/components/visualize/ds/StructurePanel";
+import { StaticCode } from "@/components/editor/StaticCode";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
@@ -54,7 +55,9 @@ export function useDsaVisualizer(content: ProblemContent) {
     [content, run],
   );
 
-  const player = viz && (
+  const cur = viz?.trace.steps[Math.min(step, viz.trace.steps.length - 1)];
+  const shown = viz?.code.replace(/\s+$/, "") ?? "";
+  const player = viz && cur && (
     <TracePlayer
       trace={viz.trace}
       error={viz.error}
@@ -62,12 +65,21 @@ export function useDsaVisualizer(content: ProblemContent) {
       onIndex={setStep}
       onExit={() => setViz(null)}
       codeLines={viz.code.split("\n")}
-      maxHeight={640}
+      maxHeight={460}
       aside={<StructurePanel trace={viz.trace} index={step} />}
+      code={
+        <StaticCode
+          code={shown}
+          maxLines={9}
+          highlightLine={cur.line}
+          errorLine={viz.error?.line}
+          className="text-[13px]"
+          aria-label="The code being run, with the line about to run marked"
+        />
+      }
     />
   );
-  const cur = viz?.trace.steps[Math.min(step, viz.trace.steps.length - 1)];
-  return { go, running, note, player, open: viz !== null, close: () => setViz(null), line: cur?.line ?? null, errorLine: viz?.error?.line ?? null };
+  return { go, running, note, player, open: viz !== null, close: () => setViz(null) };
 }
 
 /** The input "Visualize" starts with: the problem's own small input, or its first visible test. */
