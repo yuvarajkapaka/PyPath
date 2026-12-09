@@ -62,6 +62,30 @@ export function Quiz({ lessonId, questions }: { lessonId: string; questions: Qui
   );
 }
 
+/**
+ * Output text whose spaces at the start or end matter ("  hello" vs "hello"): those spaces are
+ * shown as faint dots, since HTML would otherwise hide them and the options would look the same.
+ */
+function EdgeSpaces({ text }: { text: string }) {
+  const m = /^( *)(.*?)( *)$/s.exec(text)!;
+  const dots = (n: number) =>
+    n > 0 && (
+      <span aria-hidden="true" className="text-muted/70 select-none" title={`${n} space${n === 1 ? "" : "s"}`}>
+        {"·".repeat(n)}
+      </span>
+    );
+  return (
+    <>
+      {dots(m[1].length)}
+      <span className="whitespace-pre">{m[2]}</span>
+      {dots(m[3].length)}
+      {(m[1] || m[3]) && <span className="sr-only">{` (${m[1].length} spaces before, ${m[3].length} after)`}</span>}
+    </>
+  );
+}
+
+const hasEdgeSpaces = (t: string) => /^ | $/m.test(t);
+
 /** Short options with code symbols (like `a == b` or `[1, 2]`) are shown as code. */
 function looksLikeCode(opt: string) {
   return !opt.includes("`") && opt.length <= 18 && /[()[\]{}"'=*.:]/.test(opt);
@@ -72,11 +96,14 @@ export function QuestionCard({
   index,
   chosen,
   onAnswer,
+  preOptions,
 }: {
   q: QuizQuestion;
   index: number;
   chosen: number | null;
   onAnswer: (i: number) => void;
+  /** Show options as program output (keeps line breaks), e.g. for "What will this print?". */
+  preOptions?: boolean;
 }) {
   const reduce = useReducedMotion();
   const answered = chosen !== null;
@@ -124,9 +151,19 @@ export function QuestionCard({
               >
                 {good ? <Icon name="check" size={13} strokeWidth={3} /> : bad ? <Icon name="x" size={13} strokeWidth={3} /> : String.fromCharCode(65 + i)}
               </span>
-              <span className="min-w-0 break-words">
-                <Rich text={looksLikeCode(opt) ? "`" + opt + "`" : opt} />
-              </span>
+              {preOptions || hasEdgeSpaces(opt) ? (
+                <pre className="min-w-0 font-mono text-[13px] leading-relaxed whitespace-pre-wrap text-ink">
+                  {opt.split("\n").map((line, k) => (
+                    <span key={k} className="block min-h-[1lh]">
+                      <EdgeSpaces text={line} />
+                    </span>
+                  ))}
+                </pre>
+              ) : (
+                <span className="min-w-0 break-words">
+                  <Rich text={looksLikeCode(opt) ? "`" + opt + "`" : opt} />
+                </span>
+              )}
             </motion.button>
           );
         })}

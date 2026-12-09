@@ -133,7 +133,7 @@ export function ProblemView({ item, content }: { item: DsaItem; content: Problem
           <div className="sticky top-0 z-10 rounded-t-[var(--radius-card)] bg-bg/85 px-3 pt-1 backdrop-blur-md sm:px-4">
             <Tabs tabs={tabs} value={current} onChange={setTab} idBase={idBase} label="Problem sections" />
           </div>
-          <div {...tabPanelProps(idBase, current)} className="p-4 focus:outline-none sm:p-5">
+          <div {...tabPanelProps(idBase, current)} className="p-3 focus:outline-none sm:p-5">
             {current === "problem" && <ProblemTab item={item} content={content} />}
             {current === "hints" && <HintsTab id={item.id} hints={content.hints} />}
             {current === "approaches" && <ApproachesTab content={content} unlocked={approachesOpen} fails={fails} />}

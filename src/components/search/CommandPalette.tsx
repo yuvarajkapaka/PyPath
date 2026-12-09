@@ -42,6 +42,7 @@ const PAGES: Omit<Entry, "kind" | "hay" | "key">[] = [
   { title: "Practice arena", sub: "Extra challenges by topic", to: "/practice", icon: "target" },
   { title: "Playground", sub: "Write and run any Python", to: "/playground", icon: "code" },
   { title: "Progress", sub: "XP, streak, badges, backup", to: "/progress", icon: "trophy" },
+  { title: "Daily review", sub: "Refresh finished lessons", to: "/review", icon: "reset" },
   { title: "DSA quick test", sub: "Unlock the DSA track early", to: "/dsa/unlock", icon: "sparkles" },
   { title: "About PyPath", sub: "How it works", to: "/about", icon: "info" },
 ];

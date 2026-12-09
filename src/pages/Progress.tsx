@@ -1,3 +1,4 @@
+import { ReviewCard } from "@/components/review/ReviewCard";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
 import { Container } from "@/components/layout/Container";
@@ -59,6 +60,8 @@ export default function Progress() {
           <ContinueCard />
         </RevealItem>
       </RevealGroup>
+
+      <ReviewCard className="mt-4" />
 
       <Section title="Levels" icon="map" className="mt-12">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

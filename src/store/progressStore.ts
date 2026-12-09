@@ -3,12 +3,15 @@ import { persist } from "zustand/middleware";
 import { celebrate } from "./celebrationStore";
 import { BADGES, type BadgeContext } from "@/content/badges";
 import type { Difficulty } from "@/content/types";
+import { addDays, dayKey, REVIEW_DAYS, REVIEW_MASTERED } from "@/lib/spaced";
 
 // ------------------------------------------------------------------ XP ---
 export const XP = {
   exercise: { easy: 10, medium: 15, tricky: 20 } satisfies Record<Difficulty, number>,
   quizCorrect: 5,
   predictCorrect: 5,
+  /** Each finished lesson passed in a daily review. */
+  review: 10,
   lessonComplete: 25,
   challenge: { easy: 15, medium: 25, tricky: 35 } satisfies Record<Difficulty, number>,
 };
@@ -27,9 +30,7 @@ export function levelInfo(xp: number) {
 }
 
 // --------------------------------------------------------------- dates ---
-export function dayKey(d = new Date()) {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
+export { dayKey };
 function daysBetween(a: string, b: string) {
   const [ay, am, ad] = a.split("-").map(Number);
   const [by, bm, bd] = b.split("-").map(Number);
@@ -76,7 +77,34 @@ interface ProgressData {
   snippets: Snippet[];
   /** Map nodes whose "unlock" animation has already played. */
   seenUnlocks: string[];
+  /** Daily review of finished lessons (spaced repetition). Missing = not reviewed yet (see lessonReview). */
+  reviews: Record<string, LessonReview>;
 }
+
+/** Stage 0–3: due after 1, 3, 7, 15 days. Stage 4 = mastered (no due date). */
+export interface LessonReview {
+  stage: number;
+  due: string;
+}
+
+/** A finished lesson's review state. Lessons finished before reviews existed start at stage 0, due the day after finishing. */
+export function lessonReview(s: Pick<ProgressData, "reviews" | "completed">, id: string): LessonReview | null {
+  const r = s.reviews?.[id];
+  if (r) return r;
+  const at = s.completed[id];
+  return at ? { stage: 0, due: addDays(REVIEW_DAYS[0], new Date(at)) } : null;
+}
+
+/** Finished lessons due for review on `today`, the most overdue first. */
+export function dueReviews(s: Pick<ProgressData, "reviews" | "completed">, today = dayKey()): string[] {
+  return Object.keys(s.completed)
+    .map((id) => ({ id, r: lessonReview(s, id) }))
+    .filter((x): x is { id: string; r: LessonReview } => !!x.r && x.r.stage < REVIEW_MASTERED && x.r.due <= today)
+    .sort((a, b) => a.r.due.localeCompare(b.r.due) || a.r.stage - b.r.stage)
+    .map((x) => x.id);
+}
+
+export { REVIEW_DAYS, REVIEW_MASTERED };
 
 interface ProgressActions {
   saveCode: (exId: string, code: string) => void;
@@ -96,6 +124,8 @@ interface ProgressActions {
   saveSnippet: (s: Snippet) => void;
   deleteSnippet: (id: string) => void;
   resetAll: () => void;
+  /** Grade one lesson in a daily review. Passing moves it to the next interval; a miss brings it back tomorrow. */
+  recordLessonReview: (lessonId: string, passed: boolean) => { stage: number; xp: number };
 }
 
 export type ProgressState = ProgressData & ProgressActions;
@@ -113,6 +143,7 @@ const initial: ProgressData = {
   lastLesson: null,
   snippets: [],
   seenUnlocks: [],
+  reviews: {},
 };
 
 const editorsWithError = new Set<string>();
@@ -181,15 +212,17 @@ export const useProgress = create<ProgressState>()(
           const table = challenge ? XP.challenge : XP.exercise;
           let amount = prev.usedSolution ? Math.ceil(table[difficulty] / 2) : table[difficulty];
           let completed = s.completed;
+          let extraReviews = s.reviews;
           if (lessonId && lessonExerciseIds && !s.completed[lessonId]) {
             const allDone = lessonExerciseIds.every((id) => exercises[id]?.solved);
             if (allDone) {
               completed = { ...s.completed, [lessonId]: Date.now() };
+              extraReviews = { ...s.reviews, [lessonId]: { stage: 0, due: addDays(REVIEW_DAYS[0]) } };
               amount += XP.lessonComplete;
               celebrate({ kind: "lesson", lessonId });
             }
           }
-          gain(amount, { exercises, stats, completed });
+          gain(amount, { exercises, stats, completed, reviews: extraReviews });
           return amount;
         },
 
@@ -290,6 +323,17 @@ export const useProgress = create<ProgressState>()(
           }),
 
         deleteSnippet: (id) => set((s) => ({ snippets: s.snippets.filter((x) => x.id !== id) })),
+
+        recordLessonReview: (lessonId, passed) => {
+          const s = get();
+          const cur = lessonReview(s, lessonId) ?? { stage: 0, due: dayKey() };
+          const stage = passed ? Math.min(REVIEW_MASTERED, cur.stage + 1) : 0;
+          const due = stage >= REVIEW_MASTERED ? "" : addDays(REVIEW_DAYS[stage]);
+          const reviews = { ...s.reviews, [lessonId]: { stage, due } };
+          if (passed) gain(XP.review, { reviews });
+          else set({ reviews });
+          return { stage, xp: passed ? XP.review : 0 };
+        },
 
         resetAll: () => {
           editorsWithError.clear();

@@ -18,6 +18,7 @@ const loaders = {
   dsaPrimer: () => import("@/pages/dsa/DsaPrimerPage"),
   about: () => import("@/pages/About"),
   quickTest: () => import("@/pages/dsa/QuickTest"),
+  review: () => import("@/pages/Review"),
 };
 const Practice = lazy(loaders.practice);
 const ChallengePage = lazy(loaders.challenge);
@@ -29,6 +30,7 @@ const DsaItemPage = lazy(loaders.dsaItem);
 const DsaPrimerPage = lazy(loaders.dsaPrimer);
 const About = lazy(loaders.about);
 const QuickTest = lazy(loaders.quickTest);
+const Review = lazy(loaders.review);
 // Dev-only page; `import.meta.env.DEV` is false in builds, so the bundler drops it.
 const JudgeLab = import.meta.env.DEV ? lazy(() => import("@/pages/dsa/JudgeLab")) : () => null;
 
@@ -51,6 +53,7 @@ export const routes: { path: string; element: ReactNode }[] = [
   { path: "/practice/:challengeId", element: <ChallengePage /> },
   { path: "/playground", element: <Playground /> },
   { path: "/progress", element: <Progress /> },
+  { path: "/review", element: <Review /> },
   { path: "/dsa", element: <DsaMap /> },
   { path: "/dsa/step/:slug", element: <DsaStepPage /> },
   { path: "/dsa/step/:slug/primer", element: <DsaPrimerPage /> },

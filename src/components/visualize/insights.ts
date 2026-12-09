@@ -1,5 +1,6 @@
 import type { TraceFrame, TraceStep, TraceValue } from "@/python/protocol";
 import { valueKey } from "./ValueView";
+import { buildOptions } from "@/components/visual/predict";
 
 /**
  * Small readings of a recorded run that the player shows next to the variables:
@@ -156,7 +157,7 @@ export function questionAt(steps: TraceStep[], i: number): Question | null {
     pick = [k, v];
     break;
   }
-  if (!pick) return null;
+  if (!pick) return listQuestion(a, b, cur.line, i);
   const [name, v] = pick;
   const answer = v.r!;
   const oldV = a.vars[name];
@@ -196,4 +197,28 @@ export function questionAt(steps: TraceStep[], i: number): Question | null {
     [options[j], options[k]] = [options[k], options[j]];
   }
   return { name, line: cur.line, answer, options, before };
+}
+
+/** A short list or tuple of simple values as Python shows it, e.g. [3, 'a', True]; null otherwise. */
+function literal(v: TraceValue | undefined): string | null {
+  if (!v || !v.items || v.more || v.items.length > 8 || (v.t !== "list" && v.t !== "tuple")) return null;
+  if (!v.items.every(isSimple)) return null;
+  const parts = v.items.map((x) => x.r!);
+  if (v.t === "tuple") return parts.length === 1 ? `(${parts[0]},)` : `(${parts.join(", ")})`;
+  return `[${parts.join(", ")}]`;
+}
+
+/** Predict for lists: what will a short list look like after this line (append, pop, sort, swap...)? */
+function listQuestion(a: TraceFrame, b: TraceFrame, line: number, i: number): Question | null {
+  for (const [name, v] of Object.entries(b.vars)) {
+    const answer = literal(v);
+    if (answer === null) continue;
+    const old = a.vars[name];
+    if (old && valueKey(old) === valueKey(v)) continue;
+    const before = literal(old);
+    if (before === answer) continue;
+    const options = buildOptions(answer, before, [], i + 1);
+    if (options) return { name, line, answer, options, before };
+  }
+  return null;
 }

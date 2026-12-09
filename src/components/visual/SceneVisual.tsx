@@ -25,6 +25,8 @@ import { tokenLines } from "@/components/editor/StaticCode";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 import { bouncy, Burst, Illo, Pin, Ping, RING, valClass } from "./fx";
+import { sceneQuestion, type SceneQuestion } from "./predict";
+import { shake } from "@/lib/motion";
 
 const spring = { type: "spring", stiffness: 420, damping: 32 } as const;
 
@@ -62,15 +64,30 @@ export function SceneVisual({ visual, tone = "lesson" }: { visual: Scene; tone?:
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1);
   const [touched, setTouched] = useState(false);
   const [finished, setFinished] = useState(0);
+  /** Predict mode: before each step that changes a value, guess the new value first. */
+  const [predict, setPredict] = useState(false);
+  const [picked, setPicked] = useState<Record<number, string>>({});
+  const [nudge, setNudge] = useState(0);
   const frames = visual.frames;
   const last = frames.length - 1;
   const f = frames[Math.min(i, last)];
   const ref = useRef<HTMLElement>(null);
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const delay = (reduce ? 3400 : 2600) / speed;
+  const questions = useMemo(() => (predict ? frames.map((_, k) => sceneQuestion(frames, k)) : []), [predict, frames]);
+  const question = questions[i] ?? null;
+  const pending = !!question && picked[i] === undefined;
+  const asked = Object.keys(picked).length;
+  const right = Object.entries(picked).filter(([k, v]) => questions[Number(k)]?.answer === v).length;
 
   const go = (n: number, stop = true) => {
     const next = Math.max(0, Math.min(last, n));
+    // Predict mode holds the picture on a question until it's answered.
+    if (next > i && pending) {
+      setPlaying(false);
+      setNudge((k) => k + 1);
+      return;
+    }
     setTouched(true);
     if (stop) setPlaying(false);
     setDir(next >= i ? 1 : -1);
@@ -83,7 +100,7 @@ export function SceneVisual({ visual, tone = "lesson" }: { visual: Scene; tone?:
 
   useEffect(() => {
     if (!playing) return;
-    if (i >= last) {
+    if (i >= last || pending) {
       setPlaying(false);
       return;
     }
@@ -92,7 +109,7 @@ export function SceneVisual({ visual, tone = "lesson" }: { visual: Scene; tone?:
       setI((n) => n + 1);
     }, delay);
     return () => clearTimeout(t);
-  }, [playing, i, last, delay]);
+  }, [playing, i, last, delay, pending]);
 
   /** "panelId:line" → the first step where that code line is running. */
   const lineSteps = useMemo(() => {
@@ -110,6 +127,10 @@ export function SceneVisual({ visual, tone = "lesson" }: { visual: Scene; tone?:
   const accentText = tone === "dsa" ? "text-dsa-2" : "text-primary-2";
   const togglePlay = () => {
     setTouched(true);
+    if (pending && i < last) {
+      setNudge((k) => k + 1);
+      return;
+    }
     if (i >= last) {
       setDir(-1);
       setI(0);
@@ -143,6 +164,9 @@ export function SceneVisual({ visual, tone = "lesson" }: { visual: Scene; tone?:
           } else if (e.key === " ") {
             e.preventDefault();
             togglePlay();
+          } else if (pending && question && /^[1-4]$/.test(e.key) && question.options[Number(e.key) - 1] !== undefined) {
+            e.preventDefault();
+            setPicked((p) => ({ ...p, [i]: question.options[Number(e.key) - 1] }));
           }
         }}
         className="scene relative overflow-hidden rounded-[var(--radius-card)] border border-[color-mix(in_oklab,var(--viz)_28%,var(--line))] bg-code shadow-[0_18px_50px_-28px_color-mix(in_oklab,var(--viz)_60%,transparent)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--viz)]"
@@ -154,8 +178,32 @@ export function SceneVisual({ visual, tone = "lesson" }: { visual: Scene; tone?:
             </span>
             <span className="truncate text-[13px] font-semibold text-ink">{visual.title}</span>
           </span>
-          <span className="shrink-0 rounded-full bg-surface-2 px-2.5 py-1 font-mono text-[11px] whitespace-nowrap text-muted tabular-nums">
-            step <span className={cn("font-semibold", accentText)}>{i + 1}</span> / {frames.length}
+          <span className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              aria-pressed={predict}
+              onClick={() => {
+                setPredict((v) => !v);
+                setPlaying(false);
+                setTouched(true);
+              }}
+              title="Guess each new value before the step shows it"
+              className={cn(
+                "inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-[11.5px] font-semibold transition-colors",
+                predict ? "border-accent/60 bg-accent/15 text-accent-ink" : "border-line bg-surface text-muted hover:text-ink",
+              )}
+            >
+              <Icon name="bulb" size={13} /> Predict
+              {predict && asked > 0 && (
+                <span className="ml-0.5 rounded-full bg-accent/25 px-1.5 font-mono text-[10.5px] tabular-nums">
+                  {right}/{asked}
+                </span>
+              )}
+            </button>
+            <span className="rounded-full bg-surface-2 px-2.5 py-1 font-mono text-[11px] whitespace-nowrap text-muted tabular-nums">
+              <span className="hidden sm:inline">step </span>
+              <span className={cn("font-semibold", accentText)}>{i + 1}</span> / {frames.length}
+            </span>
           </span>
         </figcaption>
 
@@ -181,6 +229,18 @@ export function SceneVisual({ visual, tone = "lesson" }: { visual: Scene; tone?:
             ))}
           </AnimatePresence>
         </div>
+
+        <AnimatePresence initial={false}>
+          {question && (
+            <PredictBox
+              key={i}
+              q={question}
+              picked={picked[i]}
+              nudge={nudge}
+              onPick={(o) => setPicked((p) => ({ ...p, [i]: o }))}
+            />
+          )}
+        </AnimatePresence>
 
         <div className="flex min-h-16 items-start gap-3 border-t border-line px-4 py-3">
           <motion.span
@@ -303,6 +363,80 @@ export function SceneVisual({ visual, tone = "lesson" }: { visual: Scene; tone?:
       </figure>
       </JumpCtx.Provider>
     </SceneCtx.Provider>
+  );
+}
+
+/** Predict mode: "What will `total` be?" with up to four choices, answered before the step plays. */
+function PredictBox({ q, picked, nudge, onPick }: { q: SceneQuestion; picked?: string; nudge: number; onPick: (o: string) => void }) {
+  const { reduce } = useContext(SceneCtx);
+  const done = picked !== undefined;
+  const ok = picked === q.answer;
+  const first = useRef(nudge);
+  return (
+    <motion.div
+      initial={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
+      animate={{ opacity: 1, height: "auto" }}
+      exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
+      transition={{ duration: 0.22 }}
+      className="overflow-hidden border-t border-accent/30 bg-[linear-gradient(120deg,color-mix(in_oklab,var(--accent)_10%,transparent),transparent_70%)]"
+      role="group"
+      aria-label="Predict the next step"
+    >
+      <motion.div key={nudge} animate={nudge !== first.current && !done && !reduce ? shake : undefined} className="px-4 py-3">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink">
+          <span className="inline-flex items-center gap-1 rounded-full bg-accent/20 px-2 py-0.5 text-[10.5px] font-bold tracking-wider text-accent-ink uppercase">
+            <Icon name="bulb" size={11} /> Guess first
+          </span>
+          {q.line && (
+            <span className="text-[12.5px] text-muted">
+              Line {q.line.n} runs next{q.line.text ? ":" : "."} {q.line.text && <code className="inline-code">{q.line.text}</code>}
+            </span>
+          )}
+        </p>
+        <p className="mt-1.5 font-medium text-ink">
+          <Rich text={q.prompt} />
+          {q.before !== null && <span className="ml-1.5 text-sm font-normal text-muted">(now {q.before})</span>}
+        </p>
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          {q.options.map((o, k) => {
+            const isAnswer = o === q.answer;
+            return (
+              <motion.button
+                key={o}
+                type="button"
+                disabled={done}
+                onClick={() => onPick(o)}
+                whileHover={done || reduce ? undefined : { y: -2 }}
+                whileTap={done || reduce ? undefined : { scale: 0.95 }}
+                animate={done && isAnswer && !reduce ? { scale: [1, 1.08, 1] } : { scale: 1 }}
+                transition={bouncy}
+                className={cn(
+                  "inline-flex min-h-9 items-center gap-2 rounded-lg border px-3 py-1.5 font-mono text-[13px] whitespace-pre transition-colors",
+                  !done && "border-line-2 bg-elev text-ink hover:border-accent/70",
+                  done && isAnswer && "border-success/60 bg-success/15 text-ink shadow-[0_6px_16px_-8px_var(--success)]",
+                  done && !isAnswer && o === picked && "border-danger/60 bg-danger/12 text-ink line-through",
+                  done && !isAnswer && o !== picked && "border-line bg-transparent text-muted opacity-55",
+                )}
+              >
+                {!done && <span className="font-sans text-[10px] text-muted">{k + 1}</span>}
+                <span className={valClass(o)}>{o}</span>
+              </motion.button>
+            );
+          })}
+        </div>
+        {done && (
+          <motion.p
+            role="status"
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            className={cn("mt-2 text-sm font-semibold", ok ? "text-success" : "text-ink-2")}
+          >
+            {ok ? "Right! " : `Not quite: it's ${q.answer}. `}
+            <span className="font-normal text-muted">Press → to see it happen.</span>
+          </motion.p>
+        )}
+      </motion.div>
+    </motion.div>
   );
 }
 

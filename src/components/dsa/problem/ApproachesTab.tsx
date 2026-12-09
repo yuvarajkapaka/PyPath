@@ -112,7 +112,8 @@ function WatchItRun({ content, approach }: { content: ProblemContent; approach: 
           {note}
         </p>
       )}
-      {player}
+      {/* On phones the player takes the card's full width (its own padding is enough). */}
+      {player && <div className="-mx-3 sm:mx-0">{player}</div>}
     </div>
   );
 }

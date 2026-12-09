@@ -162,7 +162,7 @@ export function TracePlayer({
       onKeyDown={onKey}
       aria-label="Visualizer: step through your code"
       style={{ "--viz": dsa ? "var(--dsa)" : "var(--primary-2)" } as CSSProperties}
-      className="scene glass flex min-w-0 flex-col overflow-hidden rounded-[var(--radius-card)] border border-[color-mix(in_oklab,var(--viz)_30%,var(--line))] shadow-[0_18px_50px_-28px_color-mix(in_oklab,var(--viz)_65%,transparent)] outline-none"
+      className="scene glass @container flex min-w-0 flex-col overflow-hidden rounded-[var(--radius-card)] border border-[color-mix(in_oklab,var(--viz)_30%,var(--line))] shadow-[0_18px_50px_-28px_color-mix(in_oklab,var(--viz)_65%,transparent)] outline-none"
     >
       {/* header */}
       <header className="flex items-center gap-2 border-b border-line bg-[linear-gradient(90deg,color-mix(in_oklab,var(--viz)_14%,transparent),transparent_65%)] px-3 py-2">
@@ -192,7 +192,7 @@ export function TracePlayer({
       {/* controls */}
       <div className="space-y-2.5 border-b border-line px-3 py-2.5">
         <div className="flex flex-wrap items-center gap-1.5">
-          <CtrlButton icon="prev" label="First step" onClick={() => go(0)} disabled={index === 0} />
+          <CtrlButton icon="prev" label="First step" onClick={() => go(0)} disabled={index === 0} roomy />
           <CtrlButton icon="arrowLeft" label="Previous step" onClick={() => go(index - 1)} disabled={index === 0} />
           <motion.button
             type="button"
@@ -220,7 +220,7 @@ export function TracePlayer({
             {playing ? "Pause" : last ? "Replay" : "Play"}
           </motion.button>
           <CtrlButton icon="arrowRight" label={pending ? "Answer the question first" : "Next step"} onClick={() => go(index + 1)} disabled={last || pending} primary />
-          <CtrlButton icon="skip" label="Last step" onClick={() => go(n - 1)} disabled={last || pending} />
+          <CtrlButton icon="skip" label="Last step" onClick={() => go(n - 1)} disabled={last || pending} roomy />
           <button
             type="button"
             aria-pressed={predict}
@@ -229,12 +229,13 @@ export function TracePlayer({
               setPlaying(false);
             }}
             title="Guess each new value before the line runs"
+            aria-label="Predict mode: guess each new value before the line runs"
             className={cn(
               "inline-flex h-9 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition-colors",
               predict ? "border-accent/50 bg-accent/15 text-accent-ink" : "border-line bg-surface text-ink-2 hover:bg-surface-2 hover:text-ink",
             )}
           >
-            <Icon name="bulb" size={14} /> Predict
+            <Icon name="bulb" size={14} /> <span className="hidden @xs:inline">Predict</span>
           </button>
           <Segmented
             label="Speed"
@@ -449,12 +450,15 @@ function CtrlButton({
   onClick,
   disabled,
   primary,
+  roomy,
 }: {
   icon: IconName;
   label: string;
   onClick: () => void;
   disabled?: boolean;
   primary?: boolean;
+  /** Only shown when the player is wide enough (First / Last; Home and End still work). */
+  roomy?: boolean;
 }) {
   return (
     <motion.button
@@ -466,7 +470,8 @@ function CtrlButton({
       whileTap={disabled ? undefined : { scale: 0.9 }}
       transition={spring}
       className={cn(
-        "grid size-9 place-items-center rounded-xl border transition-colors disabled:opacity-35",
+        roomy ? "hidden @sm:grid" : "grid",
+        "size-9 place-items-center rounded-xl border transition-colors disabled:opacity-35",
         primary ? "border-primary-2/40 bg-primary/15 text-ink hover:bg-primary/25" : "border-line bg-surface text-ink-2 hover:bg-surface-2 hover:text-ink",
       )}
     >

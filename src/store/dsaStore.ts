@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { dayKey } from "./progressStore";
+import { addDays, dayKey, REVIEW_DAYS, REVIEW_MASTERED } from "@/lib/spaced";
+
+export { REVIEW_DAYS, REVIEW_MASTERED };
 
 /** "not-started" is never stored: an item with no entry (or no status) hasn't been started. */
 export type DsaStatus = "not-started" | "attempted" | "solved" | "revisit";
@@ -64,18 +66,6 @@ interface DsaActions {
   recordQuickTest: (score: number, total: number) => void;
   resetDsa: () => void;
 }
-
-/** Days until the next review, by stage (spaced repetition). */
-export const REVIEW_DAYS = [1, 3, 7, 15];
-
-function addDays(days: number, from = new Date()) {
-  const d = new Date(from);
-  d.setDate(d.getDate() + days);
-  return dayKey(d);
-}
-
-/** Stage reached after the last review interval. */
-export const REVIEW_MASTERED = REVIEW_DAYS.length;
 
 /** Whether a review is due on `today` (a dayKey). */
 export function isReviewDue(p: DsaItemProgress | undefined, today = dayKey()): boolean {

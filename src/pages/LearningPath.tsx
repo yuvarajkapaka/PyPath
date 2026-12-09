@@ -9,6 +9,7 @@ import { currentLessonId } from "@/lib/unlock";
 import { TrackSwitch } from "@/components/dsa/TrackSwitch";
 import { dsaGate } from "@/lib/dsaGate";
 import { useDsa } from "@/store/dsaStore";
+import { ReviewCard } from "@/components/review/ReviewCard";
 
 export default function LearningPath() {
   const completed = useProgress((s) => s.completed);
@@ -40,6 +41,7 @@ export default function LearningPath() {
           </span>
         </div>
       </PageHeader>
+      <ReviewCard className="mb-8" />
       <SkillMap />
     </Container>
   );
