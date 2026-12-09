@@ -35,9 +35,27 @@ export default function MonacoEditor({
   const cb = useRef({ onRun, onCheck });
   cb.current = { onRun, onCheck };
 
+  // The editor owns its text. A new `value` from outside (Reset, a solution, a trace) replaces it, but our
+  // own edits coming back from the parent are ignored: pushing those back raced fast typing and could
+  // drop the indent Enter had just added.
+  const sent = useRef(value);
+  useEffect(() => {
+    const model = editorRef.current?.getModel();
+    if (!model || value === sent.current) return;
+    sent.current = value;
+    if (model.getValue() === value) return;
+    if (readOnly) model.setValue(value);
+    else {
+      editorRef.current!.executeEdits("external", [{ range: model.getFullModelRange(), text: value, forceMoveMarkers: true }]);
+      editorRef.current!.pushUndoStop();
+    }
+  }, [value, readOnly]);
+
   const handleMount: OnMount = (editor, m) => {
     editorRef.current = editor;
     decorations.current = editor.createDecorationsCollection();
+    // "\n" line ends everywhere (Monaco would use "\r\n" on Windows), so saved and shared code is the same on every OS.
+    editor.getModel()?.setEOL(m.editor.EndOfLineSequence.LF);
     if (import.meta.env.DEV) {
       // Lets automated browser checks set code directly.
       const w = window as unknown as { __pypathEditors?: Set<typeof editor> };
@@ -110,9 +128,12 @@ export default function MonacoEditor({
       <Editor
         height="100%"
         language="python"
-        value={value}
+        defaultValue={value}
         theme={theme === "dark" ? "pypath-dark" : "pypath-light"}
-        onChange={(v) => onChange?.(v ?? "")}
+        onChange={(v) => {
+          sent.current = v ?? "";
+          onChange?.(v ?? "");
+        }}
         onMount={handleMount}
         loading={null}
         options={{
@@ -134,6 +155,7 @@ export default function MonacoEditor({
           tabSize: 4,
           insertSpaces: true,
           detectIndentation: false,
+          autoIndent: "full",
           folding: false,
           glyphMargin: false,
           lineNumbersMinChars: 3,

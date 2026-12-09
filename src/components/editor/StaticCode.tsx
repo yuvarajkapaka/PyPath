@@ -5,6 +5,8 @@ import { cn } from "@/lib/cn";
 /** Same metrics as the Monaco editor (MonacoEditor.tsx), so swapping one for the other doesn't move anything. */
 export const LINE_HEIGHT = 22;
 export const PADDING = 14;
+/** Where the code text starts: Monaco's line numbers (3 characters, 25px) plus its 10px decoration lane. */
+export const GUTTER = 35;
 
 /** Highlighted tokens, split into lines (a token that spans lines, like a """docstring""", is cut at each newline). */
 export function tokenLines(code: string): Token[][] {
@@ -68,13 +70,13 @@ export function StaticCode({
         const step = !err && highlightLine === n;
         return (
           <div key={i} className={cn("relative flex min-w-fit whitespace-pre", err && "pp-error-line", step && "pp-step-line")} aria-current={step ? "step" : undefined}>
-            <span className="w-[42px] shrink-0 pr-[10px] text-right text-muted/50 select-none">{n}</span>
-            {step && <span aria-hidden="true" className="absolute top-0 bottom-0 left-[46px] w-[3px] rounded-sm bg-accent" />}
+            <span className="w-[25px] shrink-0 text-right text-muted/50 select-none">{n}</span>
+            {step && <span aria-hidden="true" className="absolute top-0 bottom-0 left-[29px] w-[3px] rounded-sm bg-accent" />}
             {caret?.lineNumber === n && (
               <span
                 aria-hidden="true"
                 className="absolute top-[3px] bottom-[3px] w-[2px] bg-ink motion-safe:animate-pulse"
-                style={{ left: `calc(52px + ${caret.column - 1}ch)` }}
+                style={{ left: `calc(${GUTTER}px + ${caret.column - 1}ch)` }}
               />
             )}
             <span className="pr-4 pl-[10px] text-ink">

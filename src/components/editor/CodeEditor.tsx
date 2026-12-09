@@ -2,7 +2,7 @@ import { lazy, Suspense, useRef, useState, type KeyboardEvent, type PointerEvent
 import { cn } from "@/lib/cn";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { Icon } from "@/components/ui/Icon";
-import { LINE_HEIGHT, PADDING, StaticCode } from "./StaticCode";
+import { GUTTER, LINE_HEIGHT, PADDING, StaticCode } from "./StaticCode";
 import { useRegisterEditor } from "./skipToEditor";
 
 /** Monaco is big (~700 KB gzipped), so it downloads the first time someone clicks into an editor. */
@@ -129,7 +129,7 @@ function LightEditor({
     const r = el.getBoundingClientRect();
     const lineNumber = Math.max(1, Math.min(lines.length, Math.floor((e.clientY - r.top + el.scrollTop - PADDING) / LINE_HEIGHT) + 1));
     const ch = parseFloat(getComputedStyle(el).fontSize) * 0.6;
-    const column = Math.max(1, Math.round((e.clientX - r.left - 52 + el.scrollLeft) / ch) + 1);
+    const column = Math.max(1, Math.round((e.clientX - r.left - GUTTER + el.scrollLeft) / ch) + 1);
     return { lineNumber, column: Math.min(column, (lines[lineNumber - 1]?.length ?? 0) + 1) };
   }
   function onKey(e: KeyboardEvent) {

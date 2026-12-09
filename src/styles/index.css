@@ -360,6 +360,7 @@
 .tok-comment { color: #5e6e8c; font-style: italic; }
 .tok-def { color: #ffe9a3; }
 .tok-deco { color: #c7a6ff; }
+.tok-punct { color: #8fa3c2; }
 .light .tok-keyword { color: #2c6497; font-weight: 600; }
 .light .tok-builtin { color: #2c6497; }
 .light .tok-string { color: #1f7a4d; }
@@ -367,6 +368,7 @@
 .light .tok-comment { color: #8492a6; }
 .light .tok-def { color: #7a4d00; }
 .light .tok-deco { color: #7a3fd1; }
+.light .tok-punct { color: #51617a; }
 
 /* Thin, themed scrollbars */
 * {

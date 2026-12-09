@@ -14,7 +14,15 @@ export const loadPalette = () => import("./CommandPalette");
 
 function isTyping(el: EventTarget | null) {
   if (!(el instanceof HTMLElement)) return false;
-  return el.isContentEditable || el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT";
+  // Monaco takes typing through a plain <div> (EditContext), so check for the editor itself too.
+  return (
+    el.isContentEditable ||
+    el.tagName === "INPUT" ||
+    el.tagName === "TEXTAREA" ||
+    el.tagName === "SELECT" ||
+    el.getAttribute("role") === "textbox" ||
+    !!el.closest(".monaco-editor")
+  );
 }
 
 /** Ctrl+K / ⌘K anywhere, or "/" when not typing, opens the search. Keys the code editor uses never reach here. */

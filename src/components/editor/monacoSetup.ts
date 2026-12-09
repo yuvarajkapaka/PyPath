@@ -3,7 +3,7 @@
  * This module is only imported lazily (see CodeEditor.tsx).
  */
 import * as monaco from "monaco-editor/editor/editor.api";
-import "monaco-editor/languages/definitions/python/register";
+import { conf as pythonConf, language as pythonLanguage } from "monaco-editor/languages/definitions/python/python";
 import EditorWorker from "monaco-editor/editor/editor.worker?worker";
 import { loader } from "@monaco-editor/react";
 
@@ -12,6 +12,31 @@ self.MonacoEnvironment = {
 };
 
 loader.config({ monaco });
+
+/*
+ * Python, registered up front (Monaco's own register file loads it lazily) with indentation rules
+ * like VS Code's: indent after a line ending in ":" (a trailing comment is fine), move
+ * else/elif/except/finally back out as you type the ":", and step out after pass/return/break/…
+ */
+const BLOCK = "(?:async\\s+)?(?:def|class|for|if|elif|else|while|try|with|finally|except|match|case)\\b";
+const OPENS_BLOCK = new RegExp(`^\\s*${BLOCK}.*:\\s*(?:#.*)?$`);
+monaco.languages.register({ id: "python", extensions: [".py"], aliases: ["Python", "py"] });
+monaco.languages.setMonarchTokensProvider("python", pythonLanguage);
+monaco.languages.setLanguageConfiguration("python", {
+  ...pythonConf,
+  indentationRules: {
+    increaseIndentPattern: OPENS_BLOCK,
+    decreaseIndentPattern: /^\s*(?:elif|else|except|finally)\b.*:\s*(?:#.*)?$/,
+  },
+  onEnterRules: [
+    { beforeText: OPENS_BLOCK, action: { indentAction: monaco.languages.IndentAction.Indent } },
+    {
+      // Nothing more can run in this block after these. (A return with brackets may continue on the next line, so it keeps its indent.)
+      beforeText: /^\s*(?:pass|break|continue|(?:return|raise)(?:\s+[^([{#]*)?)\s*(?:#.*)?$/,
+      action: { indentAction: monaco.languages.IndentAction.Outdent },
+    },
+  ],
+});
 
 monaco.editor.defineTheme("pypath-dark", {
   base: "vs-dark",
