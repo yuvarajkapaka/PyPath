@@ -257,6 +257,101 @@
   }
 }
 
+/* "Picture it" scenes: one colour per panel kind, and per pointer name */
+.scene {
+  --k-vars: #38bdf8;
+  --k-row: #fbbf24;
+  --k-table: #2dd4bf;
+  --k-stack: #f472b6;
+  --k-output: #4ade80;
+  --k-code: var(--viz);
+  --k-chain: #fb923c;
+  --k-tree: #34d399;
+  --k-graph: #a78bfa;
+  --k-grid: #22d3ee;
+  --k-boxes: #818cf8;
+  --k-flow: #fb7185;
+  --k-note: #facc15;
+  --p0: #fbbf24;
+  --p1: #f472b6;
+  --p2: #22d3ee;
+  --p3: #a3e635;
+  --p4: #c4b5fd;
+  --p5: #fb923c;
+}
+.light .scene {
+  --k-vars: #0284c7;
+  --k-row: #b45309;
+  --k-table: #0f766e;
+  --k-stack: #be185d;
+  --k-output: #15803d;
+  --k-chain: #c2410c;
+  --k-tree: #047857;
+  --k-graph: #6d28d9;
+  --k-grid: #0e7490;
+  --k-boxes: #4338ca;
+  --k-flow: #be123c;
+  --k-note: #a16207;
+  --p0: #b45309;
+  --p1: #be185d;
+  --p2: #0e7490;
+  --p3: #4d7c0f;
+  --p4: #6d28d9;
+  --p5: #c2410c;
+}
+.scene-stage {
+  background-image:
+    radial-gradient(circle at 1px 1px, color-mix(in oklab, var(--ink) 8%, transparent) 1px, transparent 0),
+    radial-gradient(60% 90% at 0% 0%, color-mix(in oklab, var(--viz) 13%, transparent), transparent 70%),
+    radial-gradient(50% 80% at 100% 100%, color-mix(in oklab, var(--accent) 7%, transparent), transparent 70%);
+  background-size: 18px 18px, auto, auto;
+}
+.scene-dash {
+  stroke-dasharray: 6 5;
+  animation: scene-dash 0.8s linear infinite;
+}
+.scene-fill {
+  animation-name: scene-fill;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+.scene-ping {
+  animation: scene-ping 0.75s ease-out both;
+}
+@keyframes scene-ping {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--ping) 70%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 9px color-mix(in oklab, var(--ping) 0%, transparent);
+  }
+}
+.scene-pulse {
+  animation: scene-ring 1.8s ease-out infinite;
+}
+@keyframes scene-dash {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+@keyframes scene-fill {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+@keyframes scene-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--viz) 55%, transparent);
+  }
+  80%,
+  100% {
+    box-shadow: 0 0 0 12px transparent;
+  }
+}
+
 /* Static code highlighting (matches the Monaco themes) */
 .tok-keyword { color: #ffd43b; }
 .tok-builtin { color: #7fc1ff; }

@@ -7,7 +7,7 @@ export const LINE_HEIGHT = 22;
 export const PADDING = 14;
 
 /** Highlighted tokens, split into lines (a token that spans lines, like a """docstring""", is cut at each newline). */
-function tokenLines(code: string): Token[][] {
+export function tokenLines(code: string): Token[][] {
   const lines: Token[][] = [[]];
   for (const t of highlightPython(code)) {
     const parts = t.text.split("\n");
