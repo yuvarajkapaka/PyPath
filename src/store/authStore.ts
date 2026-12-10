@@ -83,6 +83,9 @@ export function authMessage(e: AuthError | Error | null | undefined): string {
   if (code === "over_email_send_rate_limit" || code === "over_request_rate_limit" || /rate limit/i.test(msg))
     return "Too many tries. Please wait a minute and try again.";
   if (code === "same_password") return "That's your current password. Pick a new one.";
+  // "Secure password change" is on: changing a password needs a sign-in from the last 24 hours.
+  if (code === "reauthentication_needed" || /reauthenticat/i.test(msg))
+    return "For your safety, please sign out and sign in again (or use “Forgot password?”), then change your password.";
   if (code === "signup_disabled") return "New sign-ups are paused right now.";
   if (/fetch|network/i.test(msg)) return "Couldn't reach the server. Check your connection.";
   return "Something went wrong. Please try again.";
