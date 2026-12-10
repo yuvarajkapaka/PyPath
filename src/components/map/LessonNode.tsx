@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useAnimate, useInView, useReducedMotion } from
 import type { LessonMeta } from "@/content/types";
 import type { NodeState } from "@/lib/unlock";
 import { Icon } from "@/components/ui/Icon";
-import { shake, softSpring, spring } from "@/lib/motion";
+import { easeOut, shake, softSpring, spring } from "@/lib/motion";
 import { XP } from "@/store/progressStore";
 import { cn } from "@/lib/cn";
 
@@ -167,7 +167,7 @@ export function LessonNode({
       viewport={{ once: true, margin: "0px 0px -60px 0px" }}
       transition={spring}
     >
-      {/* gentle pulse behind the current node */}
+      {/* Two ripples when the current node first comes into view, then it rests: a cue, not a nag. */}
       {state === "current" && !reduce && (
         <>
           {[0, 1].map((i) => (
@@ -179,15 +179,19 @@ export function LessonNode({
                 borderRadius: project ? size * 0.3 : size / 2,
                 border: `2px solid ${project ? "var(--accent)" : "var(--primary-2)"}`,
               }}
-              animate={{ scale: [1, 1.55], opacity: [0.55, 0] }}
-              transition={{ duration: 2.2, repeat: Infinity, ease: "easeOut", delay: i * 1.1 }}
+              initial={{ scale: 1, opacity: 0 }}
+              whileInView={{ scale: [1, 1.55], opacity: [0.55, 0] }}
+              viewport={{ once: true }}
+              transition={{ duration: 1.4, ease: easeOut, delay: 0.35 + i * 0.5 }}
             />
           ))}
           <motion.span
             aria-hidden="true"
             className="absolute -top-9 left-1/2 -translate-x-1/2 rounded-full bg-accent px-2.5 py-1 text-[11px] font-bold tracking-wide whitespace-nowrap text-[#1a1400] shadow-lg"
-            animate={{ y: [0, -4, 0] }}
-            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+            initial={{ opacity: 0, y: 6 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ ...softSpring, delay: 0.25 }}
           >
             {number === 1 && !project ? "START" : "NEXT"}
           </motion.span>
@@ -213,8 +217,8 @@ export function LessonNode({
           to={`/lesson/${lesson.id}`}
           aria-label={`${lesson.title}${state === "completed" ? " (completed)" : state === "current" ? " (up next)" : ""}`}
           aria-describedby={peek && canPeek ? `peek-${lesson.id}` : undefined}
-          whileHover={{ scale: 1.08, y: -3 }}
-          whileTap={{ scale: 0.94 }}
+          whileHover={{ scale: 1.05, y: -2 }}
+          whileTap={{ scale: 0.95 }}
           transition={spring}
           className="block h-full w-full rounded-full"
         >

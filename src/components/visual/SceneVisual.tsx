@@ -406,7 +406,6 @@ function PredictBox({ q, picked, nudge, onPick }: { q: SceneQuestion; picked?: s
                 type="button"
                 disabled={done}
                 onClick={() => onPick(o)}
-                whileHover={done || reduce ? undefined : { y: -2 }}
                 whileTap={done || reduce ? undefined : { scale: 0.95 }}
                 animate={done && isAnswer && !reduce ? { scale: [1, 1.08, 1] } : { scale: 1 }}
                 transition={bouncy}

@@ -12,7 +12,7 @@ import { Icon } from "@/components/ui/Icon";
 import { burst } from "@/lib/confetti";
 import { DSA_ITEMS, DSA_STEPS } from "@/data/dsa";
 import { REVIEW_DAYS, REVIEW_MASTERED } from "@/store/dsaStore";
-import { softSpring } from "@/lib/motion";
+import { easeIn, softSpring } from "@/lib/motion";
 
 type Item = Celebration & { key: number };
 
@@ -86,7 +86,7 @@ function Toast({ item, onDone }: { item: Item; onDone: () => void }) {
       role="status"
       initial={{ opacity: 0, y: 24, scale: 0.94 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, x: -48, scale: 0.96, transition: { duration: 0.2 } }}
+      exit={{ opacity: 0, x: -16, scale: 0.98, transition: { duration: 0.16, ease: easeIn } }}
       transition={softSpring}
       onPointerEnter={() => timer.current?.pause()}
       onPointerLeave={() => timer.current?.play()}
@@ -107,7 +107,7 @@ function Toast({ item, onDone }: { item: Item; onDone: () => void }) {
       <span
         ref={barScope}
         aria-hidden="true"
-        className="absolute bottom-0 left-0 h-0.5 w-full origin-left bg-gradient-to-r from-primary-2 to-accent"
+        className="absolute bottom-0 left-0 h-0.5 w-full origin-left bg-accent"
       />
     </motion.div>
   );

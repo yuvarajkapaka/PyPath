@@ -465,7 +465,7 @@ function Stats() {
             style={{ background: it.color }}
           />
           <span
-            className="mb-2 grid size-8 place-items-center rounded-lg transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"
+            className="mb-2 grid size-8 place-items-center rounded-lg"
             style={{ color: it.color, background: `color-mix(in oklab, ${it.color} 16%, transparent)` }}
           >
             <Icon name={it.icon} size={16} />

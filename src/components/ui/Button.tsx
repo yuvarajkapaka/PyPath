@@ -1,7 +1,7 @@
 import { forwardRef, type ReactNode } from "react";
 import { motion, type HTMLMotionProps } from "motion/react";
 import { Link } from "react-router";
-import { spring } from "@/lib/motion";
+import { press, spring } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 
 type Variant = "primary" | "accent" | "secondary" | "ghost" | "success" | "danger" | "dsa";
@@ -12,7 +12,10 @@ const base =
   "transition-[background-color,border-color,box-shadow,color] duration-200 disabled:opacity-50 " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
-const edge = "shadow-[inset_0_-2px_0_rgb(0_0_0/0.22),inset_0_1px_0_rgb(255_255_255/0.12)]";
+// Bottom edge that flattens while pressed, so the button reads as a physical key.
+const edge =
+  "shadow-[inset_0_-2px_0_rgb(0_0_0/0.22),inset_0_1px_0_rgb(255_255_255/0.12)] " +
+  "active:shadow-[inset_0_-1px_0_rgb(0_0_0/0.22),inset_0_1px_0_rgb(255_255_255/0.08)]";
 const variants: Record<Variant, string> = {
   primary: `text-white bg-primary hover:bg-[color-mix(in_oklab,var(--primary)_88%,white)] ${edge}`,
   accent: `text-[#241a00] bg-accent hover:bg-[color-mix(in_oklab,var(--accent)_88%,white)] ${edge}`,
@@ -47,8 +50,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       type="button"
       disabled={disabled}
-      whileHover={disabled ? undefined : { y: -1, scale: 1.015 }}
-      whileTap={disabled ? undefined : { scale: 0.96 }}
+      whileTap={disabled ? undefined : press}
       transition={spring}
       className={cn(base, variants[variant], sizes[size], className)}
       {...rest}
@@ -73,8 +75,7 @@ export function ButtonLink({
     <MotionLink
       to={to}
       state={state}
-      whileHover={{ y: -1, scale: 1.015 }}
-      whileTap={{ scale: 0.96 }}
+      whileTap={press}
       transition={spring}
       className={cn(base, variants[variant], sizes[size], className)}
       {...rest}

@@ -231,7 +231,7 @@ function ChallengeCard({ c, search }: { c: Challenge; search: string }) {
         <div className="mb-3 flex items-start gap-3">
           <span
             aria-hidden="true"
-            className="relative grid size-12 shrink-0 place-items-center rounded-xl border font-mono font-bold transition-transform duration-300 ease-out group-hover:-rotate-6 group-hover:scale-110"
+            className="relative grid size-12 shrink-0 place-items-center rounded-xl border font-mono font-bold"
             style={{
               color: tone,
               borderColor: `color-mix(in oklab, ${tone} 40%, transparent)`,

@@ -167,14 +167,16 @@ function Station({
           <motion.span
             aria-hidden="true"
             className="absolute inset-0 rounded-full bg-dsa/40"
-            animate={{ scale: [1, 1.55], opacity: [0.55, 0] }}
-            transition={{ duration: 1.8, repeat: Infinity, ease: "easeOut" }}
+            initial={{ scale: 1, opacity: 0 }}
+            whileInView={{ scale: [1, 1.55, 1, 1.55], opacity: [0.55, 0, 0.55, 0] }}
+            viewport={{ once: true }}
+            transition={{ duration: 2.4, ease: "easeOut", times: [0, 0.45, 0.5, 1], delay: 0.4 }}
           />
         )}
         <motion.div
           layoutId={`dsa-station-${step.n}`}
           transition={spring}
-          whileHover={reduce ? undefined : { scale: 1.08 }}
+          whileHover={reduce ? undefined : { scale: 1.05 }}
           className={cn(
             "relative grid size-full place-items-center rounded-full bg-elev shadow-[0_8px_24px_-12px_rgb(0_0_0/0.6)]",
             empty && "border-2 border-dashed border-line-2",
@@ -229,20 +231,14 @@ function Train({ pos }: { pos: Pos }) {
       animate={{ x: pos.x - 19, y: pos.y - STATION / 2 - 34 }}
       transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 90, damping: 18 }}
     >
-      <motion.svg
-        width="38"
-        height="28"
-        viewBox="0 0 38 28"
-        animate={reduce ? undefined : { y: [0, -2.5, 0] }}
-        transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
-      >
+      <svg width="38" height="28" viewBox="0 0 38 28">
         <rect x="3" y="2" width="32" height="19" rx="6" fill="var(--dsa)" />
         <rect x="7" y="6" width="9" height="7" rx="2" fill="var(--bg)" opacity="0.85" />
         <rect x="19" y="6" width="12" height="7" rx="2" fill="var(--bg)" opacity="0.85" />
         <rect x="3" y="15" width="32" height="2.5" fill="var(--dsa-2)" />
         <circle cx="11" cy="23" r="3.2" fill="var(--ink)" />
         <circle cx="27" cy="23" r="3.2" fill="var(--ink)" />
-      </motion.svg>
+      </svg>
     </motion.div>
   );
 }

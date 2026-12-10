@@ -59,7 +59,6 @@ export function PredictOutput({ lesson }: { lesson: Lesson }) {
               disabled={revealed}
               onClick={() => setChoice(i)}
               animate={showBad && !reduce ? shake : showGood ? { scale: [1, 1.03, 1] } : undefined}
-              whileHover={revealed ? undefined : { y: -2 }}
               whileTap={revealed ? undefined : { scale: 0.98 }}
               transition={spring}
               className={cn(

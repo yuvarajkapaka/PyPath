@@ -12,8 +12,7 @@ export function ThemeToggle() {
     <motion.button
       type="button"
       onClick={toggle}
-      whileTap={{ scale: 0.9 }}
-      whileHover={{ scale: 1.06 }}
+      whileTap={{ scale: 0.94 }}
       transition={spring}
       aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
       title={isDark ? "Light theme" : "Dark theme"}
@@ -24,7 +23,7 @@ export function ThemeToggle() {
           key={theme}
           initial={{ y: 18, opacity: 0, rotate: -60 }}
           animate={{ y: 0, opacity: 1, rotate: 0 }}
-          exit={{ y: -18, opacity: 0, rotate: 60 }}
+          exit={{ y: -10, opacity: 0, rotate: 30, transition: { duration: 0.12 } }}
           transition={spring}
           className="inline-flex"
         >

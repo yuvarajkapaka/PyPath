@@ -1,10 +1,8 @@
 import type { ReactNode } from "react";
-import { motion } from "motion/react";
 import { Icon, type IconName } from "@/components/ui/Icon";
-import { fadeUp } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 
-/** One numbered part of a lesson. Fades up as it scrolls into view. */
+/** One numbered part of a lesson. Static on purpose: it is reading content. */
 export function Section({
   id,
   step,
@@ -21,13 +19,9 @@ export function Section({
   className?: string;
 }) {
   return (
-    <motion.section
+    <section
       id={id}
       aria-labelledby={`${id}-title`}
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, amount: 0.12 }}
-      variants={fadeUp}
       className={cn("scroll-mt-24", className)}
     >
       <header className="mb-4 flex items-center gap-3">
@@ -42,7 +36,7 @@ export function Section({
         </h2>
       </header>
       {children}
-    </motion.section>
+    </section>
   );
 }
 

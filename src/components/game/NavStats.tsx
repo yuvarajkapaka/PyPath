@@ -35,7 +35,7 @@ export function NavStats() {
 
   return (
     <div className="relative">
-      <motion.div whileHover={{ y: -1 }} whileTap={{ scale: 0.97 }} transition={spring} tabIndex={-1}>
+      <motion.div whileTap={{ scale: 0.97 }} transition={spring} tabIndex={-1}>
         <Link
           to="/progress"
           aria-label={label}

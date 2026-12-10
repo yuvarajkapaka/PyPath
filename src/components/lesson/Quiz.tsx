@@ -130,7 +130,6 @@ export function QuestionCard({
               onClick={() => onAnswer(i)}
               initial={false}
               animate={bad && !reduce ? shake : good && isChosen ? { scale: [1, 1.04, 1] } : { scale: 1 }}
-              whileHover={answered ? undefined : { y: -2 }}
               whileTap={answered ? undefined : { scale: 0.97 }}
               transition={spring}
               className={cn(

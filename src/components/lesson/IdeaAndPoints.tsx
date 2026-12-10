@@ -4,7 +4,7 @@ import type { Lesson } from "@/content/types";
 import { Paragraphs, Rich } from "./RichText";
 import { CodeBlock } from "./CodeBlock";
 import { Icon } from "@/components/ui/Icon";
-import { fadeUp, staggerContainer } from "@/lib/motion";
+import { staggerContainer, tick } from "@/lib/motion";
 
 /** Part 1: the idea, then a real-world example. */
 export function IdeaBlock({ lesson }: { lesson: Lesson }) {
@@ -39,18 +39,19 @@ export function KeyPointsBlock({ lesson }: { lesson: Lesson }) {
         initial="hidden"
         whileInView="show"
         viewport={{ once: true, amount: 0.3 }}
-        variants={staggerContainer(0.06)}
+        variants={staggerContainer(0.09)}
         className="space-y-2.5"
       >
+        {/* The text is there at once; only the ticks land one by one, like a checklist being marked. */}
         {lesson.keyPoints.map((p, i) => (
-          <motion.li key={i} variants={fadeUp} className="flex gap-3 leading-relaxed text-ink-2">
-            <span className="mt-1 grid size-5 shrink-0 place-items-center rounded-full bg-success/15 text-success">
+          <li key={i} className="flex gap-3 leading-relaxed text-ink-2">
+            <motion.span variants={tick} className="mt-1 grid size-5 shrink-0 place-items-center rounded-full bg-success/15 text-success">
               <Icon name="check" size={12} strokeWidth={3} />
-            </span>
+            </motion.span>
             <span>
               <Rich text={p} />
             </span>
-          </motion.li>
+          </li>
         ))}
       </motion.ul>
 

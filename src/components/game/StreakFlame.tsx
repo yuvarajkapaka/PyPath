@@ -3,9 +3,12 @@ import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/cn";
 
 /**
- * A flame that flickers while the streak is alive and turns grey when it isn't.
- * Only scale/rotate/opacity are animated.
+ * A flame that turns grey when the streak isn't alive. A live flame flickers twice when it
+ * appears and again on hover, then holds still: it sits in the nav bar on every page, so a
+ * forever-loop would tug at the corner of the eye. Only scale/rotate are animated.
  */
+const FLICKER = { scaleY: [1, 1.08, 0.97, 1.05, 1], rotate: [0, -3, 2, -1, 0] };
+
 export function StreakFlame({ active, size = 24, className }: { active: boolean; size?: number; className?: string }) {
   const reduce = useReducedMotion();
   const gid = `flame-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
@@ -15,8 +18,9 @@ export function StreakFlame({ active, size = 24, className }: { active: boolean;
       aria-hidden="true"
       className={cn("relative inline-grid place-items-center", className)}
       style={{ width: size, height: size, transformOrigin: "50% 90%" }}
-      animate={flicker ? { scaleY: [1, 1.08, 0.97, 1.05, 1], rotate: [0, -3, 2, -1, 0] } : { scaleY: 1, rotate: 0 }}
-      transition={flicker ? { duration: 1.6, repeat: Infinity, ease: "easeInOut" } : { duration: 0.2 }}
+      animate={flicker ? { scaleY: FLICKER.scaleY, rotate: FLICKER.rotate } : { scaleY: 1, rotate: 0 }}
+      whileHover={flicker ? { scaleY: FLICKER.scaleY, rotate: FLICKER.rotate, transition: { duration: 0.9, ease: "easeInOut" } } : undefined}
+      transition={flicker ? { duration: 1.2, repeat: 1, ease: "easeInOut" } : { duration: 0.2 }}
     >
       <svg width={size} height={size} viewBox="0 0 24 24" className="overflow-visible">
         <defs>

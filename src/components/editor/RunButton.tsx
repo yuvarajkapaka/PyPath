@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { Icon } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
-import { spring } from "@/lib/motion";
+import { easeOut, press, spring } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 
 /**
@@ -27,11 +27,11 @@ export function RunButton({
 }) {
   const styles =
     variant === "primary"
-      ? "text-white bg-primary hover:bg-[color-mix(in_oklab,var(--primary)_88%,white)] shadow-[inset_0_-2px_0_rgb(0_0_0/0.22),inset_0_1px_0_rgb(255_255_255/0.12)]"
+      ? "text-white bg-primary hover:bg-[color-mix(in_oklab,var(--primary)_88%,white)] shadow-[inset_0_-2px_0_rgb(0_0_0/0.22),inset_0_1px_0_rgb(255_255_255/0.12)] active:shadow-[inset_0_-1px_0_rgb(0_0_0/0.22),inset_0_1px_0_rgb(255_255_255/0.08)]"
       : variant === "dsa"
-        ? "text-[#17112e] bg-dsa hover:bg-[color-mix(in_oklab,var(--dsa)_88%,white)] shadow-[inset_0_-2px_0_rgb(0_0_0/0.22),inset_0_1px_0_rgb(255_255_255/0.12)]"
+        ? "text-[#17112e] bg-dsa hover:bg-[color-mix(in_oklab,var(--dsa)_88%,white)] shadow-[inset_0_-2px_0_rgb(0_0_0/0.22),inset_0_1px_0_rgb(255_255_255/0.12)] active:shadow-[inset_0_-1px_0_rgb(0_0_0/0.22),inset_0_1px_0_rgb(255_255_255/0.08)]"
         : variant === "accent"
-        ? "text-[#241a00] bg-accent hover:bg-[color-mix(in_oklab,var(--accent)_88%,white)] shadow-[inset_0_-2px_0_rgb(0_0_0/0.22),inset_0_1px_0_rgb(255_255_255/0.12)]"
+        ? "text-[#241a00] bg-accent hover:bg-[color-mix(in_oklab,var(--accent)_88%,white)] shadow-[inset_0_-2px_0_rgb(0_0_0/0.22),inset_0_1px_0_rgb(255_255_255/0.12)] active:shadow-[inset_0_-1px_0_rgb(0_0_0/0.22),inset_0_1px_0_rgb(255_255_255/0.08)]"
         : "text-ink border border-line-2 bg-surface-2 hover:border-primary-2/50";
 
   return (
@@ -42,8 +42,7 @@ export function RunButton({
       disabled={disabled || running}
       title={title}
       aria-busy={running}
-      whileHover={running || disabled ? undefined : { y: -1, scale: 1.02 }}
-      whileTap={running || disabled ? undefined : { scale: 0.95 }}
+      whileTap={running || disabled ? undefined : press}
       transition={spring}
       style={{ borderRadius: running ? 999 : 12 }}
       className={cn(
@@ -57,10 +56,10 @@ export function RunButton({
         {running ? (
           <motion.span
             key="spin"
-            initial={{ opacity: 0, scale: 0.5 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.5 }}
-            transition={{ duration: 0.15 }}
+            initial={{ opacity: 0, scale: 0.8, filter: "blur(2px)" }}
+            animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+            exit={{ opacity: 0, scale: 0.9, filter: "blur(2px)", transition: { duration: 0.1 } }}
+            transition={{ duration: 0.18, ease: easeOut }}
             className="inline-flex"
           >
             <Spinner size={18} />
@@ -70,10 +69,10 @@ export function RunButton({
           <motion.span
             key="label"
             layout="position"
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
-            transition={{ duration: 0.15 }}
+            initial={{ opacity: 0, scale: 0.9, filter: "blur(2px)" }}
+            animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+            exit={{ opacity: 0, scale: 0.95, filter: "blur(2px)", transition: { duration: 0.1 } }}
+            transition={{ duration: 0.18, ease: easeOut }}
             className="inline-flex items-center gap-2 whitespace-nowrap"
           >
             <Icon name={icon} size={icon === "play" ? 14 : 16} strokeWidth={icon === "check" ? 3 : 2} />

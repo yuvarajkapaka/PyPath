@@ -66,11 +66,9 @@ function Shape({
       style={{ left: s.x, top: s.y, x, y }}
       initial={{ opacity: 0, scale: 0.6 }}
       animate={{ opacity: 1, scale: 1 }}
-      transition={{ type: "spring", stiffness: 120, damping: 16, delay: 0.25 + i * 0.06 }}
+      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: 0.25 + i * 0.05 }}
     >
       <motion.div
-        animate={still ? undefined : { y: [0, -10, 0], rotate: [s.rotate ?? 0, (s.rotate ?? 0) + 4, s.rotate ?? 0] }}
-        transition={{ duration: 6 + (i % 4), repeat: Infinity, ease: "easeInOut", delay: i * 0.4 }}
         style={{ rotate: s.rotate ?? 0 }}
       >
         {orb ? (

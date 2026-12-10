@@ -207,8 +207,6 @@ function SceneryChip({
       transition={{ ...softSpring, delay: (i % 3) * 0.08 }}
     >
       <motion.div
-        animate={still ? undefined : { y: [0, -8, 0], rotate: [chip.rotate, chip.rotate + 3, chip.rotate] }}
-        transition={{ duration: 5 + (i % 4), repeat: Infinity, ease: "easeInOut", delay: i * 0.5 }}
         style={{
           rotate: chip.rotate,
           background: `color-mix(in oklab, ${color} 7%, transparent)`,
