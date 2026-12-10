@@ -164,7 +164,7 @@ export function Workbench({
 
   return (
     <div className={cn("grid gap-4", layout === "side" && "xl:grid-cols-2", className)}>
-      <motion.div ref={scope} className="glass glow-hover min-w-0 overflow-hidden rounded-[var(--radius-card)]">
+      <motion.div ref={scope} className="glass glow-hover min-w-0 overflow-clip rounded-[var(--radius-card)]">
         {/* toolbar */}
         <div className="flex items-center gap-2 border-b border-line px-3 py-2">
           <span className="inline-flex items-center gap-1.5 rounded-lg bg-surface-2 px-2 py-1 font-mono text-xs text-ink-2">
@@ -226,8 +226,8 @@ export function Workbench({
           }}
         />
 
-        {/* actions */}
-        <div className="flex flex-wrap items-center gap-2 border-t border-line px-3 py-2.5">
+        {/* actions: on phones they stick above the tab bar, so Run stays in reach while you scroll a long editor */}
+        <div className="flex flex-wrap items-center gap-2 border-t border-line bg-surface px-3 py-2.5 max-md:sticky max-md:bottom-[calc(4.75rem+env(safe-area-inset-bottom))] max-md:z-10">
           <RunButton
             running={running && lastMode === "run"}
             onClick={onRun}

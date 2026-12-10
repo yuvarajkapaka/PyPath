@@ -23,7 +23,6 @@ const SHAPES: ShapeDef[] = [
   { text: "print()", x: "86%", y: "88%", depth: 1.2, rotate: -8, tone: "primary", wideOnly: true },
   { text: "#", x: "8%", y: "5%", depth: 0.45, rotate: 12, tone: "accent", wideOnly: true },
   { text: "for", x: "92%", y: "40%", depth: 0.7, rotate: 10, tone: "accent", wideOnly: true },
-  { text: ":", x: "18%", y: "92%", depth: 1, rotate: 0, tone: "plain" },
 ];
 
 /**

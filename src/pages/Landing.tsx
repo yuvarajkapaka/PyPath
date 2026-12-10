@@ -199,8 +199,8 @@ export default function Landing() {
 
       {/* --------------------------------------------------------- the path */}
       <Container className="mt-24">
-        <SectionTitle eyebrow="The path" title="From your first print() to async code." />
-        <RevealGroup className="grid gap-4 md:grid-cols-3" stagger={0.1}>
+        <SectionTitle eyebrow="The path" title="From your first print() to DSA." />
+        <RevealGroup className="grid gap-4 md:grid-cols-2" stagger={0.1}>
           {LEVELS.map((l) => {
             const lessons = lessonsInLevel(l.id);
             const project = lessons.find((x) => x.kind === "project");
