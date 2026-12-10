@@ -6,7 +6,7 @@ import { ensureAuth, useAuth } from "@/store/authStore";
 import { safeNext } from "@/lib/supabase";
 
 /**
- * Where GitHub sign-in and email-confirmation links land. supabase-js swaps the one-time
+ * Where GitHub sign-in lands. supabase-js swaps the one-time
  * code in the URL for a session (PKCE), then we move on to a same-site page.
  */
 export default function AuthCallback() {

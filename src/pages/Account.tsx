@@ -1,6 +1,6 @@
-import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router";
-import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useId, useState, type ReactNode } from "react";
+import { useNavigate, useSearchParams } from "react-router";
+import { motion } from "motion/react";
 import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
@@ -9,27 +9,18 @@ import {
   authMessage,
   deleteAccount,
   ensureAuth,
-  passwordProblems,
-  sendPasswordReset,
   signInWithGitHub,
-  signInWithPassword,
   signOut,
-  signUp,
   useAuth,
 } from "@/store/authStore";
 import { useSync } from "@/lib/sync/cloudSync";
 import { useProgress } from "@/store/progressStore";
 import { authEnabled, safeNext } from "@/lib/supabase";
-import { easeOut } from "@/lib/motion";
 import { cn } from "@/lib/cn";
-
-type Mode = "signin" | "signup" | "forgot";
 
 export default function Account() {
   const status = useAuth((s) => s.status);
   const [params] = useSearchParams();
-  const initial = params.get("mode");
-  const [mode, setMode] = useState<Mode>(initial === "signup" ? "signup" : initial === "forgot" ? "forgot" : "signin");
   const next = safeNext(params.get("next"));
 
   useEffect(() => {
@@ -56,49 +47,20 @@ export default function Account() {
 
   return (
     <Shell
-      title={mode === "signup" ? "Create your account" : mode === "forgot" ? "Reset your password" : "Welcome back"}
-      subtitle={
-        mode === "forgot"
-          ? "We'll email you a link to choose a new password."
-          : "Save your progress to the cloud and pick up on any device. Learning without an account still works."
-      }
+      title="Sign in to PyPath"
+      subtitle="Save your progress to the cloud and pick up on any device. Learning without an account still works."
     >
-      {mode !== "forgot" && (
-        <>
-          <GitHubButton next={next} />
-          <div className="my-5 flex items-center gap-3 text-xs text-muted">
-            <span className="h-px flex-1 bg-line" /> or with email <span className="h-px flex-1 bg-line" />
-          </div>
-        </>
-      )}
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={mode}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0, transition: { duration: 0.2, ease: easeOut } }}
-          exit={{ opacity: 0, transition: { duration: 0.08 } }}
-        >
-          {mode === "signin" && <SignInForm next={next} onForgot={() => setMode("forgot")} />}
-          {mode === "signup" && <SignUpForm />}
-          {mode === "forgot" && <ForgotForm />}
-        </motion.div>
-      </AnimatePresence>
-      <p className="mt-6 text-center text-sm text-muted">
-        {mode === "signin" ? (
-          <>
-            New to PyPath?{" "}
-            <button type="button" className="font-semibold text-primary-2 hover:underline" onClick={() => setMode("signup")}>
-              Create an account
-            </button>
-          </>
-        ) : (
-          <>
-            {mode === "signup" ? "Already have an account? " : "Remembered it? "}
-            <button type="button" className="font-semibold text-primary-2 hover:underline" onClick={() => setMode("signin")}>
-              Sign in
-            </button>
-          </>
-        )}
+      <GitHubButton next={next} />
+      <p className="mt-5 text-center text-sm text-muted">
+        New here? The same button creates your account. PyPath only sees your GitHub name, picture and email
+        address, never your code or repositories.
+      </p>
+      <p className="mt-3 text-center text-sm text-muted">
+        No GitHub account?{" "}
+        <a href="https://github.com/signup" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary-2 hover:underline">
+          Create one for free
+        </a>
+        .
       </p>
     </Shell>
   );
@@ -138,8 +100,6 @@ function Field({
   maxLength?: number;
 }) {
   const id = useId();
-  const [show, setShow] = useState(false);
-  const isPw = type === "password";
   return (
     <div className="space-y-1.5">
       <label htmlFor={id} className="text-sm font-medium text-ink-2">
@@ -148,7 +108,7 @@ function Field({
       <div className="relative">
         <input
           id={id}
-          type={isPw && show ? "text" : type}
+          type={type}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           autoComplete={autoComplete}
@@ -161,20 +121,8 @@ function Field({
             "h-11 w-full rounded-xl border bg-surface px-3.5 text-[15px] text-ink transition-colors outline-none placeholder:text-muted",
             "focus:border-primary-2 focus:ring-2 focus:ring-primary-2/25",
             invalid ? "border-danger/60" : "border-line-2",
-            isPw && "pr-16",
           )}
         />
-        {isPw && (
-          <button
-            type="button"
-            onClick={() => setShow((s) => !s)}
-            aria-pressed={show}
-            aria-label={show ? "Hide password" : "Show password"}
-            className="absolute inset-y-1.5 right-1.5 rounded-lg px-2.5 text-xs font-semibold text-muted hover:bg-surface-2 hover:text-ink"
-          >
-            {show ? "Hide" : "Show"}
-          </button>
-        )}
       </div>
       {hint && (
         <div id={`${id}-hint`} className="text-xs text-muted">
@@ -234,171 +182,6 @@ function GitHubButton({ next }: { next: string }) {
       </Button>
       {error && <Alert tone="error">{error}</Alert>}
     </div>
-  );
-}
-
-// ------------------------------------------------------------------- forms ---
-
-/** Shared submit wrapper: one request at a time, and a short cool-down after failures. */
-function useSubmit() {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [fails, setFails] = useState(0);
-  async function run(fn: () => Promise<string | null>) {
-    if (busy) return;
-    setBusy(true);
-    setError("");
-    // Slow down repeated guessing in this tab (the server also rate-limits).
-    if (fails >= 3) await new Promise((r) => setTimeout(r, Math.min(8000, 1000 * 2 ** (fails - 3))));
-    const msg = await fn().catch(() => "Something went wrong. Please try again.");
-    setBusy(false);
-    if (msg) {
-      setError(msg);
-      setFails((f) => f + 1);
-    } else setFails(0);
-  }
-  return { busy, error, setError, run };
-}
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function SignInForm({ next, onForgot }: { next: string; onForgot: () => void }) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const { busy, error, run } = useSubmit();
-  const navigate = useNavigate();
-
-  function submit(e: FormEvent) {
-    e.preventDefault();
-    void run(async () => {
-      if (!EMAIL_RE.test(email.trim())) return "Enter a valid email address.";
-      const err = await signInWithPassword(email, password);
-      if (err) return authMessage(err);
-      navigate(next, { replace: true });
-      return null;
-    });
-  }
-
-  return (
-    <form onSubmit={submit} className="space-y-4" noValidate>
-      <Field label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" />
-      <Field label="Password" type="password" value={password} onChange={setPassword} autoComplete="current-password" maxLength={72} />
-      <div className="-mt-1 text-right">
-        <button type="button" onClick={onForgot} className="text-xs font-semibold text-muted hover:text-ink">
-          Forgot password?
-        </button>
-      </div>
-      {error && <Alert tone="error">{error}</Alert>}
-      <Button type="submit" size="lg" className="w-full" disabled={busy}>
-        {busy ? <Spinner size={16} /> : null} Sign in
-      </Button>
-    </form>
-  );
-}
-
-function SignUpForm() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [sent, setSent] = useState(false);
-  const { busy, error, run } = useSubmit();
-  const problems = passwordProblems(password, email);
-  const xp = useProgress((s) => s.xp);
-
-  function submit(e: FormEvent) {
-    e.preventDefault();
-    void run(async () => {
-      if (!name.trim()) return "Tell us what to call you.";
-      if (!EMAIL_RE.test(email.trim())) return "Enter a valid email address.";
-      if (problems.length) return `Your password needs ${problems.join(", ")}.`;
-      const { error: err, needsConfirm } = await signUp(email, password, name);
-      if (err) return authMessage(err);
-      if (needsConfirm) setSent(true);
-      return null;
-    });
-  }
-
-  if (sent) {
-    return (
-      <div className="space-y-3 text-center">
-        <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-primary/20 text-primary-2">
-          <Icon name="mail" size={22} />
-        </span>
-        <p className="font-display text-lg font-semibold">Check your email</p>
-        <p className="text-sm text-ink-2">
-          If <strong className="text-ink">{email.trim()}</strong> can be used, we've sent a link to confirm it. Open it on this device to finish.
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <form onSubmit={submit} className="space-y-4" noValidate>
-      <Field label="Your name" value={name} onChange={setName} autoComplete="nickname" maxLength={60} />
-      <Field label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" />
-      <Field
-        label="Password"
-        type="password"
-        value={password}
-        onChange={setPassword}
-        autoComplete="new-password"
-        maxLength={72}
-        invalid={password.length > 0 && problems.length > 0}
-        hint={
-          <ul className="flex flex-wrap gap-x-3 gap-y-1">
-            {["at least 8 characters", "letters and numbers"].map((rule) => {
-              const ok = password.length > 0 && !problems.includes(rule);
-              return (
-                <li key={rule} className={cn("inline-flex items-center gap-1", ok && "text-success")}>
-                  <Icon name={ok ? "check" : "minus"} size={12} strokeWidth={3} /> {rule}
-                </li>
-              );
-            })}
-          </ul>
-        }
-      />
-      {xp > 0 && (
-        <p className="flex items-start gap-2 rounded-xl bg-surface-2 px-3 py-2.5 text-xs text-ink-2">
-          <Icon name="cloud" size={15} className="mt-px shrink-0 text-primary-2" />
-          The {xp} XP and progress in this browser will be saved to your new account.
-        </p>
-      )}
-      {error && <Alert tone="error">{error}</Alert>}
-      <Button type="submit" size="lg" className="w-full" disabled={busy}>
-        {busy ? <Spinner size={16} /> : null} Create account
-      </Button>
-    </form>
-  );
-}
-
-function ForgotForm() {
-  const [email, setEmail] = useState("");
-  const [sent, setSent] = useState(false);
-  const { busy, error, run } = useSubmit();
-
-  function submit(e: FormEvent) {
-    e.preventDefault();
-    void run(async () => {
-      if (!EMAIL_RE.test(email.trim())) return "Enter a valid email address.";
-      const err = await sendPasswordReset(email);
-      // Same answer whether or not the email has an account.
-      if (err && /rate limit/i.test(err.message)) return authMessage(err);
-      setSent(true);
-      return null;
-    });
-  }
-
-  if (sent) {
-    return <Alert tone="ok">If an account uses {email.trim()}, a reset link is on its way. It works once and expires in an hour.</Alert>;
-  }
-  return (
-    <form onSubmit={submit} className="space-y-4" noValidate>
-      <Field label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" />
-      {error && <Alert tone="error">{error}</Alert>}
-      <Button type="submit" size="lg" className="w-full" disabled={busy}>
-        {busy ? <Spinner size={16} /> : null} Send reset link
-      </Button>
-    </form>
   );
 }
 
@@ -482,11 +265,6 @@ function Profile() {
         >
           <Icon name="logout" size={16} /> {unsaved ? "Sign out anyway" : "Sign out"}
         </Button>
-        {account.provider === "email" && (
-          <Link to="/auth/reset" className="inline-flex h-10 items-center rounded-xl px-3 text-sm font-medium text-ink-2 hover:bg-surface-2 hover:text-ink">
-            Change password
-          </Link>
-        )}
       </div>
       {unsaved ? (
         <p role="alert" className="mt-3 text-sm text-danger">
