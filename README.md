@@ -137,6 +137,8 @@ A "Skip to content" link is the first thing you reach with Tab; on pages with an
 
 **Live:** https://pypath-learn.pages.dev (Cloudflare Pages). To publish a new version, run `npm run deploy`: it builds, then uploads `dist/` to the `pypath-learn` Pages project. The first time on a new machine, sign in with `npx wrangler login`. Pages serves `index.html` for unknown paths, so deep links work on reload.
 
+**Automatic deploys:** every push to `main` that passes CI is deployed by the `deploy` job in `.github/workflows/ci.yml`. It uploads the same `dist/` the checks built. It needs two repository secrets (Settings → Secrets and variables → Actions): `CLOUDFLARE_API_TOKEN` (a Cloudflare API token with the **Cloudflare Pages: Edit** permission) and `CLOUDFLARE_ACCOUNT_ID`. Pull requests are checked but never deployed. `npm run deploy` still works for a manual deploy.
+
 `npm run build` creates a static site in `dist/`. Host it anywhere static. Set up a **single-page-app fallback** (serve `index.html` for unknown paths) so links like `/lesson/loops` work on reload.
 
 - The first load is about 225 KB of gzipped JS (app, React, Motion). Lesson content (about 110 KB) is a separate chunk, fetched once the browser is idle or a lesson opens.
