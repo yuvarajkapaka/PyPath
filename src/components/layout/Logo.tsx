@@ -35,7 +35,8 @@ export function Logo() {
       <motion.span whileHover={{ rotate: -8, scale: 1.06 }} transition={spring} className="inline-flex">
         <LogoMark />
       </motion.span>
-      <span className="font-display text-lg font-semibold tracking-tight">
+      {/* The wordmark steps aside on very narrow phones, so the top bar fits beside the account button. */}
+      <span className="font-display text-lg font-semibold tracking-tight max-[400px]:hidden">
         Py<span className="text-accent-ink">Path</span>
       </span>
     </Link>
