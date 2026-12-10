@@ -22,6 +22,7 @@ import { useProgress } from "@/store/progressStore";
 import { currentLessonId, isUnlocked, unlockRequirement } from "@/lib/unlock";
 import { fadeUp, staggerContainer, softSpring } from "@/lib/motion";
 import { cn } from "@/lib/cn";
+import { useFlightLanding } from "@/hooks/useFlightLanding";
 import NotFound from "./NotFound";
 
 export default function LessonPage() {
@@ -72,6 +73,7 @@ function LessonView({ lesson }: { lesson: Lesson }) {
   useEffect(() => visitLesson(lesson.id), [lesson.id, visitLesson]);
 
   const level = levelInfo(lesson.level);
+  const glyphRef = useFlightLanding(`lesson-${lesson.id}`);
   const inLevel = lessonsInLevel(lesson.level);
   const position = inLevel.findIndex((l) => l.id === lesson.id) + 1;
   const solvedCount = ids.filter((id) => exState[id]?.solved).length;
@@ -100,9 +102,8 @@ function LessonView({ lesson }: { lesson: Lesson }) {
             </Link>
           </motion.div>
           <div className="flex items-start gap-4 sm:gap-5">
-            <motion.div
-              layoutId={`node-${lesson.id}`}
-              transition={softSpring}
+            <div
+              ref={glyphRef}
               className={cn(
                 "grid size-16 shrink-0 place-items-center rounded-2xl border font-mono text-sm font-bold sm:size-20 sm:text-base",
                 lesson.kind === "project" ? "border-accent/50 bg-accent/15 text-accent-ink" : "border-primary-2/40 bg-primary/20 text-ink",
@@ -110,7 +111,7 @@ function LessonView({ lesson }: { lesson: Lesson }) {
               style={{ boxShadow: `inset 0 -2px 0 color-mix(in oklab, ${level.color} 35%, transparent)` }}
             >
               <span className="px-1 text-center leading-tight">{lesson.glyph}</span>
-            </motion.div>
+            </div>
             <div className="min-w-0">
               <motion.p variants={fadeUp} className="mb-1 text-xs font-semibold tracking-[0.14em] uppercase" style={{ color: level.color }}>
                 Level {lesson.level} · {level.name} · {lesson.kind === "project" ? "Mini project" : `Lesson ${position} of ${inLevel.length}`}

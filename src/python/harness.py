@@ -243,19 +243,25 @@ def _run_tests(tests, ns, output, code=""):
     total = sum(checks)
     passed = 0
     failures = []
+    results = []  # one True/False per check, in order, so the UI can tick through them
     for node, is_assert in zip(tree.body, checks):
         code = compile(ast.Module(body=[node], type_ignores=[]), "<tests>", "exec")
         try:
             exec(code, ns)
             if is_assert:
                 passed += 1
+                results.append(True)
         except AssertionError as e:
             failures.append({"message": str(e) or "One of the hidden checks did not pass."})
+            results.append(False)
         except Exception as e:
             failures.append({"message": _test_error(e)})
-            if not is_assert:
+            if is_assert:
+                results.append(False)
+            else:
                 break  # a setup line failed, so the rest can't run
-    return {"passed": passed, "total": total, "failures": failures}
+    results += [False] * (total - len(results))
+    return {"passed": passed, "total": total, "failures": failures, "results": results}
 
 
 # --------------------------------------------------------------------------

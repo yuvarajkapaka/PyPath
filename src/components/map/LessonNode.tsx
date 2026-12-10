@@ -5,6 +5,7 @@ import type { LessonMeta } from "@/content/types";
 import type { NodeState } from "@/lib/unlock";
 import { Icon } from "@/components/ui/Icon";
 import { easeOut, shake, softSpring, spring } from "@/lib/motion";
+import { markOrigin } from "@/lib/flight";
 import { XP } from "@/store/progressStore";
 import { cn } from "@/lib/cn";
 
@@ -102,8 +103,6 @@ export function LessonNode({
   const badge = (
     <motion.div
       ref={badgeScope}
-      layoutId={`node-${lesson.id}`}
-      transition={softSpring}
       className={badgeClass}
       style={{ borderRadius: project ? size * 0.3 : size / 2, boxShadow: glow, backgroundColor: fill, borderColor }}
     >
@@ -215,6 +214,7 @@ export function LessonNode({
       ) : (
         <MotionLink
           to={`/lesson/${lesson.id}`}
+          onClick={() => markOrigin(`lesson-${lesson.id}`, badgeScope.current)}
           aria-label={`${lesson.title}${state === "completed" ? " (completed)" : state === "current" ? " (up next)" : ""}`}
           aria-describedby={peek && canPeek ? `peek-${lesson.id}` : undefined}
           whileHover={{ scale: 1.05, y: -2 }}

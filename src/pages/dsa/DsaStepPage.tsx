@@ -12,9 +12,9 @@ import { DSA_ITEMS, DSA_STEPS, getDsaStep } from "@/data/dsa";
 import type { DsaDifficulty, DsaItem } from "@/data/dsa/types";
 import { counted, stepProgress } from "@/lib/dsa";
 import { statusOf, useDsa, type DsaStatus } from "@/store/dsaStore";
-import { spring } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 import NotFound from "@/pages/NotFound";
+import { useFlightLanding } from "@/hooks/useFlightLanding";
 
 type DiffFilter = "all" | DsaDifficulty;
 type StatusFilter = "all" | DsaStatus;
@@ -26,6 +26,7 @@ export default function DsaStepPage() {
   const step = getDsaStep(slug);
   const items = useDsa((s) => s.items);
   const [params, setParams] = useSearchParams();
+  const stationRef = useFlightLanding(`dsa-station-${step?.n ?? 0}`);
   if (!step) return <NotFound />;
 
   const diff = (DIFFS.includes(params.get("diff") as DiffFilter) ? params.get("diff") : "all") as DiffFilter;
@@ -70,11 +71,11 @@ export default function DsaStepPage() {
       </Link>
 
       <header className="mt-5 flex flex-wrap items-center gap-5">
-        <motion.div layoutId={`dsa-station-${step.n}`} transition={spring} className="grid size-[84px] shrink-0 place-items-center rounded-full bg-elev shadow-xl">
+        <div ref={stationRef} className="grid size-[84px] shrink-0 place-items-center rounded-full bg-elev shadow-xl">
           <XpRing progress={p.progress} size={84} stroke={6} from="var(--dsa)" to="var(--dsa-2)" label={`${p.solved} of ${p.total} done`}>
             <span className="font-display text-2xl font-bold">{step.n}</span>
           </XpRing>
-        </motion.div>
+        </div>
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 0.08 }} className="min-w-0 flex-1">
           <p className="font-mono text-xs font-semibold tracking-wider text-dsa-2 uppercase">Step {step.n} of 20</p>
           <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight sm:text-4xl">{step.title}</h1>

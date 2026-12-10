@@ -7,6 +7,7 @@ import { XpRing } from "@/components/game/XpRing";
 import { Icon } from "@/components/ui/Icon";
 import { useElementWidth } from "@/hooks/useElementWidth";
 import { spring } from "@/lib/motion";
+import { markOrigin } from "@/lib/flight";
 import { cn } from "@/lib/cn";
 
 interface Pos {
@@ -162,7 +163,11 @@ function Station({
   const name = `Step ${step.n}: ${step.title}. ${empty ? "Coming soon" : `${p.solved} of ${p.total} done`}${current ? ". You are here" : ""}`;
   return (
     <li className="absolute" style={{ left: pos.x - STATION / 2, top: pos.y - STATION / 2, width: STATION, height: STATION }}>
-      <Link to={`/dsa/step/${step.slug}`} aria-label={name} className="group block size-full rounded-full focus-visible:outline-offset-4">
+      <Link
+        to={`/dsa/step/${step.slug}`}
+        aria-label={name}
+        onClick={(e) => markOrigin(`dsa-station-${step.n}`, e.currentTarget.querySelector("[data-station]"))}
+        className="group block size-full rounded-full focus-visible:outline-offset-4">
         {current && !reduce && (
           <motion.span
             aria-hidden="true"
@@ -174,7 +179,7 @@ function Station({
           />
         )}
         <motion.div
-          layoutId={`dsa-station-${step.n}`}
+          data-station
           transition={spring}
           whileHover={reduce ? undefined : { scale: 1.05 }}
           className={cn(

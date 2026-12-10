@@ -26,6 +26,8 @@ export interface TestReport {
   passed: number;
   total: number;
   failures: { message: string }[];
+  /** Pass/fail of each check in order (older reports may not have it). */
+  results?: boolean[];
 }
 
 export interface TraceValue {

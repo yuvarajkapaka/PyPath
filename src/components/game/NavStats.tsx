@@ -6,30 +6,58 @@ import { CountUp } from "@/components/ui/CountUp";
 import { XpRing } from "./XpRing";
 import { StreakFlame } from "./StreakFlame";
 import { spring } from "@/lib/motion";
+import { isXpFlightExpected, XP_LANDED } from "@/lib/xpFlight";
 
 /** Streak + level/XP pill in the top bar. XP gains float out of it as "+15". */
 export function NavStats() {
   const xp = useProgress((s) => s.xp);
   const streak = useProgress((s) => s.streak);
   const live = liveStreak(streak);
-  const lv = levelInfo(xp);
   const reduce = useReducedMotion();
+  // What the bar shows. It trails the real XP while an earned "+N XP" chip is flying up here,
+  // so the ring fills when the chip lands rather than before it sets off.
+  const [shown, setShown] = useState(xp);
+  const lv = levelInfo(shown);
   const prev = useRef(xp);
   const [gains, setGains] = useState<{ key: number; amount: number }[]>([]);
   const [ringScope, animateRing] = useAnimate<HTMLSpanElement>();
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   useEffect(() => {
     const diff = xp - prev.current;
     prev.current = xp;
-    if (diff <= 0) return;
-    const key = Date.now() + Math.random();
-    setGains((g) => [...g.slice(-2), { key, amount: diff }]);
-    if (!reduce && ringScope.current) {
-      void animateRing(ringScope.current, { scale: [1, 1.18, 1] }, { duration: 0.35, ease: "easeOut" });
+    if (diff <= 0) {
+      setShown(xp);
+      return;
     }
-    const t = setTimeout(() => setGains((g) => g.filter((x) => x.key !== key)), 1600);
-    return () => clearTimeout(t);
+    const bump = (flown: boolean) => {
+      setShown(useProgress.getState().xp);
+      if (!reduce && ringScope.current) {
+        void animateRing(ringScope.current, { scale: [1, 1.22, 1] }, { duration: 0.4, ease: "easeOut" });
+      }
+      if (flown) return; // the flying chip already said "+N"
+      const key = Date.now() + Math.random();
+      setGains((g) => [...g.slice(-2), { key, amount: diff }]);
+      timers.current.push(setTimeout(() => setGains((g) => g.filter((x) => x.key !== key)), 1600));
+    };
+    // Give a result card a moment to announce a flight, then either wait for it or bump now.
+    const check = setTimeout(() => {
+      if (!isXpFlightExpected()) return bump(false);
+      const fallback = setTimeout(() => {
+        window.removeEventListener(XP_LANDED, onLand);
+        bump(false);
+      }, 2600);
+      function onLand() {
+        clearTimeout(fallback);
+        bump(true);
+      }
+      window.addEventListener(XP_LANDED, onLand, { once: true });
+      timers.current.push(fallback);
+    }, 60);
+    timers.current.push(check);
   }, [xp, reduce, animateRing, ringScope]);
+
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   const label = `${live}-day streak. Level ${lv.level}, ${xp} XP. ${lv.need - lv.into} XP to level ${lv.level + 1}. Open progress.`;
 
@@ -48,13 +76,13 @@ export function NavStats() {
           </span>
           <span className="h-5 w-px bg-line-2" aria-hidden="true" />
           <span className="flex items-center gap-1.5">
-            <span ref={ringScope} className="inline-block">
+            <span ref={ringScope} data-xp-target className="inline-block">
               <XpRing progress={lv.progress} size={26} stroke={3.5}>
                 <span className="font-mono text-[10px] leading-none font-bold">{lv.level}</span>
               </XpRing>
             </span>
             <span className="hidden font-mono text-[13px] tabular-nums lg:inline">
-              <CountUp value={xp} from={xp} /> <span className="text-muted">XP</span>
+              <CountUp value={shown} from={shown} /> <span className="text-muted">XP</span>
             </span>
           </span>
         </Link>
