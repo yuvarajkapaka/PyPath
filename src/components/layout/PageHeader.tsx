@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
-import { motion } from "motion/react";
-import { fadeUp, staggerContainer } from "@/lib/motion";
 
+/** Page title block. Static: the route transition already brings the page in. */
 export function PageHeader({
   eyebrow,
   tone,
@@ -17,21 +16,21 @@ export function PageHeader({
   children?: ReactNode;
 }) {
   return (
-    <motion.header initial="hidden" animate="show" variants={staggerContainer(0.07)} className="mb-8 sm:mb-10">
+    <header className="mb-8 sm:mb-10">
       {eyebrow && (
-        <motion.p variants={fadeUp} className={`mb-3 text-xs font-semibold tracking-[0.18em] uppercase ${tone === "dsa" ? "text-dsa-2" : "text-accent-ink"}`}>
+        <p className={`mb-3 text-xs font-semibold tracking-[0.18em] uppercase ${tone === "dsa" ? "text-dsa-2" : "text-accent-ink"}`}>
           {eyebrow}
-        </motion.p>
+        </p>
       )}
-      <motion.h1 variants={fadeUp} className="text-3xl font-semibold text-balance sm:text-4xl lg:text-5xl">
+      <h1 className="text-3xl font-semibold text-balance sm:text-4xl lg:text-5xl">
         {title}
-      </motion.h1>
+      </h1>
       {subtitle && (
-        <motion.p variants={fadeUp} className="mt-3 max-w-2xl text-base text-pretty text-muted sm:text-lg">
+        <p className="mt-3 max-w-2xl text-base text-pretty text-muted sm:text-lg">
           {subtitle}
-        </motion.p>
+        </p>
       )}
-      {children && <motion.div variants={fadeUp}>{children}</motion.div>}
-    </motion.header>
+      {children && <div>{children}</div>}
+    </header>
   );
 }

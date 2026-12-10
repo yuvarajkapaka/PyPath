@@ -15,7 +15,7 @@ import { python } from "@/python/runner";
 import type { RunMode, RunResult, TraceData } from "@/python/protocol";
 import { modKey } from "@/lib/platform";
 import { cn } from "@/lib/cn";
-import { shake } from "@/lib/motion";
+import { nudge } from "@/lib/motion";
 
 export interface WorkbenchProps {
   /** Starting code (also what Reset goes back to). */
@@ -148,7 +148,7 @@ export function Workbench({
         res.status === "timeout" ||
         (mode === "check" && res.tests && (res.tests.failures.length > 0 || res.tests.passed < res.tests.total));
       if (failed && mode === "check" && !reduce && scope.current) {
-        void animate(scope.current, { x: shake.x }, { duration: 0.38, ease: "easeOut" });
+        void animate(scope.current, { x: nudge.x }, { duration: 0.34, ease: "easeOut" });
       }
       onResult?.(res, mode);
     },

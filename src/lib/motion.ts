@@ -41,6 +41,12 @@ export const staggerContainer = (stagger = 0.07, delayChildren = 0): Variants =>
   show: { transition: { staggerChildren: stagger, delayChildren } },
 });
 
+/** Smaller "no" for big surfaces (the whole editor card): large things move less. */
+export const nudge: TargetAndTransition = {
+  x: [0, -6, 5, -3, 2, 0],
+  transition: { duration: 0.34, ease: "easeOut" },
+};
+
 /** Horizontal "no" shake used for wrong answers and failed checks. */
 export const shake: TargetAndTransition = {
   x: [0, -10, 9, -7, 5, -2, 0],

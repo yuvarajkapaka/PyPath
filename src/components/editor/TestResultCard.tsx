@@ -15,12 +15,15 @@ export function TestResultCard({ report, reward }: { report: TestReport; reward?
   const passed = isPass(report);
   const ref = useRef<HTMLDivElement>(null);
 
+  // Confetti is for the first solve (when XP is earned). Re-checking a solved exercise
+  // just gets the quiet tick, so the burst keeps meaning something.
+  const firstSolve = passed && !!reward;
   useEffect(() => {
-    if (passed) {
+    if (firstSolve) {
       const t = setTimeout(() => burst(ref.current), 250);
       return () => clearTimeout(t);
     }
-  }, [passed]);
+  }, [firstSolve]);
 
   if (passed) {
     return (
@@ -41,7 +44,7 @@ export function TestResultCard({ report, reward }: { report: TestReport; reward?
         </div>
         {reward ? (
           <motion.div
-            initial={{ scale: 0.4, opacity: 0, y: 8 }}
+            initial={{ scale: 0.7, opacity: 0, y: 8 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             transition={{ ...spring, delay: 0.45 }}
             className="shrink-0 rounded-xl border border-accent/40 bg-accent/15 px-3 py-1.5 font-display text-lg font-bold text-accent-ink"
