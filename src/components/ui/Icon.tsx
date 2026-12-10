@@ -46,6 +46,10 @@ const paths = {
   home: "M3 11 12 4l9 7v9h-6v-6H9v6H3v-9Z",
   menu: "M4 7h16M4 12h16M4 17h16",
   info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-11v6m0-9h.01",
+  user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9a7 7 0 0 1 14 0",
+  mail: "M4 6h16v12H4V6Zm0 0 8 7 8-7",
+  logout: "M15 4h4v16h-4M10 8l-4 4 4 4m-4-4h11",
+  cloud: "M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18Z",
   filter: "M4 5h16l-6 8v6l-4-2v-4L4 5Z",
 } as const;
 

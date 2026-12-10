@@ -19,6 +19,9 @@ const loaders = {
   about: () => import("@/pages/About"),
   quickTest: () => import("@/pages/dsa/QuickTest"),
   review: () => import("@/pages/Review"),
+  account: () => import("@/pages/Account"),
+  authCallback: () => import("@/pages/AuthCallback"),
+  resetPassword: () => import("@/pages/ResetPassword"),
 };
 const Practice = lazy(loaders.practice);
 const ChallengePage = lazy(loaders.challenge);
@@ -31,6 +34,9 @@ const DsaPrimerPage = lazy(loaders.dsaPrimer);
 const About = lazy(loaders.about);
 const QuickTest = lazy(loaders.quickTest);
 const Review = lazy(loaders.review);
+const Account = lazy(loaders.account);
+const AuthCallback = lazy(loaders.authCallback);
+const ResetPassword = lazy(loaders.resetPassword);
 // Dev-only page; `import.meta.env.DEV` is false in builds, so the bundler drops it.
 const JudgeLab = import.meta.env.DEV ? lazy(() => import("@/pages/dsa/JudgeLab")) : () => null;
 
@@ -60,6 +66,9 @@ export const routes: { path: string; element: ReactNode }[] = [
   { path: "/dsa/p/:id", element: <DsaItemPage /> },
   { path: "/dsa/unlock", element: <QuickTest /> },
   { path: "/about", element: <About /> },
+  { path: "/account", element: <Account /> },
+  { path: "/auth/callback", element: <AuthCallback /> },
+  { path: "/auth/reset", element: <ResetPassword /> },
   // Dev-only: try every judge mode (left out of production builds).
   ...(import.meta.env.DEV ? [{ path: "/dsa/lab", element: <JudgeLab /> }] : []),
   { path: "*", element: <NotFound /> },

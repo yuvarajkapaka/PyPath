@@ -1,0 +1,19 @@
+# Security headers for every response (Cloudflare Pages reads this file from the build output).
+# CSP notes:
+#  - script-src: our own bundle, plus Pyodide's loader from jsDelivr. 'wasm-unsafe-eval' lets
+#    Python's WebAssembly compile; plain JS eval and inline scripts stay blocked.
+#  - connect-src: jsDelivr (Pyodide files) and the Supabase project (accounts and cloud progress).
+#  - img-src: GitHub avatars for people who sign in with GitHub.
+#  - style-src 'unsafe-inline': the code editor (Monaco) injects <style> tags. Styles can't run code.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' https://cdn.jsdelivr.net https://wnnuuyvaqxvfuujlixxc.supabase.co wss://wnnuuyvaqxvfuujlixxc.supabase.co; img-src 'self' data: blob: https://avatars.githubusercontent.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
+
+# The service worker must always be checked for updates.
+/sw.js
+  Cache-Control: no-cache

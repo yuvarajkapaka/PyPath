@@ -2,6 +2,7 @@ import { NavLink, useLocation } from "react-router";
 import { motion } from "motion/react";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
+import { AccountButton } from "./AccountButton";
 import { NavStats } from "@/components/game/NavStats";
 import { SearchButton } from "@/components/search/SearchHost";
 import { Icon, type IconName } from "@/components/ui/Icon";
@@ -71,6 +72,7 @@ export function NavBar({ right }: { right?: ReactNode }) {
             <SearchButton />
             <NavStats />
             <ThemeToggle />
+            <AccountButton />
           </div>
         </nav>
       </div>
