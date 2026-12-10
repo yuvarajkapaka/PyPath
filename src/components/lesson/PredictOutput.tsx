@@ -65,7 +65,7 @@ export function PredictOutput({ lesson }: { lesson: Lesson }) {
               className={cn(
                 "relative rounded-xl border p-3 text-left transition-[border-color,background-color,box-shadow] duration-200 disabled:cursor-default",
                 showGood
-                  ? "border-success/60 bg-success/10 shadow-[0_0_0_3px_color-mix(in_oklab,var(--success)_20%,transparent),0_8px_30px_-10px_var(--success)]"
+                  ? "border-success/60 bg-success/10 shadow-[0_0_0_3px_color-mix(in_oklab,var(--success)_20%,transparent)]"
                   : showBad
                     ? "border-danger/60 bg-danger/10"
                     : selected

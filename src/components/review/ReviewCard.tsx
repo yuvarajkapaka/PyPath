@@ -67,8 +67,7 @@ export function ReviewCard({ className }: { className?: string }) {
         className,
       )}
     >
-      <div className="pointer-events-none absolute -top-12 -right-10 size-40 rounded-full bg-accent/15 blur-3xl" />
-      <span className="relative grid size-12 shrink-0 place-items-center rounded-2xl bg-[linear-gradient(135deg,var(--accent),color-mix(in_oklab,var(--accent)_50%,var(--primary-2)))] text-[#1a1400] shadow-[0_8px_20px_-8px_var(--accent)]">
+      <span className="relative grid size-12 shrink-0 place-items-center rounded-2xl bg-[linear-gradient(135deg,var(--accent),color-mix(in_oklab,var(--accent)_50%,var(--primary-2)))] text-[#1a1400]">
         <Icon name="reset" size={22} strokeWidth={2.2} />
         <span className="absolute -top-1.5 -right-1.5 grid min-w-5 place-items-center rounded-full bg-danger px-1 font-mono text-[11px] font-bold text-white ring-2 ring-bg">
           {due}

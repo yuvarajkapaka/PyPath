@@ -136,7 +136,7 @@ export function QuestionCard({
               className={cn(
                 "flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-sm transition-[border-color,background-color,box-shadow,opacity] duration-200 disabled:cursor-default",
                 good
-                  ? "border-success/60 bg-success/10 text-ink shadow-[0_0_0_3px_color-mix(in_oklab,var(--success)_18%,transparent),0_6px_24px_-8px_var(--success)]"
+                  ? "border-success/60 bg-success/10 text-ink shadow-[0_0_0_3px_color-mix(in_oklab,var(--success)_18%,transparent)]"
                   : bad
                     ? "border-danger/60 bg-danger/10 text-ink"
                     : "border-line bg-surface text-ink-2 hover:border-line-2 hover:text-ink",

@@ -59,7 +59,7 @@ export function NavBar({ right }: { right?: ReactNode }) {
                     <motion.span
                       layoutId="nav-pill"
                       transition={spring}
-                      className="absolute inset-0 rounded-xl border border-line-2 bg-surface-2 shadow-[0_6px_20px_-10px_color-mix(in_oklab,var(--primary)_80%,transparent)]"
+                      className="absolute inset-0 rounded-xl border border-line-2 bg-surface-2"
                     />
                   )}
                 </li>

@@ -51,7 +51,7 @@ export function ExerciseCard({
       aria-labelledby={`${exercise.id}-title`}
       className={cn(
         "glass rounded-[var(--radius-card)] p-4 transition-[border-color,box-shadow] duration-300 sm:p-5",
-        active && !inline && "border-primary-2/50 shadow-[0_0_0_1px_color-mix(in_oklab,var(--primary-2)_35%,transparent),0_12px_40px_-14px_color-mix(in_oklab,var(--primary)_70%,transparent)]",
+        active && !inline && "border-primary-2/50 shadow-[0_0_0_1px_color-mix(in_oklab,var(--primary-2)_35%,transparent)]",
       )}
     >
       <header className="mb-3 flex flex-wrap items-center gap-2">

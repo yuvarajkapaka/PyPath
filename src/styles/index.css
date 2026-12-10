@@ -11,50 +11,53 @@
 /* ------------------------------------------------------------------ */
 :root,
 .dark {
-  --bg: #0b1220;
-  --bg-2: #0e1729;
-  --elev: #121c31;
-  --surface: rgb(255 255 255 / 0.035);
-  --surface-2: rgb(255 255 255 / 0.06);
-  --line: rgb(255 255 255 / 0.08);
-  --line-2: rgb(255 255 255 / 0.14);
-  --ink: #e7edf7;
-  --ink-2: #c3cddc;
-  --muted: #8a99b2;
-  --primary: #3776ab;
-  --primary-2: #4f91d0;
-  --accent: #ffd43b;
-  --accent-ink: #ffd43b;
-  --success: #5ad19a;
-  --danger: #ff7f6e;
-  --dsa: #8b7cf6;
-  --dsa-2: #b1a6ff;
-  --code-bg: #0a1020;
-  --shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 12px 40px -12px rgb(0 0 0 / 0.6);
+  /* Warm charcoal, like a well-used notebook at night: no navy, no neon. */
+  --bg: #141311;
+  --bg-2: #181715;
+  --elev: #1f1d1a;
+  --surface: #1a1917;
+  --surface-2: #24221f;
+  --line: rgb(255 244 225 / 0.08);
+  --line-2: rgb(255 244 225 / 0.15);
+  --ink: #f0ebe3;
+  --ink-2: #cfc7bb;
+  --muted: #9a9184;
+  /* Teal does the work (buttons, links, "you are here"); mustard marks rewards and highlights. */
+  --primary: #1a7f75;
+  --primary-2: #4cc2b4;
+  --accent: #f2c14e;
+  --accent-ink: #f2c14e;
+  --success: #8cc265;
+  --danger: #ec6a55;
+  --dsa: #a596e8;
+  --dsa-2: #c3b8f3;
+  --code-bg: #100f0e;
+  --shadow: 0 1px 0 rgb(255 244 225 / 0.03) inset, 0 1px 2px rgb(0 0 0 / 0.35);
   color-scheme: dark;
 }
 
 .light {
-  --bg: #f4f6fb;
-  --bg-2: #eef2f8;
-  --elev: #ffffff;
-  --surface: rgb(255 255 255 / 0.72);
-  --surface-2: rgb(255 255 255 / 0.95);
-  --line: rgb(15 23 42 / 0.08);
-  --line-2: rgb(15 23 42 / 0.16);
-  --ink: #0f172a;
-  --ink-2: #334155;
-  --muted: #5b6b82;
-  --primary: #3776ab;
-  --primary-2: #2c6497;
-  --accent: #ffd43b;
-  --accent-ink: #a77b00;
-  --success: #1f9d63;
-  --danger: #e0533f;
-  --dsa: #6d5ce8;
-  --dsa-2: #5440d4;
-  --code-bg: #fbfcfe;
-  --shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 12px 32px -16px rgb(15 23 42 / 0.25);
+  /* Paper and ink. */
+  --bg: #f6f2ea;
+  --bg-2: #efe9de;
+  --elev: #fffdf9;
+  --surface: #fbf8f2;
+  --surface-2: #ffffff;
+  --line: rgb(48 36 18 / 0.1);
+  --line-2: rgb(48 36 18 / 0.19);
+  --ink: #1f1b16;
+  --ink-2: #3d372f;
+  --muted: #6b6357;
+  --primary: #17756c;
+  --primary-2: #11655d;
+  --accent: #f2c14e;
+  --accent-ink: #8a6100;
+  --success: #3b7d2a;
+  --danger: #c23f2c;
+  --dsa: #6b57d6;
+  --dsa-2: #5643c4;
+  --code-bg: #fffdf9;
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.8) inset, 0 1px 2px rgb(48 36 18 / 0.08);
   color-scheme: light;
 }
 
@@ -138,15 +141,13 @@
     background: var(--surface);
     border: 1px solid var(--line);
     box-shadow: var(--shadow);
-    backdrop-filter: blur(14px) saturate(140%);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
   }
   .glass-strong {
-    background: color-mix(in oklab, var(--elev) 80%, transparent);
+    background: color-mix(in oklab, var(--elev) 92%, transparent);
     border: 1px solid var(--line);
-    box-shadow: var(--shadow);
-    backdrop-filter: blur(18px) saturate(150%);
-    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    box-shadow: 0 8px 24px -12px rgb(0 0 0 / 0.35);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
   }
   .glow-hover {
     transition:
@@ -155,11 +156,10 @@
   }
   .glow-hover:hover,
   .glow-hover:focus-within {
-    border-color: color-mix(in oklab, var(--primary-2) 45%, var(--line));
+    border-color: var(--line-2);
     box-shadow:
       var(--shadow),
-      0 0 0 1px color-mix(in oklab, var(--primary-2) 20%, transparent),
-      0 10px 40px -10px color-mix(in oklab, var(--primary) 55%, transparent);
+      0 6px 18px -10px rgb(0 0 0 / 0.45);
   }
   /* A soft light that follows the mouse across a card, plus a brighter rim near the pointer.
      TiltCard sets --mx/--my; --spot is the card's colour. Fades in on hover only. */
@@ -208,11 +208,18 @@
       linear-gradient(#000 0 0) content-box exclude,
       linear-gradient(#000 0 0);
   }
+  /* The hero's key words: solid teal with a mustard highlighter stroke behind them. */
   .text-gradient {
-    background: linear-gradient(100deg, var(--primary-2) 0%, #7db3e6 40%, var(--accent) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--primary-2);
+    background: linear-gradient(
+      transparent 52%,
+      color-mix(in oklab, var(--accent) 30%, transparent) 52%,
+      color-mix(in oklab, var(--accent) 30%, transparent) 84%,
+      transparent 84%
+    );
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    padding: 0 0.06em;
   }
   .kbd {
     font-family: var(--font-mono);
@@ -245,21 +252,18 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(60rem 40rem at 10% -10%, color-mix(in oklab, var(--primary) 22%, transparent), transparent 60%),
-    radial-gradient(50rem 30rem at 110% 10%, color-mix(in oklab, var(--accent) 7%, transparent), transparent 60%),
-    radial-gradient(40rem 40rem at 50% 120%, color-mix(in oklab, var(--primary) 12%, transparent), transparent 60%),
-    var(--bg);
+  background: var(--bg);
 }
 .app-backdrop::after {
-  /* faint dotted grid for texture */
+  /* a whisper of paper grain, so big empty areas don't look like flat plastic */
   content: "";
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(color-mix(in oklab, var(--ink) 9%, transparent) 1px, transparent 1px);
-  background-size: 28px 28px;
-  mask-image: radial-gradient(ellipse at 50% 0%, black 0%, transparent 70%);
-  opacity: 0.5;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.light .app-backdrop::after {
+  opacity: 0.07;
 }
 
 /* ------------------------------------------------------------------ */
@@ -312,52 +316,51 @@
 
 /* "Picture it" scenes: one colour per panel kind, and per pointer name */
 .scene {
-  --k-vars: #38bdf8;
-  --k-row: #fbbf24;
-  --k-table: #2dd4bf;
-  --k-stack: #f472b6;
-  --k-output: #4ade80;
+  --k-vars: #4cc2b4;
+  --k-row: #e9b949;
+  --k-table: #9cc48a;
+  --k-stack: #e07a8a;
+  --k-output: #8cc265;
   --k-code: var(--viz);
-  --k-chain: #fb923c;
-  --k-tree: #34d399;
-  --k-graph: #a78bfa;
-  --k-grid: #22d3ee;
-  --k-boxes: #818cf8;
-  --k-flow: #fb7185;
-  --k-note: #facc15;
-  --p0: #fbbf24;
-  --p1: #f472b6;
-  --p2: #22d3ee;
-  --p3: #a3e635;
-  --p4: #c4b5fd;
-  --p5: #fb923c;
+  --k-chain: #e8875a;
+  --k-tree: #7fb77e;
+  --k-graph: #a596e8;
+  --k-grid: #6fb0d8;
+  --k-boxes: #8e9be0;
+  --k-flow: #e66f5c;
+  --k-note: #d9b86b;
+  --p0: #e9b949;
+  --p1: #e07a8a;
+  --p2: #6fb0d8;
+  --p3: #a6c46a;
+  --p4: #b3a6ec;
+  --p5: #e8875a;
 }
 .light .scene {
-  --k-vars: #0284c7;
-  --k-row: #b45309;
-  --k-table: #0f766e;
-  --k-stack: #be185d;
-  --k-output: #15803d;
-  --k-chain: #c2410c;
-  --k-tree: #047857;
-  --k-graph: #6d28d9;
-  --k-grid: #0e7490;
-  --k-boxes: #4338ca;
-  --k-flow: #be123c;
-  --k-note: #a16207;
-  --p0: #b45309;
-  --p1: #be185d;
-  --p2: #0e7490;
-  --p3: #4d7c0f;
-  --p4: #6d28d9;
-  --p5: #c2410c;
+  --k-vars: #11655d;
+  --k-row: #8a6100;
+  --k-table: #4a6e2c;
+  --k-stack: #a8384f;
+  --k-output: #3b7d2a;
+  --k-chain: #b04e1f;
+  --k-tree: #3c6e3b;
+  --k-graph: #5b47c4;
+  --k-grid: #2a6b91;
+  --k-boxes: #4b55a8;
+  --k-flow: #b23a28;
+  --k-note: #7d5f12;
+  --p0: #8a6100;
+  --p1: #a8384f;
+  --p2: #2a6b91;
+  --p3: #4f6e1c;
+  --p4: #5b47c4;
+  --p5: #b04e1f;
 }
 .scene-stage {
   background-image:
     radial-gradient(circle at 1px 1px, color-mix(in oklab, var(--ink) 8%, transparent) 1px, transparent 0),
-    radial-gradient(60% 90% at 0% 0%, color-mix(in oklab, var(--viz) 13%, transparent), transparent 70%),
-    radial-gradient(50% 80% at 100% 100%, color-mix(in oklab, var(--accent) 7%, transparent), transparent 70%);
-  background-size: 18px 18px, auto, auto;
+    radial-gradient(60% 90% at 0% 0%, color-mix(in oklab, var(--viz) 6%, transparent), transparent 70%);
+  background-size: 18px 18px, auto;
 }
 .scene-dash {
   stroke-dasharray: 6 5;
@@ -406,22 +409,22 @@
 }
 
 /* Static code highlighting (matches the Monaco themes) */
-.tok-keyword { color: #ffd43b; }
-.tok-builtin { color: #7fc1ff; }
-.tok-string { color: #8fd6a8; }
-.tok-number { color: #f6a86b; }
-.tok-comment { color: #5e6e8c; font-style: italic; }
-.tok-def { color: #ffe9a3; }
-.tok-deco { color: #c7a6ff; }
-.tok-punct { color: #8fa3c2; }
-.light .tok-keyword { color: #2c6497; font-weight: 600; }
-.light .tok-builtin { color: #2c6497; }
-.light .tok-string { color: #1f7a4d; }
-.light .tok-number { color: #b4561b; }
-.light .tok-comment { color: #8492a6; }
-.light .tok-def { color: #7a4d00; }
-.light .tok-deco { color: #7a3fd1; }
-.light .tok-punct { color: #51617a; }
+.tok-keyword { color: #f2c14e; }
+.tok-builtin { color: #6cc7bb; }
+.tok-string { color: #a5cc8c; }
+.tok-number { color: #ef8a5a; }
+.tok-comment { color: #878074; font-style: italic; }
+.tok-def { color: #f5d98c; }
+.tok-deco { color: #b8a6f0; }
+.tok-punct { color: #a39a8c; }
+.light .tok-keyword { color: #11655d; font-weight: 600; }
+.light .tok-builtin { color: #11655d; }
+.light .tok-string { color: #3f7a2a; }
+.light .tok-number { color: #b5541f; }
+.light .tok-comment { color: #766e62; }
+.light .tok-def { color: #7a5200; }
+.light .tok-deco { color: #6b4fc4; }
+.light .tok-punct { color: #5d564c; }
 
 /* Thin, themed scrollbars */
 * {

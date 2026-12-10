@@ -107,7 +107,7 @@ function LessonView({ lesson }: { lesson: Lesson }) {
                 "grid size-16 shrink-0 place-items-center rounded-2xl border font-mono text-sm font-bold sm:size-20 sm:text-base",
                 lesson.kind === "project" ? "border-accent/50 bg-accent/15 text-accent-ink" : "border-primary-2/40 bg-primary/20 text-ink",
               )}
-              style={{ boxShadow: `0 12px 40px -12px ${level.color}` }}
+              style={{ boxShadow: `inset 0 -2px 0 color-mix(in oklab, ${level.color} 35%, transparent)` }}
             >
               <span className="px-1 text-center leading-tight">{lesson.glyph}</span>
             </motion.div>

@@ -7,12 +7,12 @@ export function LogoMark({ size = 30 }: { size?: number }) {
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
       <defs>
         <linearGradient id="lg-b" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#5a9ad6" />
-          <stop offset="1" stopColor="#3776AB" />
+          <stop offset="0" stopColor="#4cc2b4" />
+          <stop offset="1" stopColor="#1a7f75" />
         </linearGradient>
         <linearGradient id="lg-y" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#FFE873" />
-          <stop offset="1" stopColor="#FFD43B" />
+          <stop offset="0" stopColor="#f7d47a" />
+          <stop offset="1" stopColor="#f2c14e" />
         </linearGradient>
       </defs>
       <rect width="64" height="64" rx="18" fill="url(#lg-b)" opacity="0.16" />

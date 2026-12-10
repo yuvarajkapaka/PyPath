@@ -10,7 +10,7 @@ import { cn } from "@/lib/cn";
 
 const TONE: Record<Approach["name"], string> = {
   Brute: "bg-surface-2 text-ink-2 border-line-2",
-  Better: "bg-[#4f91d0]/15 text-[#7db4ea] border-[#4f91d0]/30",
+  Better: "bg-primary-2/12 text-primary-2 border-primary-2/30",
   Optimal: "bg-success/12 text-success border-success/30",
 };
 

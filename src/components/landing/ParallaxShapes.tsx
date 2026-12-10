@@ -16,8 +16,6 @@ interface ShapeDef {
 }
 
 const SHAPES: ShapeDef[] = [
-  { x: "6%", y: "10%", depth: 0.25, size: 220, tone: "primary" },
-  { x: "78%", y: "58%", depth: 0.3, size: 260, tone: "accent" },
   { text: "def", x: "1.5%", y: "80%", depth: 0.9, rotate: -10, tone: "primary", wideOnly: true },
   { text: "{ }", x: "44%", y: "4%", depth: 0.6, rotate: 8, tone: "accent", wideOnly: true },
   { text: ">>>", x: "90%", y: "8%", depth: 1.1, rotate: 6, tone: "plain", wideOnly: true },

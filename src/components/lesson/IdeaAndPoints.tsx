@@ -12,7 +12,6 @@ export function IdeaBlock({ lesson }: { lesson: Lesson }) {
     <div className="space-y-5">
       <Paragraphs items={lesson.idea.text} className="space-y-3 text-[17px] leading-relaxed text-ink-2" />
       <div className="relative overflow-hidden rounded-2xl border border-accent/25 bg-accent/[0.06] p-5">
-        <div className="pointer-events-none absolute -top-10 -right-10 size-32 rounded-full bg-accent/10 blur-2xl" />
         <p className="mb-1 flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-accent-ink uppercase">
           <Icon name="bulb" size={14} /> In real life
         </p>

@@ -1,6 +1,6 @@
 import confetti from "canvas-confetti";
 
-const COLORS = ["#3776AB", "#4F91D0", "#FFD43B", "#FFE873", "#5AD19A", "#ffffff"];
+const COLORS = ["#1a7f75", "#4cc2b4", "#f2c14e", "#f7d47a", "#ef8a5a", "#fff8ec"];
 
 function reduced() {
   return typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;

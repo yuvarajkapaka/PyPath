@@ -108,14 +108,6 @@ export default function Landing() {
             style={{ transformPerspective: 1200 }}
             className="relative"
           >
-            <div
-              aria-hidden="true"
-              className="absolute -inset-6 -z-10 rounded-[2rem] opacity-70 blur-2xl"
-              style={{
-                background:
-                  "radial-gradient(60% 60% at 30% 30%, color-mix(in oklab, var(--primary) 45%, transparent), transparent), radial-gradient(50% 50% at 80% 80%, color-mix(in oklab, var(--accent) 25%, transparent), transparent)",
-              }}
-            />
             <TypingEditor />
           </motion.div>
         </Container>
@@ -217,7 +209,7 @@ export default function Landing() {
                 <TiltCard spot={l.color} className="flex h-full flex-col p-6">
                   <div className="mb-4 flex items-center gap-3">
                     <span
-                      className="grid size-11 place-items-center rounded-xl font-display text-lg font-bold text-[#0b1220]"
+                      className="grid size-11 place-items-center rounded-xl font-display text-lg font-bold text-[#17140f]"
                       style={{ background: l.color }}
                     >
                       {l.id}

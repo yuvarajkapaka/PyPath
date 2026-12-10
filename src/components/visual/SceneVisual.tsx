@@ -829,7 +829,7 @@ function Output({ p }: { p: OutputPanel }) {
     seen.current = p.lines.length;
   }, [p.lines.length]);
   return (
-    <div className="min-w-44 overflow-hidden rounded-lg border border-[color-mix(in_oklab,var(--k-output)_30%,var(--line))] bg-[#0a0f1a] text-[#d7e3f4]">
+    <div className="min-w-44 overflow-hidden rounded-lg border border-[color-mix(in_oklab,var(--k-output)_30%,var(--line))] bg-[#0f0e0d] text-[#ece5d8]">
       <div className="flex items-center gap-1 border-b border-white/10 px-2 py-1.5" aria-hidden="true">
         <span className="size-2 rounded-full bg-[#ff6b5f]" />
         <span className="size-2 rounded-full bg-[#febc2e]" />
@@ -841,12 +841,12 @@ function Output({ p }: { p: OutputPanel }) {
         ) : (
           p.lines.map((l, k) => (
             <div key={k} className="flex">
-              <span aria-hidden="true" className="mr-2 text-[#4ade80] select-none">›</span>
+              <span aria-hidden="true" className="mr-2 text-[#a5cc8c] select-none">›</span>
               <span>{k >= prev ? <TypeLine text={l} /> : l || " "}</span>
             </div>
           ))
         )}
-        <span aria-hidden="true" className="ml-4 inline-block h-3.5 w-1.5 translate-y-0.5 bg-[#4ade80] [animation:pp-blink_1s_steps(1)_infinite]" />
+        <span aria-hidden="true" className="ml-4 inline-block h-3.5 w-1.5 translate-y-0.5 bg-[#a5cc8c] [animation:pp-blink_1s_steps(1)_infinite]" />
       </pre>
     </div>
   );

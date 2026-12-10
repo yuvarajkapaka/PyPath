@@ -27,11 +27,11 @@ export function RunButton({
 }) {
   const styles =
     variant === "primary"
-      ? "text-white bg-gradient-to-b from-primary-2 to-primary shadow-[0_8px_24px_-10px_color-mix(in_oklab,var(--primary)_90%,transparent),inset_0_1px_0_rgb(255_255_255/0.18)]"
+      ? "text-white bg-primary hover:bg-[color-mix(in_oklab,var(--primary)_88%,white)] shadow-[inset_0_-2px_0_rgb(0_0_0/0.22),inset_0_1px_0_rgb(255_255_255/0.12)]"
       : variant === "dsa"
-        ? "text-white bg-gradient-to-b from-dsa-2 to-dsa shadow-[0_8px_24px_-10px_color-mix(in_oklab,var(--dsa)_90%,transparent),inset_0_1px_0_rgb(255_255_255/0.2)]"
+        ? "text-[#17112e] bg-dsa hover:bg-[color-mix(in_oklab,var(--dsa)_88%,white)] shadow-[inset_0_-2px_0_rgb(0_0_0/0.22),inset_0_1px_0_rgb(255_255_255/0.12)]"
         : variant === "accent"
-        ? "text-[#1a1400] bg-gradient-to-b from-[#ffe16b] to-accent shadow-[0_8px_24px_-12px_rgb(255_212_59/0.8),inset_0_1px_0_rgb(255_255_255/0.5)]"
+        ? "text-[#241a00] bg-accent hover:bg-[color-mix(in_oklab,var(--accent)_88%,white)] shadow-[inset_0_-2px_0_rgb(0_0_0/0.22),inset_0_1px_0_rgb(255_255_255/0.12)]"
         : "text-ink border border-line-2 bg-surface-2 hover:border-primary-2/50";
 
   return (

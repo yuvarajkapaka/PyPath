@@ -46,7 +46,7 @@ export function BadgeMedal({
         style={{
           borderColor: earned ? c : `color-mix(in oklab, ${c} 28%, var(--line-2))`,
           background: earned
-            ? `radial-gradient(circle at 32% 28%, color-mix(in oklab, ${c} 55%, white), ${c} 48%, color-mix(in oklab, ${c} 55%, #0b1220) 100%)`
+            ? `radial-gradient(circle at 32% 28%, color-mix(in oklab, ${c} 55%, white), ${c} 48%, color-mix(in oklab, ${c} 55%, #17140f) 100%)`
             : `radial-gradient(circle at 32% 28%, color-mix(in oklab, ${c} 16%, var(--elev)), var(--elev) 75%)`,
           boxShadow: earned
             ? `inset 0 2px 0 rgb(255 255 255 / 0.35), inset 0 -4px 10px rgb(0 0 0 / 0.25), 0 10px 24px -12px ${c}`
@@ -66,7 +66,7 @@ export function BadgeMedal({
           name={badge.icon}
           size={size * 0.38}
           strokeWidth={2.2}
-          className={earned ? "text-[#0b1220] drop-shadow-[0_1px_0_rgb(255_255_255/0.4)]" : undefined}
+          className={earned ? "text-[#17140f] drop-shadow-[0_1px_0_rgb(255_255_255/0.4)]" : undefined}
           style={earned ? undefined : { color: `color-mix(in oklab, ${c} 55%, var(--muted))`, opacity: 0.75 }}
         />
         {/* shine sweep on reveal */}

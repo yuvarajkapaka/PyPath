@@ -331,7 +331,7 @@ function LevelCard({ levelId, index }: { levelId: LevelId; index: number }) {
       <TiltCard max={4} spot={level.color} className="p-5">
       <div className="mb-3 flex items-center gap-3">
         <span
-          className="grid size-10 place-items-center rounded-xl font-display text-lg font-bold text-[#0b1220]"
+          className="grid size-10 place-items-center rounded-xl font-display text-lg font-bold text-[#17140f]"
           style={{ background: level.color }}
         >
           {level.id}
@@ -449,11 +449,11 @@ function Stats() {
     { label: "Lessons complete", value: LESSONS.filter((l) => s.completed[l.id]).length, icon: "book", color: "var(--primary-2)", total: LESSONS.length },
     { label: "Challenges solved", value: challengesSolved(s), icon: "target", color: "var(--accent)", total: CHALLENGES.length },
     { label: "Code runs", value: s.stats.runs, icon: "play", color: "var(--success)" },
-    { label: "Checks passed", value: s.stats.checksPassed, icon: "check", color: "#5ec8d8" },
+    { label: "Checks passed", value: s.stats.checksPassed, icon: "check", color: "#4cc2b4" },
     { label: "Errors fixed", value: s.stats.errorsFixed, icon: "bug", color: "var(--danger)" },
-    { label: "Perfect quizzes", value: s.stats.perfectQuizzes, icon: "star", color: "#f2a65a" },
+    { label: "Perfect quizzes", value: s.stats.perfectQuizzes, icon: "star", color: "#e3b878" },
     { label: "Right predictions", value: s.stats.predictsRight, icon: "eye", color: "var(--dsa)" },
-    { label: "Snippets saved", value: s.snippets.length, icon: "save", color: "#7db3e6" },
+    { label: "Snippets saved", value: s.snippets.length, icon: "save", color: "#6fb0d8" },
   ];
   return (
     <div ref={ref} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -461,7 +461,7 @@ function Stats() {
         <TiltCard key={it.label} max={4} spot={it.color} className="group overflow-hidden p-4">
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -top-8 -right-8 size-24 rounded-full opacity-25 blur-2xl transition-opacity duration-300 group-hover:opacity-50"
+            className="pointer-events-none absolute inset-x-0 top-0 h-0.5 opacity-60 transition-opacity duration-300 group-hover:opacity-100"
             style={{ background: it.color }}
           />
           <span

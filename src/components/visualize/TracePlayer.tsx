@@ -333,7 +333,7 @@ export function TracePlayer({
         </div>
 
         {/* printed so far */}
-        <div className="overflow-hidden rounded-xl border border-[color-mix(in_oklab,var(--k-output)_30%,var(--line))] bg-[#0a0f1a] text-[#d7e3f4]">
+        <div className="overflow-hidden rounded-xl border border-[color-mix(in_oklab,var(--k-output)_30%,var(--line))] bg-[#0f0e0d] text-[#ece5d8]">
           <p className="flex items-center gap-1.5 border-b border-white/10 px-3 py-1.5 text-[11px] font-semibold tracking-wider text-white/55 uppercase">
             <span className="mr-1 flex gap-1" aria-hidden="true">
               <span className="size-2 rounded-full bg-[#ff6b5f]" />
@@ -349,7 +349,7 @@ export function TracePlayer({
                 {newlyPrinted && (
                   <motion.span
                     key={index}
-                    className="rounded-sm text-[#4ade80]"
+                    className="rounded-sm text-[#a5cc8c]"
                     initial={reduce ? false : { opacity: 0, backgroundColor: "rgba(74,222,128,0.28)" }}
                     animate={{ opacity: 1, backgroundColor: "rgba(74,222,128,0)" }}
                     transition={{ duration: 0.9 }}
@@ -361,7 +361,7 @@ export function TracePlayer({
             ) : (
               <span className="text-white/40">Nothing printed yet.</span>
             )}
-            <span aria-hidden="true" className="ml-0.5 inline-block h-3.5 w-1.5 translate-y-0.5 bg-[#4ade80] [animation:pp-blink_1s_steps(1)_infinite]" />
+            <span aria-hidden="true" className="ml-0.5 inline-block h-3.5 w-1.5 translate-y-0.5 bg-[#a5cc8c] [animation:pp-blink_1s_steps(1)_infinite]" />
           </pre>
         </div>
 

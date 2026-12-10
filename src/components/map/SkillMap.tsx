@@ -243,13 +243,10 @@ function LevelBanner({
       transition={softSpring}
       className={cn("glass relative overflow-hidden rounded-[var(--radius-card)] p-5 sm:p-6", locked && "opacity-80")}
     >
-      <div
-        className="pointer-events-none absolute -top-16 -right-16 size-48 rounded-full blur-3xl"
-        style={{ background: level.color, opacity: 0.16 }}
-      />
+      <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1" style={{ background: level.color }} />
       <div className="relative flex flex-wrap items-center gap-4">
         <div
-          className="grid size-12 shrink-0 place-items-center rounded-2xl font-display text-xl font-bold text-[#0b1220]"
+          className="grid size-12 shrink-0 place-items-center rounded-2xl font-display text-xl font-bold text-[#17140f]"
           style={{ background: level.color }}
         >
           {level.id}
