@@ -161,6 +161,53 @@
       0 0 0 1px color-mix(in oklab, var(--primary-2) 20%, transparent),
       0 10px 40px -10px color-mix(in oklab, var(--primary) 55%, transparent);
   }
+  /* A soft light that follows the mouse across a card, plus a brighter rim near the pointer.
+     TiltCard sets --mx/--my; --spot is the card's colour. Fades in on hover only. */
+  .spotlight {
+    position: relative;
+    isolation: isolate;
+    --spot-a: 0%;
+    transition:
+      --spot-a 300ms ease,
+      border-color 200ms ease,
+      box-shadow 250ms ease;
+  }
+  .spotlight:hover,
+  .spotlight:focus-within {
+    --spot-a: 100%;
+  }
+  .spotlight::before,
+  .spotlight::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: var(--spot-a);
+  }
+  .spotlight::before {
+    z-index: -1;
+    background: radial-gradient(
+      380px circle at var(--mx, 50%) var(--my, 0%),
+      color-mix(in oklab, var(--spot, var(--primary-2)) 14%, transparent),
+      transparent 65%
+    );
+  }
+  .spotlight::after {
+    padding: 1px;
+    background: radial-gradient(
+      220px circle at var(--mx, 50%) var(--my, 0%),
+      color-mix(in oklab, var(--spot, var(--primary-2)) 75%, transparent),
+      transparent 70%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
   .text-gradient {
     background: linear-gradient(100deg, var(--primary-2) 0%, #7db3e6 40%, var(--accent) 100%);
     -webkit-background-clip: text;
@@ -184,6 +231,12 @@
     background: color-mix(in oklab, var(--primary) 16%, transparent);
     color: var(--ink);
   }
+}
+
+@property --spot-a {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
 }
 
 /* Soft background glow that sits behind every page */

@@ -192,40 +192,88 @@ export default function Practice() {
   );
 }
 
+/** A tiny code-ish picture for each challenge topic, shown on the card's tile. */
+const TOPIC_GLYPH: Record<string, string> = {
+  Operators: "+ %",
+  Strings: 'f"{}"',
+  Loops: "for",
+  Lists: "[ ]",
+  Dictionaries: "{k:v}",
+  "If / else": "if:",
+  Comprehensions: "[x…]",
+  Errors: "try",
+  Classes: "class",
+  Regex: "r\\d+",
+  Sorting: "sorted",
+  Files: "open",
+  Recursion: "f(f)",
+  Generators: "yield",
+  Decorators: "@",
+  Dataclasses: "@dc",
+  "Big-O": "O(n)",
+  asyncio: "await",
+};
+
 function ChallengeCard({ c, search }: { c: Challenge; search: string }) {
   const state = useProgress((s) => s.exercises[c.id]);
   const lvl = LEVELS.find((l) => l.id === c.level)!;
   const solved = !!state?.solved;
   const started = !solved && (state?.attempts ?? 0) > 0;
+  const glyph = TOPIC_GLYPH[c.topic] ?? "py";
+  const tone = solved ? "var(--success)" : lvl.color;
   return (
-    <TiltCard max={5} className="h-full">
+    <TiltCard max={5} spot={tone} className="group h-full">
       <Link
         to={`/practice/${c.id}`}
         state={{ search }}
         className="flex h-full flex-col rounded-[var(--radius-card)] p-5 focus-visible:outline-offset-[-2px]"
       >
-        <div className="mb-3 flex items-center gap-2 text-xs font-medium text-muted">
-          <span className="size-2 rounded-full" style={{ background: lvl.color }} aria-hidden="true" />
-          {lvl.name} · {c.topic}
-          <span className="ml-auto">
-            {solved ? (
-              <span className="inline-flex items-center gap-1 font-semibold text-success">
-                <DrawCheck size={18} /> Solved
+        <div className="mb-3 flex items-start gap-3">
+          <span
+            aria-hidden="true"
+            className="relative grid size-12 shrink-0 place-items-center rounded-xl border font-mono font-bold transition-transform duration-300 ease-out group-hover:-rotate-6 group-hover:scale-110"
+            style={{
+              color: tone,
+              borderColor: `color-mix(in oklab, ${tone} 40%, transparent)`,
+              background: `linear-gradient(145deg, color-mix(in oklab, ${tone} 24%, transparent), color-mix(in oklab, ${tone} 6%, transparent))`,
+              fontSize: glyph.length > 4 ? 11 : glyph.length > 2 ? 13 : 16,
+            }}
+          >
+            {glyph}
+            {solved && (
+              <span className="absolute -right-1.5 -bottom-1.5 grid size-5 place-items-center rounded-full border-2 border-bg bg-success text-[#06281a]">
+                <Icon name="check" size={11} strokeWidth={3.5} />
               </span>
-            ) : started ? (
-              <span className="text-accent-ink">In progress</span>
-            ) : null}
+            )}
           </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2 text-xs font-medium text-muted">
+              <span className="size-2 rounded-full" style={{ background: lvl.color }} aria-hidden="true" />
+              <span className="truncate">
+                {lvl.name} · {c.topic}
+              </span>
+              <span className="ml-auto shrink-0">
+                {solved ? (
+                  <span className="inline-flex items-center gap-1 font-semibold text-success">
+                    <DrawCheck size={18} /> Solved
+                  </span>
+                ) : started ? (
+                  <span className="text-accent-ink">In progress</span>
+                ) : null}
+              </span>
+            </div>
+            <h2 className="mt-0.5 text-lg leading-snug font-semibold text-ink">{c.title}</h2>
+          </div>
         </div>
-        <h2 className="text-lg font-semibold text-ink">{c.title}</h2>
-        <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted">{plain(c.prompt[0])}</p>
+        <p className="line-clamp-2 text-sm leading-relaxed text-muted">{plain(c.prompt[0])}</p>
         <div className="mt-auto flex items-center gap-2 pt-4">
           <DifficultyTag level={c.difficulty} />
           <span className="rounded-full border border-line px-2 py-0.5 font-mono text-[11px] font-semibold text-ink-2">
             +{XP.challenge[c.difficulty]} XP
           </span>
           <span className="ml-auto inline-flex items-center gap-1 text-sm font-semibold text-primary-2">
-            {solved ? "Open" : started ? "Continue" : "Solve"} <Icon name="arrowRight" size={14} />
+            {solved ? "Open" : started ? "Continue" : "Solve"}
+            <Icon name="arrowRight" size={14} className="transition-transform duration-200 group-hover:translate-x-1" />
           </span>
         </div>
       </Link>

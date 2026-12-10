@@ -214,7 +214,7 @@ export default function Landing() {
             const project = lessons.find((x) => x.kind === "project");
             return (
               <RevealItem key={l.id}>
-                <TiltCard className="flex h-full flex-col p-6">
+                <TiltCard spot={l.color} className="flex h-full flex-col p-6">
                   <div className="mb-4 flex items-center gap-3">
                     <span
                       className="grid size-11 place-items-center rounded-xl font-display text-lg font-bold text-[#0b1220]"

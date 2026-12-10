@@ -1,6 +1,6 @@
 import { ReviewCard } from "@/components/review/ReviewCard";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useInView } from "motion/react";
+import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { Container } from "@/components/layout/Container";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { XpRing } from "@/components/game/XpRing";
@@ -327,7 +327,8 @@ function LevelCard({ levelId, index }: { levelId: LevelId; index: number }) {
   const inView = useInView(ref, { once: true, amount: 0.5 });
   const locked = !isUnlocked(lessons[0].id, completed);
   return (
-    <div ref={ref} className="glass glow-hover rounded-[var(--radius-card)] p-5">
+    <div ref={ref} className="h-full">
+      <TiltCard max={4} spot={level.color} className="p-5">
       <div className="mb-3 flex items-center gap-3">
         <span
           className="grid size-10 place-items-center rounded-xl font-display text-lg font-bold text-[#0b1220]"
@@ -356,6 +357,7 @@ function LevelCard({ levelId, index }: { levelId: LevelId; index: number }) {
         />
       </div>
       <p className="mt-3 line-clamp-1 text-xs text-muted">{level.tagline}</p>
+      </TiltCard>
     </div>
   );
 }
@@ -369,6 +371,7 @@ function BadgeCard({ badge, earnedAt, isNew }: { badge: Badge; earnedAt?: number
   const progress = earned ? 1 : (badge.progress?.(ctx) ?? 0);
   // A new badge shows as locked until it scrolls into view, then flips over.
   const showEarned = earned && (!isNew || inView);
+  const reduce = useReducedMotion();
 
   return (
     <motion.li
@@ -394,7 +397,19 @@ function BadgeCard({ badge, earnedAt, isNew }: { badge: Badge; earnedAt?: number
           </motion.span>
         )}
       </AnimatePresence>
-      <BadgeMedal key={showEarned ? "on" : "off"} badge={badge} earned={showEarned} reveal={isNew && showEarned} size={64} />
+      <motion.div
+        whileHover={reduce ? undefined : { rotate: [0, -8, 6, -3, 0], scale: 1.06 }}
+        transition={{ duration: 0.5 }}
+      >
+        <BadgeMedal
+          key={showEarned ? "on" : "off"}
+          badge={badge}
+          earned={showEarned}
+          reveal={isNew && showEarned}
+          size={64}
+          progress={inView ? progress : 0}
+        />
+      </motion.div>
       <p className={cn("mt-3 font-display text-sm font-semibold", earned ? "text-ink" : "text-ink-2")}>{badge.name}</p>
       <p className="mt-0.5 text-xs leading-snug text-muted">{badge.description}</p>
       <div className="mt-auto w-full pt-3">
@@ -412,7 +427,8 @@ function BadgeCard({ badge, earnedAt, isNew }: { badge: Badge; earnedAt?: number
             aria-valuemax={100}
           >
             <motion.div
-              className="h-full w-full origin-left rounded-full bg-primary-2"
+              className="h-full w-full origin-left rounded-full"
+              style={{ background: badge.color }}
               initial={{ scaleX: 0 }}
               animate={{ scaleX: inView ? progress : 0 }}
               transition={softSpring}
@@ -429,27 +445,48 @@ function Stats() {
   const s = useProgress();
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.3 });
-  const items: { label: string; value: number; icon: IconName; total?: number }[] = [
-    { label: "Lessons complete", value: LESSONS.filter((l) => s.completed[l.id]).length, icon: "book", total: LESSONS.length },
-    { label: "Challenges solved", value: challengesSolved(s), icon: "target", total: CHALLENGES.length },
-    { label: "Code runs", value: s.stats.runs, icon: "play" },
-    { label: "Checks passed", value: s.stats.checksPassed, icon: "check" },
-    { label: "Errors fixed", value: s.stats.errorsFixed, icon: "bug" },
-    { label: "Perfect quizzes", value: s.stats.perfectQuizzes, icon: "star" },
-    { label: "Right predictions", value: s.stats.predictsRight, icon: "eye" },
-    { label: "Snippets saved", value: s.snippets.length, icon: "save" },
+  const items: { label: string; value: number; icon: IconName; color: string; total?: number }[] = [
+    { label: "Lessons complete", value: LESSONS.filter((l) => s.completed[l.id]).length, icon: "book", color: "var(--primary-2)", total: LESSONS.length },
+    { label: "Challenges solved", value: challengesSolved(s), icon: "target", color: "var(--accent)", total: CHALLENGES.length },
+    { label: "Code runs", value: s.stats.runs, icon: "play", color: "var(--success)" },
+    { label: "Checks passed", value: s.stats.checksPassed, icon: "check", color: "#5ec8d8" },
+    { label: "Errors fixed", value: s.stats.errorsFixed, icon: "bug", color: "var(--danger)" },
+    { label: "Perfect quizzes", value: s.stats.perfectQuizzes, icon: "star", color: "#f2a65a" },
+    { label: "Right predictions", value: s.stats.predictsRight, icon: "eye", color: "var(--dsa)" },
+    { label: "Snippets saved", value: s.snippets.length, icon: "save", color: "#7db3e6" },
   ];
   return (
     <div ref={ref} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {items.map((it) => (
-        <div key={it.label} className="glass rounded-2xl p-4">
-          <Icon name={it.icon} size={16} className="mb-2 text-primary-2" />
+        <TiltCard key={it.label} max={4} spot={it.color} className="group overflow-hidden p-4">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-8 -right-8 size-24 rounded-full opacity-25 blur-2xl transition-opacity duration-300 group-hover:opacity-50"
+            style={{ background: it.color }}
+          />
+          <span
+            className="mb-2 grid size-8 place-items-center rounded-lg transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"
+            style={{ color: it.color, background: `color-mix(in oklab, ${it.color} 16%, transparent)` }}
+          >
+            <Icon name={it.icon} size={16} />
+          </span>
           <p className="font-display text-2xl font-bold text-ink tabular-nums">
             {inView ? <CountUp value={it.value} /> : 0}
             {it.total !== undefined && <span className="text-sm font-semibold text-muted"> / {it.total}</span>}
           </p>
           <p className="text-xs text-muted">{it.label}</p>
-        </div>
+          {it.total !== undefined && (
+            <div className="mt-2 h-1 overflow-hidden rounded-full bg-surface-2">
+              <motion.div
+                className="h-full w-full origin-left rounded-full"
+                style={{ background: it.color }}
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: inView ? it.value / it.total : 0 }}
+                transition={softSpring}
+              />
+            </div>
+          )}
+        </TiltCard>
       ))}
     </div>
   );
