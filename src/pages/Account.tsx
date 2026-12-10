@@ -429,6 +429,7 @@ function Profile() {
   const [confirm, setConfirm] = useState("");
   const [showDelete, setShowDelete] = useState(false);
   const [error, setError] = useState("");
+  const [unsaved, setUnsaved] = useState(false);
   const navigate = useNavigate();
   const shown = account.name ?? account.email ?? "Learner";
 
@@ -470,11 +471,16 @@ function Profile() {
           disabled={busy}
           onClick={async () => {
             setBusy(true);
-            await signOut();
+            const result = await signOut(unsaved);
+            if (result === "unsaved") {
+              setUnsaved(true);
+              setBusy(false);
+              return;
+            }
             navigate("/", { replace: true });
           }}
         >
-          <Icon name="logout" size={16} /> Sign out
+          <Icon name="logout" size={16} /> {unsaved ? "Sign out anyway" : "Sign out"}
         </Button>
         {account.provider === "email" && (
           <Link to="/auth/reset" className="inline-flex h-10 items-center rounded-xl px-3 text-sm font-medium text-ink-2 hover:bg-surface-2 hover:text-ink">
@@ -482,7 +488,14 @@ function Profile() {
           </Link>
         )}
       </div>
-      <p className="mt-3 text-xs text-muted">Signing out removes your progress from this browser. It stays safe in your account.</p>
+      {unsaved ? (
+        <p role="alert" className="mt-3 text-sm text-danger">
+          Your latest progress hasn't reached the cloud yet (are you offline?). Reconnect and try again. If you sign
+          out anyway, this browser keeps its copy so nothing is lost.
+        </p>
+      ) : (
+        <p className="mt-3 text-xs text-muted">Signing out removes your progress from this browser. It stays safe in your account.</p>
+      )}
 
       <div className="mt-8 border-t border-line pt-5">
         {!showDelete ? (

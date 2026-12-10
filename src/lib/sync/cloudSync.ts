@@ -6,9 +6,9 @@ import { mergeDsa, mergeProgress } from "./merge";
 
 /**
  * Keeps this browser's progress and the signed-in user's cloud row in step.
- * On sign-in: download, merge with what's here (guest work is kept), upload the result.
- * After that: every change is uploaded a moment later. Progress still lives in localStorage,
- * so the app works offline exactly as before; the cloud is a copy that follows you around.
+ * Every upload first downloads the cloud copy and merges it in (merge rules never drop work),
+ * so a device that was offline, or a second tab with an older copy, can't overwrite newer
+ * progress. Progress still lives in localStorage, so the app works offline exactly as before.
  */
 
 export type SyncState = "off" | "syncing" | "saved" | "offline" | "error";
@@ -22,6 +22,12 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 let unsubs: (() => void)[] = [];
 let applying = false;
 let dirty = false;
+/** The next upload replaces the cloud copy instead of merging (after "Start over"). */
+let replaceNext = false;
+/** Uploads run one at a time. */
+let queue: Promise<unknown> = Promise.resolve();
+/** What the cloud last confirmed, so changes that change nothing don't cause uploads. */
+let lastSaved = "";
 
 const pickProgress = () => {
   const s = useProgress.getState();
@@ -32,24 +38,69 @@ const pickDsa = () => {
   return { items, quickTest, lastItem, clearedSteps };
 };
 
-async function push(): Promise<void> {
-  if (!sb || !userId) return;
+const snapshot = () => JSON.stringify([pickProgress(), pickDsa()]);
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+const failed = () => useSync.setState({ state: navigator.onLine ? "error" : "offline" });
+
+async function upload(): Promise<boolean> {
+  const client = sb;
+  const uid = userId;
+  if (!client || !uid) return false;
   clearTimeout(timer);
   dirty = false;
+  const replace = replaceNext;
+  replaceNext = false;
   useSync.setState({ state: "syncing" });
-  const { error } = await sb
+
+  if (!replace) {
+    const { data, error } = await client.from("progress").select("python, dsa").eq("user_id", uid).maybeSingle();
+    if (userId !== uid) return false; // signed out meanwhile
+    if (error) {
+      dirty = true;
+      failed();
+      return false;
+    }
+    if (data) {
+      // Only touch the stores when the cloud added something, so the page doesn't re-render for nothing.
+      const python = mergeProgress(pickProgress(), data.python);
+      const dsa = mergeDsa(pickDsa(), data.dsa);
+      applying = true;
+      if (!same(python, pickProgress())) useProgress.setState(python);
+      if (!same(dsa, pickDsa())) useDsa.setState(dsa);
+      applying = false;
+    }
+  }
+
+  const sent = snapshot();
+  const { error } = await client
     .from("progress")
-    .upsert({ user_id: userId, python: pickProgress(), dsa: pickDsa() }, { onConflict: "user_id" });
+    .upsert({ user_id: uid, python: pickProgress(), dsa: pickDsa() }, { onConflict: "user_id" });
+  if (userId !== uid) return false;
   if (error) {
     dirty = true;
-    useSync.setState({ state: navigator.onLine ? "error" : "offline" });
-    return;
+    replaceNext ||= replace;
+    failed();
+    return false;
   }
-  useSync.setState({ state: "saved", at: Date.now() });
+  lastSaved = sent;
+  if (!dirty) useSync.setState({ state: "saved", at: Date.now() });
+  return true;
+}
+
+function push(): Promise<boolean> {
+  const run = queue.then(upload).catch(() => {
+    applying = false;
+    dirty = true;
+    failed();
+    return false;
+  });
+  queue = run;
+  return run;
 }
 
 function schedule() {
-  if (applying) return;
+  if (applying || (!replaceNext && snapshot() === lastSaved)) return;
   dirty = true;
   clearTimeout(timer);
   timer = setTimeout(() => void push(), DEBOUNCE);
@@ -63,32 +114,38 @@ function onHide() {
 }
 
 export async function startSync(client: SupabaseClient, uid: string) {
-  if (userId === uid && unsubs.length) return;
-  stopSync();
+  if (userId === uid) return; // already running (INITIAL_SESSION and SIGNED_IN both arrive)
+  void stopSync();
   sb = client;
   userId = uid;
-  useSync.setState({ state: "syncing" });
-
-  const { data, error } = await client.from("progress").select("python, dsa").eq("user_id", uid).maybeSingle();
-  if (userId !== uid) return; // signed out meanwhile
-  if (error) {
-    useSync.setState({ state: navigator.onLine ? "error" : "offline" });
-  } else if (data) {
-    applying = true;
-    useProgress.setState(mergeProgress(pickProgress(), data.python));
-    useDsa.setState(mergeDsa(pickDsa(), data.dsa));
-    applying = false;
-  }
-
   unsubs = [useProgress.subscribe(schedule), useDsa.subscribe(schedule)];
   window.addEventListener("online", onOnline);
   document.addEventListener("visibilitychange", onHide);
-  if (!error) await push();
+  // First upload downloads and merges the cloud copy (guest work is kept), then saves the result.
+  dirty = true;
+  await push();
 }
 
-/** Stop following changes. `flush` uploads pending work first; `clearLocal` wipes this browser's copy (sign-out). */
-export async function stopSync(opts: { flush?: boolean; clearLocal?: boolean } = {}) {
-  if (opts.flush && dirty) await push();
+/** Upload anything not yet saved. Resolves true when the cloud has everything. */
+export async function flushSync(): Promise<boolean> {
+  if (!userId) return true;
+  if (dirty || replaceNext) await push();
+  else await queue;
+  return !dirty && !replaceNext;
+}
+
+/** After "Start over": the reset should win over the cloud copy instead of being merged away. */
+export function replaceCloudCopy() {
+  if (!userId) return;
+  replaceNext = true;
+  dirty = true;
+  clearTimeout(timer);
+  timer = setTimeout(() => void push(), DEBOUNCE);
+}
+
+/** Stop following changes. `clearLocal` wipes this browser's copy (sign-out), but never unsaved work. */
+export async function stopSync(opts: { clearLocal?: boolean } = {}) {
+  const unsaved = dirty || replaceNext;
   clearTimeout(timer);
   unsubs.forEach((u) => u());
   unsubs = [];
@@ -97,8 +154,10 @@ export async function stopSync(opts: { flush?: boolean; clearLocal?: boolean } =
   sb = null;
   userId = null;
   dirty = false;
+  replaceNext = false;
+  lastSaved = "";
   useSync.setState({ state: "off", at: null });
-  if (opts.clearLocal) {
+  if (opts.clearLocal && !unsaved) {
     // A shared computer shouldn't keep the last person's progress. It is safe in the cloud.
     applying = true;
     useProgress.getState().resetAll();

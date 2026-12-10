@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import type { AuthError, Session, SupabaseClient } from "@supabase/supabase-js";
 import { authEnabled, getSupabase, hasSessionHint, safeNext } from "@/lib/supabase";
-import { startSync, stopSync } from "@/lib/sync/cloudSync";
+import { flushSync, startSync, stopSync } from "@/lib/sync/cloudSync";
 
 export interface Account {
   id: string;
@@ -130,11 +130,16 @@ export async function updatePassword(password: string) {
   return error;
 }
 
-export async function signOut() {
+/**
+ * Saves anything unsaved, then ends the session and clears this browser's copy.
+ * If the last changes can't be saved (offline), nothing is signed out unless `force` is set,
+ * and even then this browser keeps its copy so no progress is lost.
+ */
+export async function signOut(force = false): Promise<"ok" | "unsaved"> {
   const sb = await wire();
-  // Push anything unsaved first, then end the session (and clear this browser's copy).
-  await stopSync({ flush: true });
+  if (!(await flushSync()) && !force) return "unsaved";
   await sb.auth.signOut({ scope: "local" });
+  return "ok";
 }
 
 export async function deleteAccount() {

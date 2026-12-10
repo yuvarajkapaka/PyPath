@@ -16,6 +16,7 @@ import { CHALLENGES } from "@/content/challenges";
 import { LESSONS, LEVELS, getLesson, lessonsInLevel } from "@/content";
 import type { LevelId } from "@/content/types";
 import { XP, dayKey, levelInfo, liveStreak, useProgress } from "@/store/progressStore";
+import { replaceCloudCopy } from "@/lib/sync/cloudSync";
 import { currentLessonId, isUnlocked } from "@/lib/unlock";
 import { describeBackup, downloadBackup, hasSavedData, parseBackup, restoreBackup } from "@/lib/backup";
 import { softSpring } from "@/lib/motion";
@@ -614,6 +615,7 @@ function ResetZone() {
                 variant="danger"
                 onClick={() => {
                   resetAll();
+                  replaceCloudCopy();
                   setConfirm(false);
                   setDone(true);
                 }}

@@ -313,7 +313,8 @@ export const useProgress = create<ProgressState>()(
         markUnlocksSeen: (ids) =>
           set((s) => {
             const fresh = ids.filter((id) => !s.seenUnlocks.includes(id));
-            return fresh.length ? { seenUnlocks: [...s.seenUnlocks, ...fresh] } : {};
+            // Same object back = no update, so nothing re-renders and cloud sync isn't woken.
+            return fresh.length ? { seenUnlocks: [...s.seenUnlocks, ...fresh] } : s;
           }),
 
         saveSnippet: (snip) =>
