@@ -9,6 +9,12 @@ const step: DsaStepData = {
   blurb: "Use a dictionary to remember what you've seen and turn slow searches into instant lookups.",
   topics: [
     {
+      title: "Theory",
+      items: [
+        { id: "s04-basic-hashing", title: "Basic Hashing", kind: "concept", difficulty: null, tier: null, links: {}, status: "ready" },
+      ],
+    },
+    {
       title: "FAQs",
       items: [
         { id: "s04-longest-consecutive-sequence-in-an-array", title: "Longest Consecutive Sequence in an Array", kind: "problem", difficulty: "Medium", tier: "Core", links: {"leetcode":"https://leetcode.com/problems/longest-consecutive-sequence/","tuf":"https://takeuforward.org/practice/dsa/longest-consecutive-sequence-in-an-array?category=faqs&source=strivers-a2z-dsa-sheet"}, status: "ready" },

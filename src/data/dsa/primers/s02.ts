@@ -333,6 +333,8 @@ for i in range(len(nums) - 1):
         { id: "s02-selection-sort", tip: "For each position i, find the index of the smallest item in `nums[i:]` and swap it into position i." },
         { id: "s02-bubble-sort", tip: "Repeatedly swap out-of-order neighbours; after pass i the last i items are final. Stop early if a pass makes no swaps." },
         { id: "s02-insertion-sorting", tip: "For each item, shift bigger items in the sorted prefix one step right, then drop the item into the gap." },
+        { id: "s02-recursive-bubble-sort", tip: "One bubble pass puts the largest item last; then call yourself on the first n − 1 items." },
+        { id: "s02-recursive-insertion-sort", tip: "Call yourself on the first n − 1 items, then slide the last item left into place." },
       ] },
       { technique: "Divide and conquer (O(n log n))", problems: [
         { id: "s02-merge-sorting", tip: "Split in half, sort each half, merge with two pointers (see the template)." },

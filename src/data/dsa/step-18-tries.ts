@@ -11,6 +11,7 @@ const step: DsaStepData = {
     {
       title: "Theory",
       items: [
+        { id: "s18-bit-prerequisites-for-trie-problems", title: "Bit PreRequisites for TRIE Problems", kind: "concept", difficulty: null, tier: null, links: {}, status: "ready" },
         { id: "s18-trie-implementation-and-operations", title: "Trie Implementation and Operations", kind: "problem", difficulty: "Medium", tier: "Core", links: {"leetcode":"https://leetcode.com/problems/implement-trie-prefix-tree/","tuf":"https://takeuforward.org/practice/dsa/trie-implementation-and-operations?category=triessubc&source=strivers-a2z-dsa-sheet"}, status: "ready" },
         { id: "s18-trie-implementation-and-advanced-operations", title: "Trie Implementation and Advanced Operations", kind: "problem", difficulty: null, tier: "Core", links: {"tuf":"https://takeuforward.org/practice/dsa/trie-implementation-and-advanced-operations?category=triessubc&source=strivers-a2z-dsa-sheet"}, status: "ready" },
       ],

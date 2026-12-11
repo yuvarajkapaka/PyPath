@@ -15,6 +15,17 @@ const step: DsaStepData = {
       ],
     },
     {
+      title: "Bit Fundamentals",
+      items: [
+        { id: "s09-check-if-the-i-th-bit-is-set-or-not", title: "Check if the i-th bit is Set or Not", kind: "problem", difficulty: "Easy", tier: null, links: {"tuf":"https://takeuforward.org/practice/dsa/check-if-the-i-th-bit-is-set-or-not?category=bit-fundamentals&source=strivers-a2z-dsa-sheet"}, status: "ready" },
+        { id: "s09-check-if-a-number-is-odd-or-not", title: "Check if a Number is Odd or Not", kind: "problem", difficulty: "Easy", tier: null, links: {"tuf":"https://takeuforward.org/practice/dsa/check-if-a-number-is-odd-or-not?category=bit-fundamentals&source=strivers-a2z-dsa-sheet"}, status: "ready" },
+        { id: "s09-check-if-a-number-is-power-of-2-or-not", title: "Check if a Number is Power of 2 or Not", kind: "problem", difficulty: "Easy", tier: null, links: {"leetcode":"https://leetcode.com/problems/power-of-two/","tuf":"https://takeuforward.org/practice/dsa/check-if-a-number-is-power-of-2-or-not?category=bit-fundamentals&source=strivers-a2z-dsa-sheet"}, status: "ready" },
+        { id: "s09-count-the-number-of-set-bits", title: "Count the Number of Set Bits", kind: "problem", difficulty: "Easy", tier: null, links: {"leetcode":"https://leetcode.com/problems/number-of-1-bits/","tuf":"https://takeuforward.org/practice/dsa/count-the-number-of-set-bits?category=bit-fundamentals&source=strivers-a2z-dsa-sheet"}, status: "ready" },
+        { id: "s09-set-the-rightmost-unset-bit", title: "Set the Rightmost Unset Bit", kind: "problem", difficulty: "Easy", tier: null, links: {"tuf":"https://takeuforward.org/practice/dsa/set-the-rightmost-unset-bit?category=bit-fundamentals&source=strivers-a2z-dsa-sheet"}, status: "ready" },
+        { id: "s09-swap-two-numbers", title: "Swap Two Numbers", kind: "problem", difficulty: "Easy", tier: null, links: {"tuf":"https://takeuforward.org/practice/dsa/swap-two-numbers?category=bit-fundamentals&source=strivers-a2z-dsa-sheet"}, status: "ready" },
+      ],
+    },
+    {
       title: "Problems",
       items: [
         { id: "s09-minimum-bit-flips-to-convert-number", title: "Minimum Bit Flips to Convert Number", kind: "problem", difficulty: "Easy", tier: "Basic", links: {"leetcode":"https://leetcode.com/problems/minimum-bit-flips-to-convert-number/","tuf":"https://takeuforward.org/practice/dsa/minimum-bit-flips-to-convert-number?category=problems&source=strivers-a2z-dsa-sheet"}, status: "ready" },

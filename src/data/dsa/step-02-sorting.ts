@@ -16,6 +16,8 @@ const step: DsaStepData = {
         { id: "s02-insertion-sorting", title: "Insertion Sorting", kind: "problem", difficulty: "Easy", tier: "Basic", links: {"gfg":"https://www.geeksforgeeks.org/problems/insertion-sort/1","tuf":"https://takeuforward.org/practice/dsa/insertion-sorting?category=algorithms&source=strivers-a2z-dsa-sheet"}, status: "ready" },
         { id: "s02-merge-sorting", title: "Merge Sorting", kind: "problem", difficulty: "Medium", tier: "Core", links: {"gfg":"https://www.geeksforgeeks.org/problems/merge-sort/1","tuf":"https://takeuforward.org/practice/dsa/merge-sorting?category=algorithms&source=strivers-a2z-dsa-sheet"}, status: "ready" },
         { id: "s02-quick-sorting", title: "Quick Sorting", kind: "problem", difficulty: "Medium", tier: "Core", links: {"gfg":"https://www.geeksforgeeks.org/problems/quick-sort/1","tuf":"https://takeuforward.org/practice/dsa/quick-sorting?category=algorithms&source=strivers-a2z-dsa-sheet"}, status: "ready" },
+        { id: "s02-recursive-bubble-sort", title: "Recursive Bubble Sort", kind: "problem", difficulty: "Easy", tier: null, links: {"tuf":"https://takeuforward.org/practice/dsa/recursive-bubble-sort?category=algorithms&source=strivers-a2z-dsa-sheet"}, status: "ready" },
+        { id: "s02-recursive-insertion-sort", title: "Recursive Insertion Sort", kind: "problem", difficulty: "Easy", tier: null, links: {"tuf":"https://takeuforward.org/practice/dsa/recursive-insertion-sort?category=algorithms&source=strivers-a2z-dsa-sheet"}, status: "ready" },
       ],
     },
   ],

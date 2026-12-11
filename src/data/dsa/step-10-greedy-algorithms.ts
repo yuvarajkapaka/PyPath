@@ -32,7 +32,7 @@ const step: DsaStepData = {
     {
       title: "Hard",
       items: [
-        { id: "s10-valid-paranthesis-checker", title: "Valid Paranthesis Checker", kind: "problem", difficulty: "Medium", tier: "Core", links: {"leetcode":"https://leetcode.com/problems/valid-parenthesis-string/","tuf":"https://takeuforward.org/practice/dsa/valid-paranthesis-checker?category=hard&source=strivers-a2z-dsa-sheet"}, status: "ready" },
+        { id: "s10-valid-paranthesis-checker", title: "Valid Parenthesis Checker", kind: "problem", difficulty: "Medium", tier: "Core", links: {"leetcode":"https://leetcode.com/problems/valid-parenthesis-string/","tuf":"https://takeuforward.org/practice/dsa/valid-paranthesis-checker?category=hard&source=strivers-a2z-dsa-sheet"}, status: "ready" },
         { id: "s10-candy", title: "Candy", kind: "problem", difficulty: "Hard", tier: "Core", links: {"leetcode":"https://leetcode.com/problems/candy/","tuf":"https://takeuforward.org/practice/dsa/candy?category=hard&source=strivers-a2z-dsa-sheet"}, status: "ready" },
         { id: "s10-jump-game-ii", title: "Jump Game II", kind: "problem", difficulty: "Medium", tier: "Core", links: {"leetcode":"https://leetcode.com/problems/jump-game-ii/","tuf":"https://takeuforward.org/practice/dsa/jump-game-ii?category=hard&source=strivers-a2z-dsa-sheet"}, status: "ready" },
       ],

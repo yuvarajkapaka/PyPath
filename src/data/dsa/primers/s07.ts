@@ -282,12 +282,15 @@ print(out)
     groups: [
       { technique: "Plain recursion", problems: [
         { id: "s07-pow-x-n", tip: "Fast power: x^n = (x^(n/2))² when n is even, times one more x when odd. For negative n, compute 1 / x^(−n). O(log n) steps." },
+        { id: "s07-count-good-numbers", tip: "The answer is 5^(even positions) · 4^(odd positions); compute each power by halving the exponent, as in Pow(x, n)." },
+        { id: "s07-reverse-a-stack", tip: "Pop the top, reverse the rest, then push the old top to the bottom with a second recursion." },
       ] },
       { technique: "Pick / not pick", problems: [
         { id: "s07-power-set", tip: "For each item, branch on taking it or not; record the path at the end (2ⁿ subsets)." },
         { id: "s07-subsets-i", tip: "Same tree, but carry the running **sum** instead of the path; sort the 2ⁿ sums at the end." },
         { id: "s07-check-if-there-exists-a-subsequence-with-sum-k", tip: "Pick / not pick with the remaining target; return True as soon as it hits 0, and stop a branch once it goes negative (all items are positive)." },
         { id: "s07-count-all-subsequences-with-sum-k", tip: "Return 1 when the remaining target hits 0 and add up both branches. For big inputs, count with a DP over sums instead (ways[s] += ways[s − x])." },
+        { id: "s07-generate-binary-strings-without-consecutive-1s", tip: "Always try '0'; try '1' only when the last character isn't '1'. Trying 0 first keeps the output sorted." },
       ] },
       { technique: "Loop over choices (combinations)", problems: [
         { id: "s07-combination-sum", tip: "Template with reuse: recurse with `j`, not `j + 1`, so a candidate can repeat." },
@@ -297,6 +300,7 @@ print(out)
         { id: "s07-letter-combinations-of-a-phone-number", tip: "One level per digit; loop over that digit's letters." },
         { id: "s07-generate-parentheses", tip: "Add '(' while fewer than n are open; add ')' while there are more opens than closes. Every leaf of length 2n is valid." },
         { id: "s07-palindrome-partitioning", tip: "At index i, try every end j where `s[i:j+1]` is a palindrome, recurse from j + 1, then pop." },
+        { id: "s07-expression-add-operators", tip: "Loop over where the next number ends; carry the value and the last term so × can undo and redo it." },
       ] },
       { technique: "Boards and grids", problems: [
         { id: "s07-word-search", tip: "From each cell matching word[0], walk to neighbours matching the next letter. Mark the cell used while it's on the path and unmark it on the way back." },

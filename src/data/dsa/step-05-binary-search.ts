@@ -27,6 +27,7 @@ const step: DsaStepData = {
         { id: "s05-find-minimum-in-rotated-sorted-array", title: "Find minimum in Rotated Sorted Array", kind: "problem", difficulty: "Medium", tier: "Core", links: {"leetcode":"https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/","tuf":"https://takeuforward.org/practice/dsa/find-minimum-in-rotated-sorted-array?category=logic-building&source=strivers-a2z-dsa-sheet"}, status: "ready" },
         { id: "s05-find-out-how-many-times-the-array-is-rotated", title: "Find out how many times the array is rotated", kind: "problem", difficulty: null, tier: "Basic", links: {"tuf":"https://takeuforward.org/practice/dsa/find-out-how-many-times-the-array-is-rotated?category=logic-building&source=strivers-a2z-dsa-sheet"}, status: "ready" },
         { id: "s05-single-element-in-sorted-array", title: "Single element in sorted array", kind: "problem", difficulty: "Medium", tier: "Core", links: {"leetcode":"https://leetcode.com/problems/single-element-in-a-sorted-array/","tuf":"https://takeuforward.org/practice/dsa/single-element-in-sorted-array?category=logic-building&source=strivers-a2z-dsa-sheet"}, status: "ready" },
+        { id: "s05-count-occurrences-in-a-sorted-array", title: "Count Occurrences in a Sorted Array", kind: "problem", difficulty: "Easy", tier: null, links: {"tuf":"https://takeuforward.org/practice/dsa/count-occurrences-in-a-sorted-array?category=logic-building&source=strivers-a2z-dsa-sheet"}, status: "ready" },
       ],
     },
     {

@@ -19,6 +19,7 @@ const step: DsaStepData = {
     {
       title: "Advanced Problems (Less asked)",
       items: [
+        { id: "s19-hashing-in-strings-theory", title: "Hashing In Strings | Theory", kind: "concept", difficulty: null, tier: null, links: {}, status: "ready" },
         { id: "s19-rabin-karp-algorithm", title: "Rabin Karp Algorithm", kind: "problem", difficulty: "Medium", tier: "Core", links: {"leetcode":"https://leetcode.com/problems/repeated-string-match/","tuf":"https://takeuforward.org/practice/dsa/rabin-karp-algorithm?category=advanced-problems-%28less-asked%29&source=strivers-a2z-dsa-sheet"}, status: "ready" },
         { id: "s19-z-function", title: "Z function", kind: "problem", difficulty: "Easy", tier: "Core", links: {"tuf":"https://takeuforward.org/practice/dsa/z-function?category=advanced-problems-%28less-asked%29&source=strivers-a2z-dsa-sheet"}, status: "ready" },
         { id: "s19-kmp-algorithm-or-lps-array", title: "KMP Algorithm or LPS array", kind: "problem", difficulty: "Easy", tier: "Core", links: {"leetcode":"https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/","tuf":"https://takeuforward.org/practice/dsa/kmp-algorithm-or-lps-array?category=advanced-problems-%28less-asked%29&source=strivers-a2z-dsa-sheet"}, status: "ready" },

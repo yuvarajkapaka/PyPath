@@ -23,6 +23,8 @@ const step: DsaStepData = {
         { id: "s08-insertion-at-the-tail-of-linked-list", title: "Insertion at the tail of Linked List", kind: "problem", difficulty: null, tier: "Core", links: {"gfg":"https://www.geeksforgeeks.org/problems/linked-list-insertion-1587115620/1","tuf":"https://takeuforward.org/practice/dsa/insertion-at-the-tail-of-ll?category=fundamentals-single-ll&source=strivers-a2z-dsa-sheet"}, status: "ready" },
         { id: "s08-insertion-at-the-kth-position-of-linked-list", title: "Insertion at the Kth position of Linked List", kind: "problem", difficulty: null, tier: "Core", links: {"tuf":"https://takeuforward.org/practice/dsa/insertion-at-the-kth-position-of-ll?category=fundamentals-single-ll&source=strivers-a2z-dsa-sheet"}, status: "ready" },
         { id: "s08-insertion-before-the-value-x-in-linked-list", title: "Insertion before the value X in Linked List", kind: "problem", difficulty: null, tier: "Core", links: {"tuf":"https://takeuforward.org/practice/dsa/insertion-before-the-value-x-in-ll?category=fundamentals-single-ll&source=strivers-a2z-dsa-sheet"}, status: "ready" },
+        { id: "s08-find-the-length-of-the-linked-list", title: "Find the length of the Linked List", kind: "problem", difficulty: "Easy", tier: null, links: {"tuf":"https://takeuforward.org/practice/dsa/find-the-length-of-the-linked-list?category=fundamentals-single-ll&source=strivers-a2z-dsa-sheet"}, status: "ready" },
+        { id: "s08-search-in-linked-list", title: "Search in Linked List", kind: "problem", difficulty: "Easy", tier: null, links: {"tuf":"https://takeuforward.org/practice/dsa/search-in-linked-list?category=fundamentals-single-ll&source=strivers-a2z-dsa-sheet"}, status: "ready" },
       ],
     },
     {
@@ -39,6 +41,8 @@ const step: DsaStepData = {
         { id: "s08-insert-node-before-tail-in-doubly-linked-list", title: "Insert node before tail in Doubly Linked List", kind: "problem", difficulty: null, tier: "Core", links: {"tuf":"https://takeuforward.org/practice/dsa/insert-node-before-tail-in-dll?category=fundamentals-doubly-ll&source=strivers-a2z-dsa-sheet"}, status: "ready" },
         { id: "s08-insert-node-before-kth-node-in-doubly-linked-list", title: "Insert node before (kth node) in Doubly Linked List", kind: "problem", difficulty: null, tier: "Core", links: {"tuf":"https://takeuforward.org/practice/dsa/insert-node-before-kth-node-in-dll?category=fundamentals-doubly-ll&source=strivers-a2z-dsa-sheet"}, status: "ready" },
         { id: "s08-insert-before-given-node-in-doubly-linked-list", title: "Insert before given node in Doubly Linked List", kind: "problem", difficulty: null, tier: "Core", links: {"tuf":"https://takeuforward.org/practice/dsa/insert-before-given-node-in-dll?category=fundamentals-doubly-ll&source=strivers-a2z-dsa-sheet"}, status: "ready" },
+        { id: "s08-delete-head-of-doubly-linked-list", title: "Delete head of Doubly Linked List", kind: "problem", difficulty: "Easy", tier: null, links: {"tuf":"https://takeuforward.org/practice/dsa/delete-head-of-dll?category=fundamentals-doubly-ll&source=strivers-a2z-dsa-sheet"}, status: "ready" },
+        { id: "s08-reverse-a-doubly-linked-list", title: "Reverse a Doubly Linked List", kind: "problem", difficulty: "Easy", tier: null, links: {"tuf":"https://takeuforward.org/practice/dsa/reverse-a-doubly-linked-list?category=fundamentals-doubly-ll&source=strivers-a2z-dsa-sheet"}, status: "ready" },
       ],
     },
     {

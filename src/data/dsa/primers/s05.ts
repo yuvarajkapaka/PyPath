@@ -361,6 +361,7 @@ print(lo)
         { id: "s05-floor-and-ceil-in-sorted-array", tip: "Ceil is the item at the lower bound; floor is the item just before the upper bound. Return −1 where none exists." },
         { id: "s05-first-and-last-occurrence", tip: "First = lower bound of target; last = upper bound − 1. Check that target is really there." },
         { id: "s05-single-element-in-sorted-array", tip: "Before the single item, pairs start at even indexes; after it, at odd ones. Search for the first even index i where `nums[i] != nums[i+1]`." },
+        { id: "s05-count-occurrences-in-a-sorted-array", tip: "Upper bound − lower bound: the run of x starts at one and ends just before the other." },
       ] },
       { technique: "Rotated sorted lists", problems: [
         { id: "s05-search-in-rotated-sorted-array-i", tip: "At each mid, find the sorted half; if target is inside its range go there, otherwise go to the other half." },

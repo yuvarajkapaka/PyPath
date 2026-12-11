@@ -2,7 +2,7 @@ import { useId, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { AnimatePresence, motion } from "motion/react";
 import { searchItems } from "@/lib/dsa";
-import { DSA_STEPS } from "@/data/dsa";
+import { DSA_ITEMS, DSA_STEPS } from "@/data/dsa";
 import { Icon } from "@/components/ui/Icon";
 import { DifficultyPill } from "./bits";
 import { cn } from "@/lib/cn";
@@ -41,7 +41,7 @@ export function DsaSearch({ className, autoFocus }: { className?: string; autoFo
           aria-activedescendant={show && results[active] ? `${listId}-${active}` : undefined}
           autoFocus={autoFocus}
           value={q}
-          placeholder="Search 440 problems and concepts…"
+          placeholder={`Search ${DSA_ITEMS.length} problems and concepts…`}
           onChange={(e) => {
             setQ(e.target.value);
             setActive(0);

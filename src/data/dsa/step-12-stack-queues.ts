@@ -22,6 +22,17 @@ const step: DsaStepData = {
       ],
     },
     {
+      title: "Prefix, Infix and Postfix Conversions",
+      items: [
+        { id: "s12-infix-to-postfix-conversion", title: "Infix to Postfix Conversion", kind: "problem", difficulty: "Medium", tier: null, links: {"tuf":"https://takeuforward.org/practice/dsa/infix-to-postfix-conversion?category=expression-conversions&source=strivers-a2z-dsa-sheet"}, status: "ready" },
+        { id: "s12-infix-to-prefix-conversion", title: "Infix to Prefix Conversion", kind: "problem", difficulty: "Medium", tier: null, links: {"tuf":"https://takeuforward.org/practice/dsa/infix-to-prefix-conversion?category=expression-conversions&source=strivers-a2z-dsa-sheet"}, status: "ready" },
+        { id: "s12-prefix-to-infix-conversion", title: "Prefix to Infix Conversion", kind: "problem", difficulty: "Medium", tier: null, links: {"tuf":"https://takeuforward.org/practice/dsa/prefix-to-infix-conversion?category=expression-conversions&source=strivers-a2z-dsa-sheet"}, status: "ready" },
+        { id: "s12-prefix-to-postfix-conversion", title: "Prefix to Postfix Conversion", kind: "problem", difficulty: "Medium", tier: null, links: {"tuf":"https://takeuforward.org/practice/dsa/prefix-to-postfix-conversion?category=expression-conversions&source=strivers-a2z-dsa-sheet"}, status: "ready" },
+        { id: "s12-postfix-to-infix-conversion", title: "Postfix to Infix Conversion", kind: "problem", difficulty: "Medium", tier: null, links: {"tuf":"https://takeuforward.org/practice/dsa/postfix-to-infix-conversion?category=expression-conversions&source=strivers-a2z-dsa-sheet"}, status: "ready" },
+        { id: "s12-postfix-to-prefix-conversion", title: "Postfix to Prefix Conversion", kind: "problem", difficulty: "Medium", tier: null, links: {"tuf":"https://takeuforward.org/practice/dsa/postfix-to-prefix-conversion?category=expression-conversions&source=strivers-a2z-dsa-sheet"}, status: "ready" },
+      ],
+    },
+    {
       title: "Monotonic Stack",
       items: [
         { id: "s12-next-greater-element", title: "Next Greater Element", kind: "problem", difficulty: "Easy", tier: "Core", links: {"leetcode":"https://leetcode.com/problems/next-greater-element-i/","tuf":"https://takeuforward.org/practice/dsa/next-greater-element?category=monotonic-stack&source=strivers-a2z-dsa-sheet"}, status: "ready" },
@@ -30,6 +41,7 @@ const step: DsaStepData = {
         { id: "s12-sum-of-subarray-minimums", title: "Sum of Subarray Minimums", kind: "problem", difficulty: "Medium", tier: "Core", links: {"leetcode":"https://leetcode.com/problems/sum-of-subarray-minimums/","tuf":"https://takeuforward.org/practice/dsa/sum-of-subarray-minimums?category=monotonic-stack&source=strivers-a2z-dsa-sheet"}, status: "ready" },
         { id: "s12-sum-of-subarray-ranges", title: "Sum of Subarray Ranges", kind: "problem", difficulty: "Medium", tier: "Core", links: {"leetcode":"https://leetcode.com/problems/sum-of-subarray-ranges/","tuf":"https://takeuforward.org/practice/dsa/sum-of-subarray-ranges?category=monotonic-stack&source=strivers-a2z-dsa-sheet"}, status: "ready" },
         { id: "s12-remove-k-digits", title: "Remove K Digits", kind: "problem", difficulty: "Medium", tier: "Core", links: {"leetcode":"https://leetcode.com/problems/remove-k-digits/","tuf":"https://takeuforward.org/practice/dsa/remove-k-digits?category=monotonic-stack&source=strivers-a2z-dsa-sheet"}, status: "ready" },
+        { id: "s12-next-smaller-element", title: "Next Smaller Element", kind: "problem", difficulty: "Easy", tier: null, links: {"tuf":"https://takeuforward.org/practice/dsa/next-smaller-element?category=monotonic-stack&source=strivers-a2z-dsa-sheet"}, status: "ready" },
       ],
     },
     {
@@ -44,6 +56,7 @@ const step: DsaStepData = {
         { id: "s12-celebrity-problem", title: "Celebrity Problem", kind: "problem", difficulty: "Medium", tier: "Core", links: {"leetcode":"https://leetcode.com/problems/find-the-celebrity/","tuf":"https://takeuforward.org/practice/dsa/celebrity-problem?category=faqs&source=strivers-a2z-dsa-sheet"}, status: "ready" },
         { id: "s12-lru-cache", title: "LRU Cache", kind: "problem", difficulty: "Medium", tier: "Core", links: {"leetcode":"https://leetcode.com/problems/lru-cache/","tuf":"https://takeuforward.org/practice/dsa/lru-cache?category=faqs&source=strivers-a2z-dsa-sheet"}, status: "ready" },
         { id: "s12-lfu-cache", title: "LFU Cache", kind: "problem", difficulty: "Hard", tier: "Pro", links: {"leetcode":"https://leetcode.com/problems/lfu-cache/","tuf":"https://takeuforward.org/practice/dsa/lfu-cache?category=faqs&source=strivers-a2z-dsa-sheet"}, status: "ready" },
+        { id: "s12-number-of-greater-elements-to-the-right", title: "Number of Greater Elements to the Right", kind: "problem", difficulty: "Medium", tier: null, links: {"tuf":"https://takeuforward.org/practice/dsa/number-of-greater-elements-to-the-right?category=faqs&source=strivers-a2z-dsa-sheet"}, status: "ready" },
       ],
     },
   ],

@@ -14,6 +14,7 @@ const step: DsaStepData = {
         { id: "s14-introduction-to-bst", title: "Introduction to BST", kind: "concept", difficulty: null, tier: null, links: {}, status: "ready" },
         { id: "s14-search-in-bst", title: "Search in BST", kind: "problem", difficulty: "Easy", tier: "Basic", links: {"leetcode":"https://leetcode.com/problems/search-in-a-binary-search-tree/","tuf":"https://takeuforward.org/practice/dsa/search-in-bst?category=theory-and-basics&source=strivers-a2z-dsa-sheet"}, status: "ready" },
         { id: "s14-floor-and-ceil-in-a-bst", title: "Floor and Ceil in a BST", kind: "problem", difficulty: null, tier: "Basic", links: {"tuf":"https://takeuforward.org/practice/dsa/floor-and-ceil-in-a-bst?category=theory-and-basics&source=strivers-a2z-dsa-sheet"}, status: "ready" },
+        { id: "s14-minimum-and-maximum-in-bst", title: "Minimum and Maximum in BST", kind: "problem", difficulty: "Easy", tier: null, links: {"tuf":"https://takeuforward.org/practice/dsa/minimum-and-maximum-in-bst?category=theory-and-basics&source=strivers-a2z-dsa-sheet"}, status: "ready" },
       ],
     },
     {
