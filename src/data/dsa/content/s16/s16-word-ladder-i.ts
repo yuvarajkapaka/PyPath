@@ -51,6 +51,7 @@ const content: ProblemContent = {
       { gen: "alpha = 'abcdef'\nwords = set()\nwhile len(words) < 3000:\n    words.add(''.join(random.choice(alpha) for _ in range(5)))\nwords = sorted(words)\nbegin, end = random.sample(words, 2)\nwords.remove(begin)\nargs = (begin, end, words)", large: true, note: "3,000 random five-letter words" },
       { gen: "alpha = 'abcdefghij'\nwords = set()\nwhile len(words) < 5000:\n    words.add(''.join(random.choice(alpha) for _ in range(4)))\nwords = sorted(words)\nbegin, end = random.sample(words, 2)\nwords.remove(begin)\nargs = (begin, end, words)", large: true, note: "5,000 random four-letter words" },
       { gen: "words = set()\nwhile len(words) < 4999:\n    words.add(''.join(random.choice('abcdefghij') for _ in range(4)))\nwords = sorted(words)\nbegin = words.pop(0)\nargs = (begin, 'zzzz', words + ['zzzz'])", large: true, note: "5,000 words, the end word is unreachable" },
+      { gen: "near = set()\nwhile len(near) < 2500:\n    near.add(''.join(random.choice('abc') for _ in range(8)))\nfar = set()\nwhile len(far) < 2500:\n    far.add(''.join(random.choice('xyz') for _ in range(8)))\nnear, far = sorted(near), sorted(far)\nbegin = near.pop(random.randrange(len(near)))\nend = random.choice(far)\nwords = near + far\nrandom.shuffle(words)\nargs = (begin, end, words)", large: true, note: "5,000 words, half of them far from every word the start can reach" },
     ],
   },
   hints: [
