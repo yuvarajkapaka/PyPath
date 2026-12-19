@@ -1,4 +1,5 @@
 import type { DsaContent } from "../content-types";
+import { addChat } from "../chats";
 
 /**
  * Lazy loaders for every content file: src/data/dsa/content/sNN/<id>.ts (default export).
@@ -18,5 +19,7 @@ export function hasContent(id: string): boolean {
 
 export async function loadContent(id: string): Promise<DsaContent | null> {
   const load = byId.get(id);
-  return load ? (await load()).default : null;
+  if (!load) return null;
+  const content = (await load()).default;
+  return content.kind === "concept" ? addChat(content, Number(id.slice(1, 3))) : content;
 }

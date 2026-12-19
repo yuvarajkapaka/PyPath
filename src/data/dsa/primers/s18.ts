@@ -220,7 +220,7 @@ const content: ConceptContent = {
         ]
       },
       {
-        "caption": "starts_with('ca'): following c → a succeeds, so yes. search('ca') is False, because a isn't marked as an end.",
+        "caption": "`starts_with('ca')`: following c → a succeeds, so yes. `search('ca')` is False, because a isn't marked as an end.",
         "panels": [
           {
             "kind": "graph",

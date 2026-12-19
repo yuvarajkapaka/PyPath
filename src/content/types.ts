@@ -1,4 +1,5 @@
 import type { SceneVisual } from "./visual.ts";
+import type { Talk } from "./talk.ts";
 
 /**
  * Lesson content types.
@@ -73,6 +74,9 @@ export interface Lesson {
 
   /** "Picture it": a step-by-step picture of the idea, shown under it (see visual.ts). */
   visual?: SceneVisual;
+
+  /** The audio guide: a short spoken version of the idea, with two questions (see talk.ts). */
+  talk?: Talk;
 
   /** 2. See it work: a live, editable example. */
   example: {

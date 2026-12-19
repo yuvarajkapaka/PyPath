@@ -4,6 +4,7 @@
  * For every lesson (and practice challenge) it uses real Python (Pyodide in Node) to check that:
  *   - the "See it work" example runs without errors
  *   - the "Predict the output" answer matches the real output
+ *   - the audio guide's code runs, and its questions' answers match the real output
  *   - every exercise solution passes all of its hidden tests
  *   - every starter code does NOT pass (so the exercise isn't already solved)
  * It also runs every Playground example (each must run cleanly, unless it's marked as an error demo),
@@ -110,6 +111,16 @@ for (const lesson of lessons) {
   else if (real !== expected) fail(L, `predict answer doesn't match real output.\n      real:     ${JSON.stringify(real)}\n      expected: ${JSON.stringify(expected)}`);
   const dupes = lesson.predict.options.filter((o, i) => i !== lesson.predict.answer && normalize(o) === real);
   if (dupes.length) fail(L, "a wrong predict option equals the real output");
+
+  // Audio guide: code shown while it talks, and "what does this print?" questions
+  (lesson.talk ?? []).forEach((p, i) => {
+    if (typeof p === "string" || !p.code) return;
+    const where = `${L} talk part ${i + 1}`;
+    const r = run(p.code, { label: `${lesson.id} talk ${i + 1}` });
+    checks++;
+    if (r.status !== "ok") return fail(where, `code fails: ${r.error?.type}: ${r.error?.message} (line ${r.error?.line})`);
+    if (p.ask && normalize(r.output) !== p.options[p.answer]) fail(where, `the answer is "${p.options[p.answer]}" but the code prints ${JSON.stringify(normalize(r.output))}`);
+  });
 
   lesson.exercises.forEach((e, i) => checkExercise(`${L} exercise ${i + 1} (${e.id})`, e));
   process.stdout.write(".");

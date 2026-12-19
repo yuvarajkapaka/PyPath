@@ -1,4 +1,5 @@
 import type { ConceptContent } from "../content-types";
+import { addChat } from "../chats";
 
 /**
  * Step primers: a lesson that opens a step whose sheet section has no concept of its own, plus a guide to every
@@ -16,5 +17,5 @@ export const hasPrimer = (step: number) => byStep.has(step);
 
 export async function loadPrimer(step: number): Promise<ConceptContent | null> {
   const load = byStep.get(step);
-  return load ? (await load()).default : null;
+  return load ? addChat((await load()).default, step) : null;
 }

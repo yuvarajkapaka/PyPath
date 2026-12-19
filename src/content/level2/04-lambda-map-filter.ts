@@ -1,5 +1,6 @@
 import type { Lesson } from "../types.ts";
 import VISUALS from "./visuals.ts";
+import TALKS from "./talks.ts";
 
 const lesson: Lesson = {
   id: "lambda-map-filter",
@@ -12,6 +13,7 @@ const lesson: Lesson = {
   depth: "outline",
 
   visual: VISUALS["lambda-map-filter"],
+  talk: TALKS["lambda-map-filter"],
 
   idea: {
     text: [

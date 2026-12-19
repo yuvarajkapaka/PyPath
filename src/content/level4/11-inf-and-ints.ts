@@ -1,5 +1,6 @@
 import type { Lesson } from "../types.ts";
 import VISUALS from "./visuals.ts";
+import TALKS from "./talks.ts";
 
 const lesson: Lesson = {
   id: "dsa-inf-ints",
@@ -11,6 +12,7 @@ const lesson: Lesson = {
   minutes: 12,
 
   visual: VISUALS["dsa-inf-ints"],
+  talk: TALKS["dsa-inf-ints"],
 
   idea: {
     text: [

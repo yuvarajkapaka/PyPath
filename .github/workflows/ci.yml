@@ -36,6 +36,8 @@ jobs:
         run: npm run check:roadmap
       - name: Lesson and concept visuals are valid
         run: npm run check:visuals
+      - name: Audio guides are valid and read cleanly
+        run: npm run check:talks
       - name: Lesson, challenge and playground solutions (Pyodide)
         run: npm run verify
       - name: Production build

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Container } from "@/components/layout/Container";
 import { Paragraphs, Rich } from "@/components/lesson/RichText";
@@ -16,6 +16,7 @@ import { burst } from "@/lib/confetti";
 import { ExternalLinks, ItemHeader, PrevNext } from "@/components/dsa/problem/ItemHeader";
 import { FramesVisual } from "./FramesVisual";
 import { SceneVisual } from "@/components/visual/SceneVisual";
+import { TalkPlayer } from "@/components/talk/TalkPlayer";
 import { Link } from "react-router";
 import { ButtonLink } from "@/components/ui/Button";
 import { DifficultyPill, StatusIcon } from "@/components/dsa/bits";
@@ -51,6 +52,8 @@ export function ConceptView({ item, content, primer }: { item: DsaItem; content:
   const awardXp = useProgress((s) => s.awardXp);
   const reduce = useReducedMotion();
   const [answers, setAnswers] = useState<(number | null)[]>(() => content.quiz.map(() => null));
+  const [narrate, setNarrate] = useState(0);
+  const talk = useMemo(() => [...content.story.text, ...content.idea], [content]);
   const resultRef = useRef<HTMLDivElement>(null);
   const answered = answers.every((a) => a !== null);
   const score = answers.filter((a, i) => a === content.quiz[i].answer).length;
@@ -73,11 +76,15 @@ export function ConceptView({ item, content, primer }: { item: DsaItem; content:
     <Container className="max-w-3xl pt-6">
       {primer ? <PrimerHeader item={item} /> : <ItemHeader item={item} />}
 
+      <div className="mt-8">
+        <TalkPlayer talk={talk} tone="dsa" onWatch={content.visual?.kind === "scene" ? () => setNarrate((n) => n + 1) : undefined} />
+      </div>
+
       <motion.div
         initial={reduce ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, delay: 0.05 }}
-        className="glass mt-8 rounded-[var(--radius-card)] border-dsa/25 p-5 sm:p-6"
+        className="glass mt-5 rounded-[var(--radius-card)] border-dsa/25 p-5 sm:p-6"
       >
         <p className="flex items-center gap-2 text-xs font-semibold tracking-wider text-dsa-2 uppercase">
           <Icon name="sparkles" size={14} /> Picture this: {content.story.title}
@@ -91,7 +98,7 @@ export function ConceptView({ item, content, primer }: { item: DsaItem; content:
 
       {content.visual && (
         <Block title="See it happen" icon="eye">
-          {content.visual.kind === "scene" ? <SceneVisual visual={content.visual} tone="dsa" /> : <FramesVisual visual={content.visual} />}
+          {content.visual.kind === "scene" ? <SceneVisual visual={content.visual} tone="dsa" narrate={narrate} /> : <FramesVisual visual={content.visual} />}
         </Block>
       )}
 

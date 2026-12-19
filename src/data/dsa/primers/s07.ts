@@ -14,7 +14,7 @@ const content: ConceptContent = {
     "title": "Pick / not pick on [1, 2, 3]: building the subsets",
     "frames": [
       {
-        "caption": "Start with an empty subset at the root. Each level decides one item: pick it (+) or not (−).",
+        "caption": "Start with an empty subset at the root. Each level decides one item: pick it (`+`) or not (`−`).",
         "panels": [
           {
             "kind": "tree",

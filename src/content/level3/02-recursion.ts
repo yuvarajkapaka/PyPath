@@ -1,5 +1,6 @@
 import type { Lesson } from "../types.ts";
 import VISUALS from "./visuals.ts";
+import TALKS from "./talks.ts";
 
 const RECURSES = (fn: string) =>
   `import ast as _ast
@@ -17,6 +18,7 @@ const lesson: Lesson = {
   depth: "full",
 
   visual: VISUALS["recursion"],
+  talk: TALKS["recursion"],
 
   idea: {
     text: [

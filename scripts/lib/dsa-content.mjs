@@ -15,6 +15,22 @@ export function contentFiles() {
   return out;
 }
 
+/** What the buddies say over the DSA scenes: concept or primer id → lines per frame (src/data/dsa/chats/sNN.ts). */
+export async function loadDsaChats() {
+  const dir = new URL("../../src/data/dsa/chats/", import.meta.url);
+  const out = [];
+  for (const f of readdirSync(dir).filter((n) => /^s\d\d\.ts$/.test(n)))
+    for (const [id, chat] of Object.entries((await import(new URL(f, dir).href)).default)) out.push({ id, chat, step: f.slice(0, 3) });
+  return out;
+}
+
+/** The step primers (src/data/dsa/primers/sNN.ts). */
+export async function loadPrimers() {
+  const dir = new URL("../../src/data/dsa/primers/", import.meta.url);
+  const files = readdirSync(dir).filter((n) => /^s\d\d\.ts$/.test(n));
+  return Promise.all(files.map(async (f) => ({ file: f, content: (await import(new URL(f, dir).href)).default })));
+}
+
 export async function loadAllContent() {
   const { DSA_ITEMS } = await import("../../src/data/dsa/index.ts");
   const byId = new Map(DSA_ITEMS.map((it) => [it.id, it]));

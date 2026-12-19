@@ -1,5 +1,6 @@
 import type { Lesson } from "../types.ts";
 import VISUALS from "./visuals.ts";
+import TALKS from "./talks.ts";
 
 const lesson: Lesson = {
   id: "dunder-methods",
@@ -12,6 +13,7 @@ const lesson: Lesson = {
   depth: "outline",
 
   visual: VISUALS["dunder-methods"],
+  talk: TALKS["dunder-methods"],
 
   idea: {
     text: [

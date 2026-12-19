@@ -6,6 +6,8 @@
  *
  * `npm run check:visuals` checks every visual (shape, indexes in range, frame count).
  */
+import type { ChatLine } from "./chat.ts";
+
 export type Shown = string | number;
 
 /** "none" = plain (e.g. to stop a stack from lighting its top item). */
@@ -160,6 +162,8 @@ export interface SceneFrame {
   /** One or two plain sentences; `code` and **bold** work. */
   caption: string;
   panels: Panel[];
+  /** What the buddies say at this step (see chat.ts). Without it, Mithu reads the caption. */
+  chat?: ChatLine[];
 }
 
 export interface SceneVisual {

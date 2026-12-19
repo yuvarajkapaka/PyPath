@@ -238,6 +238,15 @@
     background: color-mix(in oklab, var(--primary) 16%, transparent);
     color: var(--ink);
   }
+  /* The word being read aloud: a mustard highlighter stroke. Painted outside the box, so text never shifts. */
+  .spoken-word {
+    border-radius: 0.2em;
+    background: color-mix(in oklab, var(--accent) 34%, transparent);
+    box-shadow: 0 0 0 0.12em color-mix(in oklab, var(--accent) 34%, transparent);
+  }
+  .inline-code.spoken-code {
+    background: color-mix(in oklab, var(--accent) 34%, transparent);
+  }
 }
 
 @property --spot-a {
@@ -366,11 +375,6 @@
   stroke-dasharray: 6 5;
   animation: scene-dash 0.8s linear infinite;
 }
-.scene-fill {
-  animation-name: scene-fill;
-  animation-timing-function: linear;
-  animation-fill-mode: both;
-}
 .scene-ping {
   animation: scene-ping 0.75s ease-out both;
 }
@@ -390,14 +394,6 @@
     stroke-dashoffset: -22;
   }
 }
-@keyframes scene-fill {
-  from {
-    width: 0;
-  }
-  to {
-    width: 100%;
-  }
-}
 @keyframes scene-ring {
   0% {
     box-shadow: 0 0 0 0 color-mix(in oklab, var(--viz) 55%, transparent);
@@ -406,6 +402,81 @@
   100% {
     box-shadow: 0 0 0 12px transparent;
   }
+}
+
+/* Mithu and Bindu, who explain the scenes (src/components/visual/Buddies.tsx). Everything plays once per word,
+   flight or cheer: they only move while they have something to say. */
+.scene {
+  --buddy-ring: #f2c14e;
+}
+.light .scene {
+  --buddy-ring: #c4632a;
+}
+.buddy-beak {
+  animation: buddy-beak 0.24s ease-out;
+}
+@keyframes buddy-beak {
+  40% {
+    transform: rotate(20deg);
+  }
+}
+.buddy-mouth {
+  animation: buddy-mouth 0.24s ease-out both;
+}
+@keyframes buddy-mouth {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+  }
+  45% {
+    transform: scaleY(1.15);
+  }
+}
+.buddy-hop {
+  animation: buddy-hop 0.5s cubic-bezier(0.3, 0, 0.4, 1);
+}
+@keyframes buddy-hop {
+  45% {
+    transform: translateY(-15px);
+  }
+}
+.buddy-cheer {
+  animation: buddy-cheer 0.7s ease-out;
+}
+@keyframes buddy-cheer {
+  20% {
+    transform: translateY(-11px) rotate(-5deg);
+  }
+  45% {
+    transform: none;
+  }
+  65% {
+    transform: translateY(-6px) rotate(4deg);
+  }
+}
+.buddy-flap {
+  opacity: 0;
+  transform-origin: 30px 35px;
+  animation: buddy-flap 0.16s ease-in-out 3 alternate;
+}
+@keyframes buddy-flap {
+  from {
+    opacity: 1;
+    transform: rotate(14deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-38deg);
+  }
+}
+.buddy-tilt {
+  transform: rotate(9deg);
+}
+.buddy-neck {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.buddy-neck-lean {
+  transform: rotate(7deg) translateY(-1.5px);
 }
 
 /* Static code highlighting (matches the Monaco themes) */

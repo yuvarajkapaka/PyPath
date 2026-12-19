@@ -14,6 +14,7 @@
     "verify": "node scripts/verify-solutions.mjs",
     "check:roadmap": "node scripts/check-roadmap.mjs",
     "check:visuals": "node scripts/check-visuals.mjs",
+    "check:talks": "node scripts/check-talks.mjs",
     "verify:dsa": "node scripts/verify-dsa.mjs",
     "deploy": "npm run build && npx wrangler@latest pages deploy dist --project-name pypath-learn --branch main"
   },

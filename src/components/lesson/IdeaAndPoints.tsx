@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { SceneVisual } from "@/components/visual/SceneVisual";
+import { TalkPlayer } from "@/components/talk/TalkPlayer";
 import { motion } from "motion/react";
 import type { Lesson } from "@/content/types";
 import { Paragraphs, Rich } from "./RichText";
@@ -6,10 +8,12 @@ import { CodeBlock } from "./CodeBlock";
 import { Icon } from "@/components/ui/Icon";
 import { staggerContainer, tick } from "@/lib/motion";
 
-/** Part 1: the idea, then a real-world example. */
+/** Part 1: the audio guide, the idea in writing, then a real-world example. */
 export function IdeaBlock({ lesson }: { lesson: Lesson }) {
+  const [narrate, setNarrate] = useState(0);
   return (
     <div className="space-y-5">
+      {lesson.talk && <TalkPlayer talk={lesson.talk} onWatch={lesson.visual && (() => setNarrate((n) => n + 1))} />}
       <Paragraphs items={lesson.idea.text} className="space-y-3 text-[17px] leading-relaxed text-ink-2" />
       <div className="relative overflow-hidden rounded-2xl border border-accent/25 bg-accent/[0.06] p-5">
         <p className="mb-1 flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-accent-ink uppercase">
@@ -23,7 +27,7 @@ export function IdeaBlock({ lesson }: { lesson: Lesson }) {
           <p className="mb-2 flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-primary-2 uppercase">
             <Icon name="eye" size={14} /> Picture it
           </p>
-          <SceneVisual visual={lesson.visual} />
+          <SceneVisual visual={lesson.visual} narrate={narrate} />
         </div>
       )}
     </div>

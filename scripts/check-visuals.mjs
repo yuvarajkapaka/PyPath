@@ -2,8 +2,7 @@
 // every lesson has one, 3–8 frames, captions, unique panel ids, and every index/pointer/edge in range.
 // Usage: npm run check:visuals
 import { LESSONS } from "../src/content/lessons.ts";
-import { readdirSync } from "node:fs";
-import { loadAllContent } from "./lib/dsa-content.mjs";
+import { loadAllContent, loadPrimers } from "./lib/dsa-content.mjs";
 
 const problems = [];
 const say = (where, msg) => problems.push(`${where}: ${msg}`);
@@ -127,9 +126,7 @@ for (const { item, content } of await loadAllContent()) {
 }
 
 // Step primers (src/data/dsa/primers/sNN.ts) are concepts too.
-const primerDir = new URL("../src/data/dsa/primers/", import.meta.url);
-for (const f of readdirSync(primerDir).filter((n) => /^s\d+\.ts$/.test(n))) {
-  const content = (await import(new URL(f, primerDir).href)).default;
+for (const { file: f, content } of await loadPrimers()) {
   if (!content.visual) say(`primer ${f}`, "has no visual");
   else if (content.visual.kind === "scene") {
     checkScene(`primer ${f}`, content.visual);

@@ -1,5 +1,7 @@
 /** "Picture it" visuals for Level 4 (Python for DSA). See src/content/visual.ts for the panel kinds. */
 import type { SceneVisual } from "../visual.ts";
+import { withChats } from "../chat.ts";
+import CHATS from "./chats.ts";
 
 const V: Record<string, SceneVisual> = {
   "dsa-big-o-timing": {
@@ -553,4 +555,4 @@ const V: Record<string, SceneVisual> = {
   },
 };
 
-export default V;
+export default withChats(V, CHATS);

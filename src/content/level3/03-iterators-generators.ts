@@ -1,5 +1,6 @@
 import type { Lesson } from "../types.ts";
 import VISUALS from "./visuals.ts";
+import TALKS from "./talks.ts";
 
 const IS_GEN = (fn: string) =>
   `import inspect as _inspect
@@ -16,6 +17,7 @@ const lesson: Lesson = {
   depth: "full",
 
   visual: VISUALS["iterators-generators"],
+  talk: TALKS["iterators-generators"],
 
   idea: {
     text: [

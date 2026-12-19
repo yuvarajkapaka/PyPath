@@ -3,6 +3,7 @@
 Learn Python from your first `print()` to decorators and generators, right in the browser. Real Python runs on the page (Pyodide), so there is nothing to install.
 
 - **35 lessons in 3 levels** (Basics, Intermediate, Advanced). Each level ends with a project.
+- **Audio guides:** every lesson opens with a short talk (about a minute) that reads itself aloud, lights up each word, and stops twice to ask you a question. On every visual, **Explain it** brings in two buddies: Mithu the parrot explains and points, and Bindu the snake asks what a beginner would ask. The audio uses the browser's own voices: nothing to download, and it falls back to silent word highlighting where there's no voice.
 - **Every lesson has 6 parts:** the idea (with a step-by-step **Picture it** visual), a live example, key points and one common mistake, predict the output, 3 exercises with hints, and a quiz.
 - **Practice arena:** 18 challenges you can filter by level, difficulty, topic and status.
 - **Playground:** a free editor with 10 examples, your own saved snippets, `input()` support, a `.py` download, and share links (the code rides inside the link's `#fragment`, so nothing is uploaded).
@@ -65,7 +66,9 @@ scripts/
 1. Copy a file in `src/content/level1/` (or level2/3) and fill in the `Lesson` fields. The comments in `src/content/types.ts` explain each part.
 2. Import it in `src/content/lessons.ts` and add it to its level's list. The position in the list is its position on the map, and a lesson unlocks once all 3 exercises of the lesson before it are solved. `npm run dev` and `npm run build` then regenerate `src/content/catalog.ts` (titles and map info only, so the first page load stays small; each lesson's content loads when opened). Run `npm run gen:catalog` yourself if the dev server is already running.
 3. Add its **Picture it** visual to that level's `visuals.ts` (keyed by lesson id) and set `visual: VISUALS["your-lesson-id"]` in the lesson file. A visual is 3–8 frames; each frame is a caption plus panels (variables, list cells with pointers, tables, a call stack, code, output, linked lists, trees, graphs, grids, nested boxes, flows, notes). `src/content/visual.ts` documents every panel kind.
-4. Run `npm run verify -- --only your-lesson-id` and `npm run check:visuals` (every lesson must have a valid visual: indexes, pointers and edges in range).
+4. Write its **audio guide** in that level's `talks.ts` and set `talk: TALKS["your-lesson-id"]`. A talk is 5–9 short parts written for the ear, with at least two questions (`src/content/talk.ts`). `npm run check:talks -- --say your-lesson-id` prints how it will sound.
+5. Write what the **buddies** say over its picture in that level's `chats.ts`: one list of lines per visual frame, `"B: "` for Bindu's questions and the rest for Mithu (`src/content/chat.ts`). Mithu points at whatever the words name; `npm run check:talks -- --aim your-lesson-id` prints where.
+6. Run `npm run check:talks`, `npm run verify -- --only your-lesson-id` and `npm run check:visuals` (every lesson must have a valid visual: indexes, pointers and edges in range).
 
 The verifier imports the content straight from TypeScript and runs it all through Pyodide in Node. It checks that:
 
@@ -79,7 +82,7 @@ Use `--verbose` to see each run. Run it before you ship any content change.
 
 The `/dsa` metro map follows Striver's A2Z DSA sheet step by step, in Python. It opens after Python Level 1 and the "Python for DSA" level, or after the 10-question quick test.
 
-- **Concepts** teach an idea through a story, an animated visual (linked lists, stacks, trees, heaps and graphs are drawn as real diagrams), key points, common mistakes, a code template and a 3-question quiz.
+- **Concepts** teach an idea through a story, an animated visual (linked lists, stacks, trees, heaps and graphs are drawn as real diagrams), key points, common mistakes, a code template and a 3-question quiz. Mithu and Bindu explain the visual out loud, as they do in the Python lessons.
 - **Problems** have tabs for the problem, 3 hints, approaches (Brute → Better → Optimal, unlocked after 3 failed checks or a solve; each has **Watch it run**, which steps through that solution on the example input), Visualize and notes. **Interview mode** runs a 30- or 45-minute timer and hides the hints and solutions until you end it.
 - **The judge** runs hidden tests in the browser's Python, including big inputs with time limits, so a slow approach fails with "too slow" rather than passing.
 - **Revision:** every problem you solve comes back for review after 1, 3, 7 and 15 days. Solve it again to move it on; fail a review and its schedule starts over. After the 4th review it counts as mastered. The metro page shows what's due, your solves by difficulty, and recent submissions.
@@ -100,6 +103,7 @@ The local run needs `python3` (3.10 or newer) on your PATH, or set `PYTHON=/path
    - `judge`: the `mode` (`exact`, `unordered`, `unordered-nested`, `float`, `custom` with a `checker`, `inplace`, `stdout` or `ops` for class designs), the function or class name, a `reference` solution and 8–15 `tests`. A test has either `args` (a Python expression list) or `gen` (Python that sets `args`, seeded per test). Mark big inputs `large: true`. Mark the first examples `visible: true`.
    - 3 `hints` (a nudge, the key idea, then pseudo-code) and the `approaches`, each named `Brute`, `Better` or `Optimal`, with its code, complexity and a one-line why. Set `tle: true` on a slow approach. It must then time out on at least one big test.
    - Write the statement, hints and solutions in your own words. Don't copy from takeuforward, LeetCode or GeeksforGeeks.
+   For a concept or a step primer, also write the buddies' lines for its visual in `src/data/dsa/chats/sNN.ts`, keyed by its id (`src/content/chat.ts`). `npm run check:talks -- --aim <id>` prints where Mithu points.
 3. **Mark it ready.** Change the item's `status` to `"ready"` in its step file. The content loads lazily through `src/data/dsa/content/index.ts`; there's nothing to register.
 4. **Check it.** Run:
    ```bash

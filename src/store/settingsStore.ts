@@ -8,6 +8,14 @@ interface SettingsState {
   theme: Theme;
   /** The learning track opened last; "Learn" in the nav goes back to it. */
   track: Track;
+  /** Reading aloud: the chosen voice (null = best one on this device) and its speed. */
+  voiceURI: string | null;
+  voiceRate: number;
+  /** The buddies in "Picture it" scenes talk aloud (only after Play is pressed); off = words only. */
+  buddyVoice: boolean;
+  setVoice: (uri: string | null) => void;
+  setVoiceRate: (rate: number) => void;
+  setBuddyVoice: (on: boolean) => void;
   toggleTheme: () => void;
   setTheme: (t: Theme) => void;
   setTrack: (t: Track) => void;
@@ -26,6 +34,12 @@ export const useSettings = create<SettingsState>()(
       theme: "dark",
       track: "python",
       setTrack: (track) => set({ track }),
+      voiceURI: null,
+      voiceRate: 1,
+      buddyVoice: true,
+      setVoice: (voiceURI) => set({ voiceURI }),
+      setVoiceRate: (voiceRate) => set({ voiceRate }),
+      setBuddyVoice: (buddyVoice) => set({ buddyVoice }),
       toggleTheme: () => {
         const next: Theme = get().theme === "dark" ? "light" : "dark";
         const swap = () => {

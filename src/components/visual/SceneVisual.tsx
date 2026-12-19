@@ -25,8 +25,14 @@ import { tokenLines } from "@/components/editor/StaticCode";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 import { bouncy, Burst, Illo, Pin, Ping, RING, valClass } from "./fx";
+import { aimWords, restAim } from "./aim";
+import { BinduArt, MithuOnStage, usePerch, type Mood } from "./Buddies";
 import { sceneQuestion, type SceneQuestion } from "./predict";
 import { shake } from "@/lib/motion";
+import { useNarrator, VOICE_RATES } from "@/lib/speech/speaker";
+import { SpokenText } from "@/components/talk/SpokenText";
+import { useSettings } from "@/store/settingsStore";
+import type { ChatLine } from "@/content/chat";
 
 const spring = { type: "spring", stiffness: 420, damping: 32 } as const;
 
@@ -53,15 +59,22 @@ const SceneCtx = createContext<{ reduce: boolean; jump: (panelId: string, line: 
 /** Set by SceneVisual: go to a step (used by code lines). */
 const JumpCtx = createContext<(step: number) => void>(() => {});
 
-const SPEEDS = [0.5, 1, 2] as const;
+/** The pause between two lines, and between two steps. */
+const BREATH = 260;
+const STEP_GAP = 500;
 
-/** A step-by-step picture made of panels. Play, step with the buttons, swipe, or use ←/→/Space when focused. */
-export function SceneVisual({ visual, tone = "lesson" }: { visual: Scene; tone?: "lesson" | "dsa" }) {
+/**
+ * A step-by-step picture made of panels, explained by two buddies: Mithu talks and points at each thing
+ * as he names it, Bindu asks the questions (src/content/chat.ts; without a chat Mithu reads the caption).
+ * Play, step with the buttons, swipe, or use ←/→/Space when focused. Playing moves on when they've
+ * finished talking. With Sound off they still talk, in words only. Raising `narrate` (the audio guide's
+ * "Watch it happen") plays the picture from the start.
+ */
+export function SceneVisual({ visual, tone = "lesson", narrate = 0 }: { visual: Scene; tone?: "lesson" | "dsa"; narrate?: number }) {
   const reduce = !!useReducedMotion();
   const [i, setI] = useState(0);
   const [dir, setDir] = useState(1);
   const [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1);
   const [touched, setTouched] = useState(false);
   const [finished, setFinished] = useState(0);
   /** Predict mode: before each step that changes a value, guess the new value first. */
@@ -73,7 +86,30 @@ export function SceneVisual({ visual, tone = "lesson" }: { visual: Scene; tone?:
   const f = frames[Math.min(i, last)];
   const ref = useRef<HTMLElement>(null);
   const swipe = useRef<{ x: number; y: number } | null>(null);
-  const delay = (reduce ? 3400 : 2600) / speed;
+  const stage = useRef<HTMLDivElement>(null);
+  const bubble = useRef<HTMLDivElement>(null);
+  const voice = useSettings((s) => s.buddyVoice);
+  const setVoice = useSettings((s) => s.setBuddyVoice);
+  const voiceRate = useSettings((s) => s.voiceRate);
+  const setVoiceRate = useSettings((s) => s.setVoiceRate);
+  /** What's in the speech bubble, or null: then it shows the step's caption, as a summary. */
+  const [line, setLine] = useState<ChatLine | null>(null);
+  const narrator = useNarrator(() => {
+    setPlaying(false);
+    setLine(null);
+  });
+  const { say, stop: hush } = narrator;
+  /** They talk only once the learner has pressed Play, never on page load. */
+  const [started, setStarted] = useState(false);
+  const talking = started && (voice || playing);
+  /** The step that has been explained to the end, and a counter that asks for it to be explained again. */
+  const [heard, setHeard] = useState(-1);
+  const [again, setAgain] = useState(0);
+  const isPlaying = useRef(playing);
+  isPlaying.current = playing;
+  /** Goes up whenever a conversation is replaced, so an old one can't carry on. */
+  const talk = useRef(0);
+  const follow = useRef(true);
   const questions = useMemo(() => (predict ? frames.map((_, k) => sceneQuestion(frames, k)) : []), [predict, frames]);
   const question = questions[i] ?? null;
   const pending = !!question && picked[i] === undefined;
@@ -99,7 +135,8 @@ export function SceneVisual({ visual, tone = "lesson" }: { visual: Scene; tone?:
   }, [i, last]);
 
   useEffect(() => {
-    if (!playing) return;
+    // A step lasts as long as its conversation, plus a breath.
+    if (!playing || heard !== i) return;
     if (i >= last || pending) {
       setPlaying(false);
       return;
@@ -107,9 +144,122 @@ export function SceneVisual({ visual, tone = "lesson" }: { visual: Scene; tone?:
     const t = setTimeout(() => {
       setDir(1);
       setI((n) => n + 1);
-    }, delay);
+    }, STEP_GAP);
     return () => clearTimeout(t);
-  }, [playing, i, last, delay, pending]);
+  }, [playing, i, last, pending, heard]);
+
+  const ask = question?.prompt;
+  const lines = useMemo<ChatLine[]>(() => {
+    const chat = f.chat ?? [{ by: "mithu", text: f.caption }];
+    return ask ? [...chat, { by: "mithu", text: ask }] : chat;
+  }, [f, ask]);
+
+  // The conversation: one line after the other.
+  useEffect(() => {
+    if (!talking) return;
+    const mine = ++talk.current;
+    let t: ReturnType<typeof setTimeout>;
+    const next = (k: number) => {
+      if (talk.current !== mine) return;
+      if (k >= lines.length) {
+        setHeard(i);
+        if (!isPlaying.current || i === last) setLine(null);
+        return;
+      }
+      setLine(lines[k]);
+      say(lines[k].text, () => (t = setTimeout(() => next(k + 1), BREATH)), { mute: !voice, second: lines[k].by === "bindu" });
+    };
+    setHeard(-1);
+    next(0);
+    return () => {
+      talk.current++;
+      clearTimeout(t);
+      hush();
+      setLine(null);
+    };
+  }, [talking, voice, i, last, again, lines, say, hush]);
+
+  const pick = (o: string) => {
+    if (!question) return;
+    setPicked((p) => ({ ...p, [i]: o }));
+    if (!talking) return;
+    const reply: ChatLine = { by: "mithu", text: o === question.answer ? "Right!" : `Not quite. It's \`${question.answer}\`.` };
+    talk.current++;
+    setLine(reply);
+    say(reply.text, () => (setLine(null), setHeard(i)), { mute: !voice });
+  };
+
+  const toggleVoice = () => {
+    setTouched(true);
+    setPlaying(false);
+    if (!voice) setStarted(true);
+    setVoice(!voice);
+  };
+
+  useEffect(() => {
+    if (!narrate) return;
+    setVoice(true);
+    setTouched(true);
+    setStarted(true);
+    follow.current = true;
+    setDir(1);
+    setI(0);
+    setHeard(-1);
+    setAgain((n) => n + 1);
+    setPlaying(true);
+    ref.current?.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+    ref.current?.focus({ preventScroll: true });
+  }, [narrate, reduce, setVoice]);
+
+  // ── Where Mithu points: at the word being said, else at what this step is about.
+  const speaking = line !== null && narrator.text === line.text;
+  const words = useMemo(() => (line ? aimWords(line.text, f.panels, line.pins) : []), [line, f]);
+  const rest = useMemo(() => restAim(f.panels), [f]);
+  const [aim, setAim] = useState<{ step: number; at: string | null }>({ step: 0, at: null });
+  const at = aim.step === i && aim.at && line ? aim.at : rest;
+  useEffect(() => {
+    if (!speaking || narrator.token === null) return;
+    // One word ahead, so he's there when it's said.
+    const hit = words.slice(0, narrator.token + 2).filter(Boolean).at(-1);
+    if (hit) setAim((a) => (a.step === i && a.at === hit ? a : { step: i, at: hit }));
+  }, [speaking, narrator.token, words, i]);
+  const perch = usePerch(stage, at, touched, i);
+
+  // While it plays, the page follows Mithu if he leaves the screen, until the learner scrolls themselves.
+  useEffect(() => {
+    if (!playing) return;
+    const mine = () => (follow.current = false);
+    window.addEventListener("wheel", mine, { passive: true });
+    window.addEventListener("touchmove", mine, { passive: true });
+    return () => {
+      window.removeEventListener("wheel", mine);
+      window.removeEventListener("touchmove", mine);
+    };
+  }, [playing]);
+  useEffect(() => {
+    const el = stage.current;
+    if (!playing || !perch?.box || !el || !follow.current) return;
+    const { top } = el.getBoundingClientRect();
+    const head = top + perch.y - 76;
+    const foot = top + perch.box.y + perch.box.h + 16 - (innerWidth < 640 ? innerHeight - 92 - (bubble.current?.offsetHeight ?? 0) - 36 : innerHeight);
+    // His head matters most: never push it under the top bar to show what's below.
+    const by = head < 0 ? head : foot > 0 ? Math.min(foot, head) : 0;
+    if (Math.abs(by) > 4) window.scrollBy({ top: by, behavior: reduce ? "auto" : "smooth" });
+  }, [playing, perch, reduce]);
+
+  const mood: Mood = picked[i] !== undefined ? (picked[i] === question?.answer ? "happy" : "oops") : i === last && heard === last && !line ? "happy" : "calm";
+  const bindu = line?.by === "bindu";
+  const beat = narrator.token ?? -1;
+  /** Keeps the bubble as tall as the longest thing said in this scene, so nothing below it jumps. */
+  const longest = useMemo(() => frames.flatMap((fr) => [fr.caption, ...(fr.chat ?? []).map((c) => c.text)]).reduce((a, b) => (b.length > a.length ? b : a), ""), [frames]);
+  const shown = line?.text ?? f.caption;
+  /** How much of this step's conversation has been said. */
+  const progress = line && lines.includes(line) ? (lines.indexOf(line) + (speaking ? (beat + 1) / Math.max(1, words.length) : 1)) / lines.length : 1;
+  const [tail, setTail] = useState(40);
+  useEffect(() => {
+    const el = bubble.current;
+    if (el && perch) setTail(Math.min(el.offsetWidth - 28, Math.max(20, perch.x + 33 - el.offsetLeft)));
+  }, [perch]);
 
   /** "panelId:line" → the first step where that code line is running. */
   const lineSteps = useMemo(() => {
@@ -127,15 +277,31 @@ export function SceneVisual({ visual, tone = "lesson" }: { visual: Scene; tone?:
   const accentText = tone === "dsa" ? "text-dsa-2" : "text-primary-2";
   const togglePlay = () => {
     setTouched(true);
-    if (pending && i < last) {
+    follow.current = true;
+    if (playing) {
+      talk.current++;
+      hush();
+      setLine(null);
+      setHeard(-1);
+      setPlaying(false);
+      return;
+    }
+    // Predict mode: the question has been asked, so now it's the learner's turn.
+    if (pending && i < last && heard === i) {
       setNudge((k) => k + 1);
       return;
     }
-    if (i >= last) {
+    setStarted(true);
+    if (i >= last && heard === last) {
       setDir(-1);
       setI(0);
     }
-    setPlaying((p) => !p || i >= last);
+    // Paused halfway (or not started yet): explain this step from its start.
+    if (line === null && (heard !== i || i >= last)) {
+      setHeard(-1);
+      setAgain((n) => n + 1);
+    }
+    setPlaying(true);
   };
 
   return (
@@ -166,10 +332,10 @@ export function SceneVisual({ visual, tone = "lesson" }: { visual: Scene; tone?:
             togglePlay();
           } else if (pending && question && /^[1-4]$/.test(e.key) && question.options[Number(e.key) - 1] !== undefined) {
             e.preventDefault();
-            setPicked((p) => ({ ...p, [i]: question.options[Number(e.key) - 1] }));
+            pick(question.options[Number(e.key) - 1]);
           }
         }}
-        className="scene relative overflow-hidden rounded-[var(--radius-card)] border border-[color-mix(in_oklab,var(--viz)_28%,var(--line))] bg-code shadow-[0_18px_50px_-28px_color-mix(in_oklab,var(--viz)_60%,transparent)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--viz)]"
+        className="scene relative overflow-clip rounded-[var(--radius-card)] border border-[color-mix(in_oklab,var(--viz)_28%,var(--line))] bg-code shadow-[0_18px_50px_-28px_color-mix(in_oklab,var(--viz)_60%,transparent)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--viz)]"
       >
         <figcaption className="flex items-center justify-between gap-3 border-b border-line bg-[linear-gradient(90deg,color-mix(in_oklab,var(--viz)_12%,transparent),transparent_60%)] px-3 py-2.5 sm:px-4">
           <span className="flex min-w-0 items-center gap-2.5">
@@ -179,6 +345,19 @@ export function SceneVisual({ visual, tone = "lesson" }: { visual: Scene; tone?:
             <span className="truncate text-[13px] font-semibold text-ink">{visual.title}</span>
           </span>
           <span className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              aria-pressed={voice}
+              aria-label="Sound"
+              onClick={toggleVoice}
+              title={voice ? "Mithu and Bindu talk aloud. Click for words only." : "Words only. Click to hear Mithu and Bindu."}
+              className={cn(
+                "inline-flex h-7 items-center gap-1 rounded-full border px-2 text-[11.5px] font-semibold transition-colors sm:px-2.5",
+                voice ? "border-[color-mix(in_oklab,var(--viz)_60%,transparent)] bg-[color-mix(in_oklab,var(--viz)_16%,transparent)] text-ink" : "border-line bg-surface text-muted hover:text-ink",
+              )}
+            >
+              <Icon name={voice ? "volume" : "mute"} size={14} /> <span className="hidden sm:inline">Sound</span>
+            </button>
             <button
               type="button"
               aria-pressed={predict}
@@ -208,7 +387,9 @@ export function SceneVisual({ visual, tone = "lesson" }: { visual: Scene; tone?:
         </figcaption>
 
         <div
-          className="scene-stage relative flex min-h-48 touch-pan-y flex-wrap items-start justify-center gap-3 overflow-x-auto px-3 py-5 sm:gap-4 sm:px-5 sm:py-6"
+          ref={stage}
+          // Headroom above every panel: Mithu lands there.
+          className="scene-stage relative flex min-h-48 touch-pan-y flex-wrap items-start justify-center gap-x-3 gap-y-17 overflow-x-auto px-3 pt-19 pb-5 sm:gap-x-4 sm:px-5 sm:pb-6"
           onPointerDown={(e) => {
             if (e.pointerType === "mouse" || scrollsSideways(e.target as HTMLElement, e.currentTarget)) return;
             swipe.current = { x: e.clientX, y: e.clientY };
@@ -228,6 +409,7 @@ export function SceneVisual({ visual, tone = "lesson" }: { visual: Scene; tone?:
               <PanelCard key={p.id} panel={p} />
             ))}
           </AnimatePresence>
+          <MithuOnStage perch={perch} at={at} step={i} talking={speaking && !bindu} beat={beat} mood={mood} />
         </div>
 
         <AnimatePresence initial={false}>
@@ -237,36 +419,58 @@ export function SceneVisual({ visual, tone = "lesson" }: { visual: Scene; tone?:
               q={question}
               picked={picked[i]}
               nudge={nudge}
-              onPick={(o) => setPicked((p) => ({ ...p, [i]: o }))}
+              onPick={pick}
             />
           )}
         </AnimatePresence>
 
-        <div className="flex min-h-16 items-start gap-3 border-t border-line px-4 py-3">
-          <motion.span
-            key={i}
-            initial={reduce ? false : { scale: 0.4, rotate: -20 }}
-            animate={{ scale: 1, rotate: 0 }}
-            transition={bouncy}
-            aria-hidden="true"
-            className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-[var(--viz)] font-mono text-[11px] font-bold text-white"
+        {/* relative to the figure, like the stage above: the bubble's tail lines up with Mithu */}
+        <div
+          className={cn(
+            "flex items-end gap-2.5 border-t border-line px-3 pt-4 pb-3 sm:px-4",
+            // Tall pictures on a phone: the words stay in view, just above the bottom bar.
+            line && "max-sm:sticky max-sm:bottom-[calc(4.6rem+env(safe-area-inset-bottom))] max-sm:z-20 max-sm:bg-code",
+          )}
+        >
+          <div className="shrink-0" aria-hidden="true">
+            <BinduArt size={58} talking={speaking && bindu} beat={beat} mood={mood} />
+          </div>
+          <div
+            ref={bubble}
+            className={cn(
+              "relative mb-1 grid min-w-0 flex-1 rounded-2xl border bg-elev px-3.5 py-2.5 transition-colors duration-200",
+              bindu ? "border-accent/70" : line ? "border-[color-mix(in_oklab,var(--viz)_65%,transparent)]" : "border-line-2",
+            )}
           >
-            {i + 1}
-          </motion.span>
-          <div className="relative min-w-0 flex-1 overflow-hidden">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.p
-                key={i}
-                aria-live="polite"
-                initial={reduce ? { opacity: 0 } : { opacity: 0, x: 18 * dir }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={reduce ? { opacity: 0 } : { opacity: 0, x: -18 * dir }}
-                transition={{ duration: 0.18 }}
-                className="text-[14.5px] leading-relaxed text-ink"
-              >
-                <Rich text={f.caption} />
-              </motion.p>
-            </AnimatePresence>
+            <span
+              key={bindu ? "bindu" : "mithu"}
+              aria-hidden="true"
+              className="absolute size-3 rotate-45 border-t border-l border-inherit bg-elev transition-[left] duration-300"
+              style={bindu ? { left: -6.5, bottom: 18, transform: "rotate(-45deg)", rotate: "none" } : { left: tail, top: -6.5 }}
+            />
+            <div className="col-start-1 row-start-1 min-w-0">
+              <p className={cn("text-[11.5px] font-bold", bindu ? "text-accent-ink" : line ? accentText : "text-muted")}>{bindu ? "Bindu asks" : line ? "Mithu" : `Step ${i + 1}, in short`}</p>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.p
+                  key={`${i}|${shown}`}
+                  // The voice is already reading it: a screen reader shouldn't read it over the top.
+                  aria-live={talking && voice ? "off" : "polite"}
+                  initial={reduce || line ? { opacity: 0 } : { opacity: 0, x: 14 * dir }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, transition: { duration: 0.06 } }}
+                  transition={{ duration: 0.16 }}
+                  className="text-[15px] leading-relaxed text-ink"
+                >
+                  <SpokenText text={shown} range={speaking ? narrator.range : null} token={speaking ? narrator.token : null} />
+                </motion.p>
+              </AnimatePresence>
+            </div>
+            <div aria-hidden="true" className="invisible col-start-1 row-start-1 min-w-0">
+              <p className="text-[11.5px]">&nbsp;</p>
+              <p className="text-[15px] leading-relaxed">
+                <SpokenText text={longest} range={null} token={null} />
+              </p>
+            </div>
           </div>
         </div>
 
@@ -284,28 +488,28 @@ export function SceneVisual({ visual, tone = "lesson" }: { visual: Scene; tone?:
                 {k < i && <span className="absolute inset-0 rounded-full bg-[color-mix(in_oklab,var(--viz)_65%,transparent)]" />}
                 {k === i && (
                   <span
-                    key={`${i}-${playing}-${speed}`}
-                    className={cn(
-                      "absolute inset-y-0 left-0 rounded-full bg-[linear-gradient(90deg,var(--viz),color-mix(in_oklab,var(--viz)_55%,var(--k-vars)))]",
-                      playing && i < last ? "scene-fill" : "w-full",
-                    )}
-                    style={playing && i < last ? { animationDuration: `${delay}ms` } : undefined}
+                    key={i}
+                    className="absolute inset-y-0 left-0 rounded-full bg-[linear-gradient(90deg,var(--viz),color-mix(in_oklab,var(--viz)_55%,var(--k-vars)))] transition-[width] duration-300"
+                    style={{ width: `${progress * 100}%` }}
                   />
                 )}
               </button>
             ))}
           </div>
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1 rounded-lg bg-surface-2 p-0.5" role="group" aria-label="Playback speed">
-              {SPEEDS.map((s) => (
+            <div className="flex items-center gap-1 rounded-lg bg-surface-2 p-0.5" role="group" aria-label="Talking speed">
+              {VOICE_RATES.map((s) => (
                 <button
                   key={s}
                   type="button"
-                  aria-pressed={speed === s}
-                  onClick={() => setSpeed(s)}
+                  aria-pressed={voiceRate === s}
+                  onClick={() => {
+                    setVoiceRate(s);
+                    if (narrator.text !== null) setAgain((n) => n + 1);
+                  }}
                   className={cn(
                     "h-7 rounded-md px-2 font-mono text-[11px] font-semibold transition-colors",
-                    speed === s ? "bg-[var(--viz)] text-white shadow-sm" : "text-muted hover:text-ink",
+                    voiceRate === s ? "bg-[var(--viz)] text-white shadow-sm" : "text-muted hover:text-ink",
                   )}
                 >
                   {s}×
@@ -313,7 +517,7 @@ export function SceneVisual({ visual, tone = "lesson" }: { visual: Scene; tone?:
               ))}
             </div>
             <AnimatePresence>
-              {finished > 0 && i === last && (
+              {finished > 0 && i === last && !line && (
                 <motion.span
                   key={finished}
                   initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6, y: 6 }}
@@ -346,7 +550,7 @@ export function SceneVisual({ visual, tone = "lesson" }: { visual: Scene; tone?:
                   !touched && !reduce && "scene-pulse",
                 )}
               >
-                <Icon name={playing ? "pause" : i >= last ? "reset" : "play"} size={14} /> {playing ? "Pause" : i >= last ? "Replay" : "Play"}
+                <Icon name={playing ? "pause" : i >= last && heard === last ? "reset" : "play"} size={14} /> {playing ? "Pause" : i >= last && heard === last ? "Replay" : started ? "Play" : "Explain it"}
               </button>
               <button
                 type="button"
@@ -469,6 +673,7 @@ function PanelCard({ panel }: { panel: Panel }) {
   const note = panel.kind === "note";
   return (
     <motion.section
+      data-panel={panel.id}
       layout={reduce ? false : "position"}
       initial={reduce ? false : { opacity: 0, scale: 0.92, y: 8 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -486,7 +691,7 @@ function PanelCard({ panel }: { panel: Panel }) {
         <span className="grid size-5 shrink-0 place-items-center rounded-md bg-[color-mix(in_oklab,var(--kc)_16%,transparent)] text-[var(--kc)]">
           <Illo kind={panel.kind} />
         </span>
-        {panel.title ?? <span className="opacity-70">{KIND_LABEL[panel.kind]}</span>}
+        {panel.title ? <span data-at={panel.id}>{panel.title}</span> : <span className="opacity-70">{KIND_LABEL[panel.kind]}</span>}
       </h4>
       {renderPanel(panel)}
     </motion.section>
@@ -573,17 +778,17 @@ function Vars({ p }: { p: VarsPanel }) {
                 className="flex items-center gap-1.5"
                 title={it.type ? `${it.name} is a ${it.type}` : undefined}
               >
-                <span className="relative inline-flex items-center gap-1.5 rounded-md rounded-l-[12px] bg-[color-mix(in_oklab,var(--k-vars)_18%,var(--elev))] py-1 pr-2.5 pl-2 font-mono text-[13px] font-semibold text-ink ring-1 ring-[color-mix(in_oklab,var(--k-vars)_45%,transparent)]">
+                <span data-at={`${p.id}/n:${it.name}`} className="relative inline-flex items-center gap-1.5 rounded-md rounded-l-[12px] bg-[color-mix(in_oklab,var(--k-vars)_18%,var(--elev))] py-1 pr-2.5 pl-2 font-mono text-[13px] font-semibold text-ink ring-1 ring-[color-mix(in_oklab,var(--k-vars)_45%,transparent)]">
                   <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--k-vars)]" />
                   {it.name}
                 </span>
                 <Arrow color={it.to ? oc : t === "none" ? "var(--muted)" : RING[t] ?? "var(--muted)"} sig={`${it.to ?? show(it.value ?? "")}`} />
                 {it.to ? (
-                  <span className="rounded-md border-2 px-2 py-1 font-mono text-[12px] font-semibold" style={{ borderColor: oc, color: oc }}>
+                  <span data-at={`${p.id}/v:${it.name}`} className="rounded-md border-2 px-2 py-1 font-mono text-[12px] font-semibold" style={{ borderColor: oc, color: oc }}>
                     object {String.fromCharCode(65 + oi)}
                   </span>
                 ) : (
-                  <span className={cn("relative rounded-lg border px-2.5 py-1 font-mono text-[14px] transition-colors duration-300", TONE[t])}>
+                  <span data-at={`${p.id}/v:${it.name}`} className={cn("relative rounded-lg border px-2.5 py-1 font-mono text-[14px] transition-colors duration-300", TONE[t])}>
                     <Val v={it.value ?? ""} />
                     <Ping sig={`${t}|${show(it.value ?? "")}`} tone={t} />
                   </span>
@@ -610,6 +815,7 @@ function Vars({ p }: { p: VarsPanel }) {
                   {String.fromCharCode(65 + k)}
                 </span>
                 <span
+                  data-at={`${p.id}/o:${o.id}`}
                   className={cn("relative rounded-lg border-2 px-2.5 py-1 font-mono text-[14px]", o.tone ? TONE[o.tone] : "bg-elev text-ink")}
                   style={o.tone ? undefined : { borderColor: oc, boxShadow: `0 6px 16px -10px ${oc}` }}
                 >
@@ -688,6 +894,7 @@ function Row({ p }: { p: RowPanel }) {
               className="flex flex-col items-center gap-1"
             >
               <div
+                data-at={`${p.id}/c:${k}`}
                 title={`index ${k}: ${show(c)}`}
                 className={cn(
                   "relative grid place-items-center rounded-lg border font-mono font-semibold transition-[background,border-color,box-shadow,opacity] duration-300 sm:h-11 sm:min-w-11 sm:px-1.5 sm:text-[15px]",
@@ -735,7 +942,7 @@ function Table({ p }: { p: TablePanel }) {
       )}
       <tbody>
         <AnimatePresence initial={false}>
-          {p.rows.map((r) => {
+          {p.rows.map((r, k) => {
             const t = r.tone ?? "none";
             return (
               <motion.tr
@@ -748,6 +955,7 @@ function Table({ p }: { p: TablePanel }) {
               >
                 <td className="py-0.5 pr-1.5">
                   <span
+                    data-at={`${p.id}/k:${k}`}
                     className={cn(
                       "relative inline-block rounded-md border px-2 py-0.5 font-semibold whitespace-nowrap transition-colors duration-300",
                       t === "none" ? "border-[color-mix(in_oklab,var(--k-table)_40%,transparent)] bg-[color-mix(in_oklab,var(--k-table)_12%,transparent)]" : TONE[t],
@@ -761,7 +969,9 @@ function Table({ p }: { p: TablePanel }) {
                   <Arrow color="var(--k-table)" sig={show(r.v)} />
                 </td>
                 <td className="py-0.5 pl-1">
-                  <Val v={r.v} />
+                  <span data-at={`${p.id}/v:${k}`} className="inline-block">
+                    <Val v={r.v} />
+                  </span>
                 </td>
               </motion.tr>
             );
@@ -788,6 +998,7 @@ function Stack({ p }: { p: StackPanel }) {
           return (
             <motion.div
               key={`${p.items.length - k}-${it.label}`}
+              data-at={`${p.id}/i:${k}`}
               layout={!reduce}
               initial={reduce ? false : { opacity: 0, y: -34, rotate: -3 }}
               animate={{ opacity: 1, y: 0, rotate: 0 }}
@@ -841,7 +1052,7 @@ function Output({ p }: { p: OutputPanel }) {
           p.lines.map((l, k) => (
             <div key={k} className="flex">
               <span aria-hidden="true" className="mr-2 text-[#a5cc8c] select-none">›</span>
-              <span>{k >= prev ? <TypeLine text={l} /> : l || " "}</span>
+              <span data-at={`${p.id}/l:${k}`}>{k >= prev ? <TypeLine text={l} /> : l || " "}</span>
             </div>
           ))
         )}
@@ -885,7 +1096,7 @@ function Code({ p }: { p: CodePanel }) {
             )}
           >
             <span className={cn("w-7 shrink-0 pr-2 text-right select-none", now ? "font-bold text-[var(--viz)]" : "text-muted/60")}>{now ? "▶" : n}</span>
-            <span className={cn("whitespace-pre", now ? "text-ink" : "text-ink-2")}>
+            <span data-at={`${p.id}/l:${n}`} className={cn("whitespace-pre", now ? "text-ink" : "text-ink-2")}>
               {toks.length === 0
                 ? " "
                 : toks.map((t, j) => (
@@ -925,7 +1136,7 @@ function Chain({ p }: { p: ChainPanel }) {
                 className="flex items-start"
               >
                 <div className="flex flex-col items-center gap-1">
-                  <div className={cn("relative flex h-11 items-stretch rounded-lg border font-mono transition-colors duration-300", TONE[t])}>
+                  <div data-at={`${p.id}/c:${k}`} className={cn("relative flex h-11 items-stretch rounded-lg border font-mono transition-colors duration-300", TONE[t])}>
                     {p.doubly && <span className="grid w-3 place-items-center border-r border-current/20 text-[9px] opacity-50">·</span>}
                     <span className="grid min-w-9 place-items-center px-2 text-[15px] font-semibold">
                       <Val v={n.v} />
@@ -953,7 +1164,9 @@ function Chain({ p }: { p: ChainPanel }) {
         {p.none !== false && p.cycleTo === undefined && (
           <div className="flex flex-col items-center gap-1">
             <span className="grid h-11 place-items-center font-mono text-[12px] text-muted">
-              <span className="rounded-md border border-dashed border-line-2 px-1.5 py-0.5">None</span>
+              <span data-at={`${p.id}/none`} className="rounded-md border border-dashed border-line-2 px-1.5 py-0.5">
+                None
+              </span>
             </span>
             <Pointers names={ptrAt(noneAt)} layoutKey={`${p.id}-ptr`} reserve={!!p.pointers} />
           </div>
@@ -976,7 +1189,7 @@ const SVG_FILL: Record<string, string> = {
 const SVG_STROKE: Record<string, string> = { none: "var(--line-2)", hi: "var(--viz)", ok: "var(--success)", bad: "var(--danger)", dim: "var(--line)" };
 
 /** One round node for trees and graphs: pops in, changes colour smoothly, and pulses while highlighted. */
-function SvgNode({ x, y, r, tone, children }: { x: number; y: number; r: number; tone: Tone | "none"; children: ReactNode }) {
+function SvgNode({ at, x, y, r, tone, children }: { at: string; x: number; y: number; r: number; tone: Tone | "none"; children: ReactNode }) {
   const { reduce } = useContext(SceneCtx);
   return (
     <motion.g
@@ -998,6 +1211,7 @@ function SvgNode({ x, y, r, tone, children }: { x: number; y: number; r: number;
         />
       )}
       <motion.circle
+        data-at={at}
         cx={x}
         cy={y}
         r={r}
@@ -1053,7 +1267,7 @@ function Tree({ p }: { p: TreePanel }) {
         const { x, y } = pos(i);
         const t = toneOf(i, p);
         return (
-          <SvgNode key={`n${i}`} x={x} y={y} r={18} tone={t}>
+          <SvgNode key={`n${i}`} at={`${p.id}/c:${i}`} x={x} y={y} r={18} tone={t}>
             <text x={x} y={y + 5} textAnchor="middle" fontFamily="JetBrains Mono Variable, monospace" fontSize={String(v).length > 3 ? 11 : 14} fontWeight={600} fill="var(--ink)">
               {String(v)}
             </text>
@@ -1160,7 +1374,7 @@ function Graph({ p }: { p: GraphPanel }) {
         const { x, y } = at(n.id);
         const t = n.tone ?? "none";
         return (
-          <SvgNode key={n.id} x={x} y={y} r={16} tone={t}>
+          <SvgNode key={n.id} at={`${p.id}/c:${n.id}`} x={x} y={y} r={16} tone={t}>
             <text x={x} y={y + 4.5} textAnchor="middle" fontSize={13} fontWeight={600} fontFamily="JetBrains Mono Variable, monospace" fill="var(--ink)">
               {n.id}
             </text>
@@ -1200,7 +1414,7 @@ function Grid({ p }: { p: GridPanel }) {
             {p.rowLabels && <th />}
             {p.colLabels.map((c, k) => (
               <th key={k} className="px-1 text-[10.5px] font-semibold text-[var(--k-grid)]">
-                {show(c)}
+                <span data-at={`${p.id}/h:${k}`}>{show(c)}</span>
               </th>
             ))}
           </tr>
@@ -1209,11 +1423,11 @@ function Grid({ p }: { p: GridPanel }) {
       <tbody>
         {p.cells.map((row, r) => (
           <tr key={r}>
-            {p.rowLabels && <th className="pr-1 text-right text-[10.5px] font-semibold text-[var(--k-grid)]">{show(p.rowLabels[r])}</th>}
+            {p.rowLabels && <th className="pr-1 text-right text-[10.5px] font-semibold text-[var(--k-grid)]"><span data-at={`${p.id}/r:${r}`}>{show(p.rowLabels[r])}</span></th>}
             {row.map((v, c) => {
               const t = tone(r, c);
               return (
-                <td key={c} className={cn("relative h-9 min-w-9 rounded-md border px-1.5 text-center font-semibold transition-[background,border-color,box-shadow,opacity] duration-300", TONE[t])}>
+                <td key={c} data-at={`${p.id}/c:${r},${c}`} className={cn("relative h-9 min-w-9 rounded-md border px-1.5 text-center font-semibold transition-[background,border-color,box-shadow,opacity] duration-300", TONE[t])}>
                   <motion.span
                     key={`${t}|${show(v)}`}
                     initial={reduce || t === "none" ? false : { scale: 1.35 }}
@@ -1242,7 +1456,7 @@ const BOX_TONE: Record<Tone | "none", string> = {
   dim: "border-line opacity-45",
 };
 
-function BoxView({ b, depth }: { b: Box; depth: number }) {
+function BoxView({ b, depth, at }: { b: Box; depth: number; at: string }) {
   const { reduce } = useContext(SceneCtx);
   return (
     <motion.div
@@ -1252,12 +1466,14 @@ function BoxView({ b, depth }: { b: Box; depth: number }) {
       transition={bouncy}
       className={cn("min-w-0 rounded-xl border-2 p-2.5 transition-colors duration-300", BOX_TONE[b.tone ?? "none"], depth > 0 && "border-dashed")}
     >
-      <div className={cn("mb-1.5 font-mono text-[11.5px] font-semibold", b.tone === "hi" ? "text-[var(--viz)]" : "text-[var(--k-boxes)]")}>{b.label}</div>
+      <div className={cn("mb-1.5 font-mono text-[11.5px] font-semibold", b.tone === "hi" ? "text-[var(--viz)]" : "text-[var(--k-boxes)]")}>
+        <span data-at={at}>{b.label}</span>
+      </div>
       {b.items && b.items.length > 0 && (
         <ul className="mb-1 space-y-0.5 font-mono text-[13px] text-ink">
           {b.items.map((t, k) => (
             <li key={k} className="whitespace-pre">
-              {t}
+              <span data-at={`${at}#${k}`}>{t}</span>
             </li>
           ))}
         </ul>
@@ -1265,7 +1481,7 @@ function BoxView({ b, depth }: { b: Box; depth: number }) {
       {b.children && b.children.length > 0 && (
         <div className="mt-1.5 flex flex-wrap gap-2">
           {b.children.map((c, k) => (
-            <BoxView key={k} b={c} depth={depth + 1} />
+            <BoxView key={k} b={c} depth={depth + 1} at={`${at}.${k}`} />
           ))}
         </div>
       )}
@@ -1277,7 +1493,7 @@ function Boxes({ p }: { p: BoxesPanel }) {
   return (
     <div className="flex flex-wrap items-start gap-2.5">
       {p.boxes.map((b, k) => (
-        <BoxView key={k} b={b} depth={0} />
+        <BoxView key={k} b={b} depth={0} at={`${p.id}/b:${k}`} />
       ))}
     </div>
   );
@@ -1317,6 +1533,7 @@ function Flow({ p }: { p: FlowPanel }) {
           <Fragment key={k}>
             {k > 0 && <FlowLink live={t === "hi"} col={col} />}
             <motion.div
+              data-at={`${p.id}/s:${k}`}
               initial={reduce ? false : { opacity: 0, scale: 0.85 }}
               animate={{ opacity: 1, scale: t === "hi" && !reduce ? 1.05 : 1 }}
               transition={{ ...bouncy, delay: reduce ? 0 : k * 0.05 }}
@@ -1335,7 +1552,7 @@ function Flow({ p }: { p: FlowPanel }) {
 
 function Note({ p }: { p: NotePanel }) {
   return (
-    <p className={cn("max-w-72 text-[13.5px] leading-relaxed", p.tone === "bad" ? "text-danger" : p.tone === "ok" ? "text-success" : "text-ink-2")}>
+    <p data-at={`${p.id}/t`} className={cn("max-w-72 text-[13.5px] leading-relaxed", p.tone === "bad" ? "text-danger" : p.tone === "ok" ? "text-success" : "text-ink-2")}>
       <Rich text={p.text} />
     </p>
   );
