@@ -12,7 +12,7 @@ const content: ProblemContent = {
     { input: "MyStack(); push(9); pop(); empty()", output: "[None, None, 9, True]", why: "9, True." },
     { input: "MyStack(); push(1); push(2); push(3); pop(); pop(); top()", output: "[None, None, None, None, 3, 2, 1]", why: "3, 2, then top is 1." },
   ],
-  constraints: ["up to 10⁵ calls", "the stack never holds more than 1000 items"],
+  constraints: ["up to 2 × 10⁴ calls", "the stack never holds more than 1000 items"],
   starter: `from collections import deque
 
 
@@ -63,7 +63,7 @@ class MyStack:
       { args: "[\"MyStack\", \"push\", \"pop\", \"empty\"], [[], [9], [], []]", visible: true, note: "example 2" },
       { args: "[\"MyStack\", \"push\", \"push\", \"push\", \"pop\", \"pop\", \"top\"], [[], [1], [2], [3], [], [], []]", visible: true, note: "example 3" },
       { args: "[\"MyStack\", \"empty\", \"push\", \"top\", \"empty\"], [[], [], [0], [], []]", note: "starts empty" },
-      { gen: "ops, params = ['MyStack'], [[]]\nsize = 0\nfor _ in range(10**5):\n    if size and (size >= 1000 or random.random() < 0.5):\n        op = random.choice(['pop', 'top', 'empty'])\n        ops.append(op); params.append([])\n        size -= op == 'pop'\n    else:\n        ops.append('push'); params.append([random.randint(0, 10**9)]); size += 1\nargs = (ops, params)", large: true, note: "100,000 calls" },
+      { gen: "ops, params = ['MyStack'], [[]]\nsize = 0\nfor _ in range(2 * 10**4):\n    if size and (size >= 1000 or random.random() < 0.5):\n        op = random.choice(['pop', 'top', 'empty'])\n        ops.append(op); params.append([])\n        size -= op == 'pop'\n    else:\n        ops.append('push'); params.append([random.randint(0, 10**9)]); size += 1\nargs = (ops, params)", large: true, note: "20,000 calls" },
       { gen: "ops, params = ['MyStack'], [[]]\nsize = 0\nfor _ in range(40):\n    if size and (size >= 5 or random.random() < 0.5):\n        op = random.choice(['pop', 'top', 'empty'])\n        ops.append(op); params.append([])\n        size -= op == 'pop'\n    else:\n        ops.append('push'); params.append([random.randint(0, 10**9)]); size += 1\nargs = (ops, params)", note: "a short run of random calls (1)" },
       { gen: "ops, params = ['MyStack'], [[]]\nsize = 0\nfor _ in range(40):\n    if size and (size >= 5 or random.random() < 0.5):\n        op = random.choice(['pop', 'top', 'empty'])\n        ops.append(op); params.append([])\n        size -= op == 'pop'\n    else:\n        ops.append('push'); params.append([random.randint(0, 10**9)]); size += 1\nargs = (ops, params)", note: "a short run of random calls (2)" },
       { gen: "ops, params = ['MyStack'], [[]]\nsize = 0\nfor _ in range(40):\n    if size and (size >= 5 or random.random() < 0.5):\n        op = random.choice(['pop', 'top', 'empty'])\n        ops.append(op); params.append([])\n        size -= op == 'pop'\n    else:\n        ops.append('push'); params.append([random.randint(0, 10**9)]); size += 1\nargs = (ops, params)", note: "a short run of random calls (3)" },

@@ -2,7 +2,7 @@ import type { ProblemContent } from "../../content-types.ts";
 
 const content: ProblemContent = {
   id: "s17-wildcard-matching",
-  story: "A file search where ? stands for any single character and * for any run of characters (even none).",
+  story: "A file search where '?' stands for any single character and '*' for any run of characters (even none).",
   task: [
     "Return `True` if pattern `p` matches the **whole** string `s`. In `p`, `?` matches any one character and `*` matches any sequence (including empty).",
   ],
@@ -56,7 +56,7 @@ const content: ProblemContent = {
   approaches: [
     {
       name: "Brute",
-      idea: ["Backtrack: try every length for each *."],
+      idea: ["Backtrack: try every length for each `*`."],
       code: `def is_match(s: str, p: str) -> bool:
     stack = [(0, 0)]
     while stack:

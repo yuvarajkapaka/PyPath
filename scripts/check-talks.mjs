@@ -1,7 +1,7 @@
 // Checks every audio guide (src/content/levelN/talks.ts): every lesson has one, its shape is right,
 // and nothing unreadable is left in the text the voice gets.
 // Usage: npm run check:talks                     check everything
-//        npm run check:talks -- --say lists      print how one talk sounds
+//        npm run check:talks -- --say lists      print how one talk sounds (a lesson or DSA problem id)
 //        npm run check:talks -- --aim lists      print what the buddies say and where Mithu points
 //                                                (a lesson, concept or primer id; "all" lessons; "dsa" for every DSA scene)
 import { LESSONS } from "../src/content/lessons.ts";
@@ -9,6 +9,7 @@ import { isAsk } from "../src/content/talk.ts";
 import { estimateMs, toSentences, tokenize } from "../src/lib/speech/speakable.ts";
 import { aimWords, anchors, restAim } from "../src/components/visual/aim.ts";
 import { withChat } from "../src/content/chat.ts";
+import { approachTalk, problemTalk } from "../src/data/dsa/problem-talk.ts";
 import { loadAllContent, loadDsaChats, loadPrimers } from "./lib/dsa-content.mjs";
 
 const problems = [];
@@ -19,7 +20,7 @@ const only = argv.find((_, i) => argv[i - 1] === "--say");
 const aimAt = argv.find((_, i) => argv[i - 1] === "--aim");
 
 /** Characters a voice would spell out or trip over. */
-const UNREADABLE = /[`*_{}[\]()<>=|\\@^~→×÷≤≥−∞…²³ⁿ]/;
+const UNREADABLE = /[`*_{}[\]()<>=|\\@^~→×÷≤≥−∞…²³ⁿ⇄√≠≈αε]/;
 
 function checkSpoken(where, text) {
   const sentences = toSentences(text);
@@ -30,7 +31,7 @@ function checkSpoken(where, text) {
     if (i && s.from !== sentences[i - 1].to) say(where, "sentences overlap or leave a gap");
     const bad = UNREADABLE.exec(s.spoken);
     if (bad) say(where, `the voice would get "${bad[0]}" in: ${s.spoken}`);
-    if (/ ,|,,|,\.|\s{2}/.test(s.spoken)) say(where, `stray punctuation in: ${s.spoken}`);
+    if (/ ,|,,|,\.|\s{2}|\.\.|\bis is\b/.test(s.spoken)) say(where, `stray punctuation in: ${s.spoken}`);
     if (s.marks.some((m, k) => m.at > s.spoken.length || (k && m.at < s.marks[k - 1].at))) say(where, "word positions are out of order");
   });
 }
@@ -98,8 +99,19 @@ for (const { id, chat, step } of await loadDsaChats()) {
   chats.set(id, chat);
 }
 const pages = [...(await loadAllContent()).map((c) => [c.item.id, c.content]), ...(await loadPrimers()).map((p) => [p.content.id, p.content])];
+let heard = 0;
 for (const [id, content] of pages) {
-  if (content?.kind !== "concept") continue;
+  if (content && content.kind !== "concept") {
+    // Problem pages: the problem and each approach are read from the page (src/data/dsa/problem-talk.ts).
+    heard++;
+    for (const [name, talk] of [["problem", problemTalk(content)], ...content.approaches.map((a) => [a.name, approachTalk(a)])])
+      parts(talk).forEach((p, i) => {
+        checkSpoken(`${id} ${name} part ${i + 1}`, p.say);
+        if (only === id) console.log(`${name}: ${toSentences(p.say).map((s) => s.spoken).join(" ‖ ")}`);
+      });
+    continue;
+  }
+  if (!content) continue;
   concepts++;
   [...content.story.text, ...content.idea].forEach((t, i) => checkSpoken(`concept ${id} paragraph ${i + 1}`, t));
   if (content.visual?.kind !== "scene") continue;
@@ -118,4 +130,4 @@ if (problems.length) {
   console.error(`\n${problems.length} problem(s).`);
   process.exit(1);
 }
-console.log(`✓ ${LESSONS.length} audio guides (about ${Math.round(minutes)} minutes in all), ${lines} buddy lines and ${concepts} DSA concepts read cleanly.`);
+console.log(`✓ ${LESSONS.length} audio guides (about ${Math.round(minutes)} minutes in all), ${lines} buddy lines, ${concepts} DSA concepts and ${heard} DSA problems read cleanly.`);

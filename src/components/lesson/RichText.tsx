@@ -16,7 +16,8 @@ export function Rich({ text }: { text: string }) {
         if (p.startsWith("**") && p.endsWith("**")) {
           return (
             <strong key={i} className="font-semibold text-ink">
-              {p.slice(2, -2)}
+              {/* Bold text can hold code of its own: "**at most `k`**". */}
+              {p.includes("`") ? <Rich text={p.slice(2, -2)} /> : p.slice(2, -2)}
             </strong>
           );
         }

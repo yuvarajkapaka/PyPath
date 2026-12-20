@@ -48,7 +48,7 @@ const content: ProblemContent = {
       { args: "\"lost\", \"cost\", [\"most\", \"fist\", \"lost\", \"cost\", \"fish\"]", note: "one step" },
       { args: "\"cold\", \"warm\", [\"cord\", \"card\", \"ward\", \"warm\", \"word\", \"wore\", \"core\"]", note: "four changes" },
       { args: "\"abc\", \"abc\", [\"abc\"]", note: "already there" },
-      { gen: "alpha = 'abcdef'\nwords = set()\nwhile len(words) < 3000:\n    words.add(''.join(random.choice(alpha) for _ in range(5)))\nwords = sorted(words)\nbegin, end = random.sample(words, 2)\nwords.remove(begin)\nargs = (begin, end, words)", large: true, note: "3,000 random five-letter words" },
+      { gen: "w = list('abcdefghij')\nchain = [''.join(w)]\nseen = set(chain)\nwhile len(chain) < 5000:\n    k = len(chain) % 10\n    w[k] = random.choice([c for c in 'abcdefghijklmnopqrstuvwxyz' if c != w[k]])\n    if ''.join(w) not in seen:\n        chain.append(''.join(w))\n        seen.add(chain[-1])\nbegin, end = chain[0], chain[-1]\nwords = chain[1:]\nrandom.shuffle(words)\nargs = (begin, end, words)", large: true, note: "5,000 ten-letter words in one long chain" },
       { gen: "alpha = 'abcdefghij'\nwords = set()\nwhile len(words) < 5000:\n    words.add(''.join(random.choice(alpha) for _ in range(4)))\nwords = sorted(words)\nbegin, end = random.sample(words, 2)\nwords.remove(begin)\nargs = (begin, end, words)", large: true, note: "5,000 random four-letter words" },
       { gen: "words = set()\nwhile len(words) < 4999:\n    words.add(''.join(random.choice('abcdefghij') for _ in range(4)))\nwords = sorted(words)\nbegin = words.pop(0)\nargs = (begin, 'zzzz', words + ['zzzz'])", large: true, note: "5,000 words, the end word is unreachable" },
     ],

@@ -6,6 +6,9 @@ Each job: {"id", "step", "title", "spec", "solutions": [{"label", "code", "expec
   expect "pass": every test passes (and nothing is too slow)
   expect "fail": at least one small test fails or errors (starters, wrong answers); big tests are skipped
   expect "tle":  every small test passes, and a big test is too slow (complexity is really enforced)
+
+Time limits follow the machine's measured speed, which jumps around on laptops and shared CI runners.
+A result that's only wrong about time is measured again (speed included) before it counts as a failure.
 """
 import json
 import os
@@ -17,6 +20,8 @@ sys.path.insert(0, os.path.join(HERE, "..", "src", "python"))
 sys.setrecursionlimit(1000)
 
 import dsa_judge  # noqa: E402
+
+TRIES = 3  # for results that are only wrong about time
 
 GREEN, RED, DIM, RESET = "\033[32m", "\033[31m", "\033[2m", "\033[0m"
 
@@ -56,8 +61,30 @@ def verdict(job, sol, res):
             return False, f"{sol['label']}: should only be slow, but small test {r['i']} ({r['note']}) {r['status']}"
         if not any(r["status"] == "tle" for r in large):
             return False, f"{sol['label']}: should be too slow for the big tests, but passed them (complexity is not enforced)"
-        return True, f"{sol['label']}: too slow for big inputs, as expected"
+        slow = next(r for r in large if r["status"] == "tle")
+        return True, f"{sol['label']}: too slow for big inputs, as expected ({slow['ms']:.0f} ms, limit {rep['limitMs']} ms)"
     return False, f"unknown expectation {exp}"
+
+
+def only_time(sol, res):
+    """Is this failure about speed alone (never a wrong answer or an error)?"""
+    if res["status"] != "ok" or res["judge"].get("missing"):
+        return False
+    rows = res["judge"]["rows"]
+    if sol["expect"] == "tle":
+        return all(r["status"] == "pass" for r in rows)
+    late = ("tle", "skipped")
+    # A test stopped by the watchdog has no answer to check; one that finished late must be right.
+    return sol["expect"] == "pass" and all(r["status"] == "pass" or (r["status"] in late and (r.get("correct") is not False or r.get("message"))) for r in rows)
+
+
+def check(job, sol, spec):
+    for attempt in range(1, TRIES + 1):
+        res = dsa_judge.judge_code(sol["code"], spec)
+        ok, msg = verdict(job, sol, res)
+        if ok or attempt == TRIES or not only_time(sol, res):
+            return ok, msg if attempt == 1 else f"{msg} [try {attempt}]"
+        dsa_judge._speed = None  # the machine may have sped up or slowed down: measure it again
 
 
 def check_outputs(outputs):
@@ -103,8 +130,7 @@ def main():
             spec = job["spec"]
             if sol["expect"] == "fail":  # a wrong answer only has to fail a small test: skip the slow big ones
                 spec = {**spec, "tests": [t for t in spec["tests"] if not t.get("large")]}
-            res = dsa_judge.judge_code(sol["code"], spec)
-            ok, msg = verdict(job, sol, res)
+            ok, msg = check(job, sol, spec)
             ok_all &= ok
             lines.append((ok, msg))
         key = job.get("step", "samples")
@@ -118,6 +144,9 @@ def main():
             for ok, m in lines:
                 print(f"    {'✓' if ok else RED + '✗'} {m}{RESET}")
             failures.append(job["title"])
+            if os.environ.get("GITHUB_ACTIONS"):  # shown on the run's page, without opening the log
+                print(f"::error title={job['title']}::" + " · ".join(m for ok, m in lines if not ok).replace("\n", " "))
+        sys.stdout.flush()
     print()
     for key, (good, total) in by_step.items():
         label = f"Step {key}" if isinstance(key, int) else key

@@ -1,14 +1,20 @@
+import { useMemo } from "react";
 import { Paragraphs, Rich } from "@/components/lesson/RichText";
+import { TalkPlayer } from "@/components/talk/TalkPlayer";
 import { Icon } from "@/components/ui/Icon";
 import type { ProblemContent } from "@/data/dsa/content-types";
+import { problemTalk } from "@/data/dsa/problem-talk";
 import type { DsaItem } from "@/data/dsa/types";
 import { ExternalLinks } from "./ItemHeader";
 import { PatternDraw } from "./PatternDraw";
 
 export function ProblemTab({ item, content }: { item: DsaItem; content: ProblemContent }) {
   const isPattern = content.judge.mode === "stdout";
+  const talk = useMemo(() => problemTalk(content), [content]);
   return (
     <div className="space-y-6">
+      <TalkPlayer talk={talk} tone="dsa" title="Listen to this problem" next="Now write your solution. The hints are there if you get stuck." />
+
       <p className="flex gap-3 rounded-xl border border-dsa/25 bg-dsa/8 px-4 py-3 text-[15px] text-ink">
         <Icon name="sparkles" size={18} className="mt-0.5 shrink-0 text-dsa-2" />
         <span className="italic">{content.story}</span>

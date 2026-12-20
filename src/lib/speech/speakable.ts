@@ -28,7 +28,9 @@ export function tokenize(text: string): Token[] {
     if (part.length > 1 && part.startsWith("`") && part.endsWith("`")) out.push({ text: part.slice(1, -1), kind: "code" });
     else {
       const bold = part.startsWith("**") && part.endsWith("**") && part.length > 4;
-      for (const w of (bold ? part.slice(2, -2) : part).match(/\s*\S+\s*|\s+/g) ?? []) out.push({ text: w, kind: bold ? "bold" : "plain" });
+      // Bold text can hold code of its own: "**at most `k`**".
+      if (bold && part.includes("`")) out.push(...tokenize(part.slice(2, -2)).map((t): Token => (t.kind === "plain" ? { ...t, kind: "bold" } : t)));
+      else for (const w of (bold ? part.slice(2, -2) : part).match(/\s*\S+\s*|\s+/g) ?? []) out.push({ text: w, kind: bold ? "bold" : "plain" });
     }
   }
   return out;
@@ -37,7 +39,7 @@ export function tokenize(text: string): Token[] {
 const SUPER: Record<string, string> = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", ⁿ: "n" };
 
 function powers(s: string) {
-  return s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]+/g, (m) => {
+  return s.replace(/(\w)√/g, "$1 root ").replace(/√/g, "root ").replace(/α/g, "alpha").replace(/ε/g, "epsilon").replace(/\|(\w+)\|/g, "size of $1").replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]+/g, (m) => {
     const n = [...m].map((c) => SUPER[c]).join("");
     return n === "2" ? " squared" : n === "3" ? " cubed" : ` to the power ${n}`;
   });
@@ -59,6 +61,8 @@ const ALONE: Record<string, string> = {
   ">": "greater than",
   "<=": "less than or equal",
   ">=": "greater than or equal",
+  "≤": "less than or equal",
+  "≥": "greater than or equal",
   "+=": "plus equals",
   "&": "the and sign",
   "|": "the pipe sign",
@@ -69,6 +73,7 @@ const ALONE: Record<string, string> = {
   ":": "a colon",
   ",": "a comma",
   "#": "a hash",
+  "?": "a question mark",
   "@": "the at sign",
   "−": "minus",
   "(": "an opening bracket",
@@ -76,6 +81,10 @@ const ALONE: Record<string, string> = {
   "()": "round brackets",
   "[]": "an empty list",
   "{}": "curly brackets",
+  "{": "an opening curly bracket",
+  "}": "a closing curly bracket",
+  "[": "an opening square bracket",
+  "]": "a closing square bracket",
   '""': "an empty string",
   "\\n": "a new line",
 };
@@ -98,6 +107,11 @@ const OPS: [string, string][] = [
   ["!=", " is not equal to "],
   ["<=", " is at most "],
   [">=", " is at least "],
+  ["≤", " is at most "],
+  ["≥", " is at least "],
+  ["⇄", ", "],
+  ["≠", " is not equal to "],
+  ["≈", " is about "],
   ["+=", " plus equals "],
   ["-=", " minus equals "],
   ["*=", " times equals "],
@@ -230,11 +244,16 @@ export function speakCode(src: string): string {
   const s = src.trim();
   if (ALONE[s] ?? ALONE[s.replace(/\s/g, "")]) return ALONE[s] ?? ALONE[s.replace(/\s/g, "")];
   if (/^O\(.*\)$/.test(s)) return bigO(s);
-  return powers(code(s)) || s;
+  if (/^[()[\]{}]{3,}$/.test(s)) return "this one";
+  // "every number `<= k`" is "every number at most k"; "`x <= k`" keeps its "is".
+  const said = powers(code(powers(s)));
+  return (/^(<=?|>=?|≤|≥)/.test(s) ? said.replace(/^is /, "") : said) || s;
 }
 
 function bigO(s: string) {
-  return s.replace(BIG_O, (_, body: string) => `O of ${powers(body.replace(/×|\*/g, " times ").replace(/\+/g, " plus ").replace(/[()]/g, " "))}`);
+  return s.replace(BIG_O, (_, body: string) => `O of ${powers(body.replace(/×|\*/g, " times ").replace(/\+/g, " plus ").replace(/\^/g, " to the power ").replace(/[()]/g, " "))
+    .replace(/\s+/g, " ")
+    .trim()}`);
 }
 
 /** Symbols written as words of their own in running text: "42 + 8 = 50". */
@@ -250,6 +269,11 @@ const LOOSE: Record<string, string> = {
   "/": "divided by",
   "÷": "divided by",
   "→": ",",
+  "⇄": ",",
+  "≠": "is not equal to",
+  "≈": "is about",
+  "≡": "is the same as",
+  "[]": "an empty list",
   "≤": "is at most",
   "≥": "is at least",
   "<": "is less than",
@@ -259,24 +283,38 @@ const LOOSE: Record<string, string> = {
   "==": "equals",
   Rs: "rupees",
   "|": "or",
+  $: "a dollar sign",
   "^": "X or",
   XOR: "X or",
   "·": "times",
   "…": ",",
   "…,": ",",
+  "...,": "and so on,",
 };
 
 /** How a plain word is read aloud (surrounding space kept). */
 function speakWord(raw: string): string {
   const [, lead, w, trail] = /^(\s*)(.*?)(\s*)$/s.exec(raw)!;
   if (LOOSE[w]) return lead + LOOSE[w] + trail;
+  // Brackets as the thing itself, "(()())": the highlight shows which one is meant.
+  const pairs = /^["']?([()[\]{}]{2,})["']?([.,;:]?)$/.exec(w);
+  if (pairs) return lead + "this one" + pairs[2] + trail;
+  const quoted = /^["'“‘]([^\p{L}\p{N}\s]{1,2})["'”’]$/u.exec(w);
+  if (quoted && ALONE[quoted[1]]) return lead + ALONE[quoted[1]] + trail;
+  const sign = /^([+−≤≥×])([.,;:!?])$/.exec(w);
+  if (sign) return lead + LOOSE[sign[1]] + sign[2] + trail;
   // A small tuple such as "(0,−1)".
   const tuple = /^\(([−-]?\d+),([−-]?\d+)\)(.*)$/.exec(w);
   if (tuple) return `${lead}${tuple[1].replace(/[−-]/, "minus ")} ${tuple[2].replace(/[−-]/, "minus ")}${tuple[3] || ","}${trail}`;
   const s = powers(w)
-    .replace(/(\w)[–→](\w)/g, "$1 to $2")
+    .replace(/(\w)([–→]|\.\.)(?=\w)/g, "$1 to ")
+    .replace(/\.{2,}/g, "")
+    .replace(/\bXOR\b/g, "X or")
     .replace(/(\d)×/g, "$1 times")
-    .replace(/^([(]?)[−-](?=[\d∞])/, "$1minus ")
+    .replace(/^([([]?)[−-](?=[\d∞])/, "$1minus ")
+    .replace(/^([([]?)−(?=\p{L})/u, "$1minus ")
+    .replace(/(\p{L})\((?=[^)])(?!(?<!\blen\()s\))/gu, "$1 ")
+    .replace(/_/g, " ")
     .replace(/[∞]/g, "infinity")
     .replace(/(\w)−(?=\w)/g, "$1 minus ")
     .replace(/^×(?=\d)/, "times ")
@@ -304,7 +342,7 @@ export function toSentences(text: string): Sentence[] {
   let inO = false;
   const close = (to: number) => {
     cur.to = to;
-    cur.spoken = cur.spoken.trimEnd().replace(/,$/, "");
+    cur.spoken = cur.spoken.trimEnd().replace(/,$/, "").replace(/,?\s*([.!?])\.?$/, "$1");
     if (/[\p{L}\p{N}]/u.test(cur.spoken)) out.push(cur);
     else if (out.length) out[out.length - 1].to = to;
     cur = { from: to, to, spoken: "", marks: [] };
@@ -323,6 +361,8 @@ export function toSentences(text: string): Sentence[] {
         inO = true;
       }
       said = speakWord(w);
+      // "All primes ≤ n" is "all primes at most n" and "is ≤ n" needs one "is"; "i ≤ n" keeps its own.
+      if (/^\s*[≤≥]\s*$/.test(t.text) && /(\p{L}{3,}s|\bis|\bbe)\s*$/u.test(cur.spoken)) said = said.replace("is at", "at");
     }
     // A pause comes straight after the word before it.
     if (/^\s*,/.test(said)) {
@@ -333,7 +373,7 @@ export function toSentences(text: string): Sentence[] {
     const gap = cur.spoken && t.kind === "code" && /[\p{L}\p{N}]$/u.test(cur.spoken) ? " " : "";
     cur.marks.push({ at: cur.spoken.length + gap.length, token: i });
     cur.spoken += gap + (cur.spoken ? said : said.trimStart());
-    const ends = t.kind !== "code" && /[.!?]["'”’)]*\s*$/.test(t.text) && (i === tokens.length - 1 || /\s$/.test(t.text) || /^\s/.test(tokens[i + 1].text));
+    const ends = t.kind !== "code" && !/^\s*["'“‘]?\?["'”’]?\s*$/.test(t.text) && /[.!?]["'”’)]*\s*$/.test(t.text) && (i === tokens.length - 1 || /\s$/.test(t.text) || /^\s/.test(tokens[i + 1].text));
     if (ends) close(i + 1);
   });
   if (cur.marks.length) close(tokens.length);

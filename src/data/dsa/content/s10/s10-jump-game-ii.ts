@@ -39,7 +39,7 @@ const content: ProblemContent = {
       { args: "[1, 2]", note: "two indexes" },
       { args: "[1, 2, 1, 1, 1]", note: "choose the 2" },
       { gen: "args = ([1] * 10**5,)", large: true, note: "100,000 ones" },
-      { gen: "args = ([random.randint(1, 1000) for _ in range(10**5)],)", large: true, note: "100,000 random jumps" },
+      { gen: "args = ([random.randint(900, 1000) for _ in range(10**5)],)", large: true, note: "100,000 long jumps" },
     ],
   },
   hints: [

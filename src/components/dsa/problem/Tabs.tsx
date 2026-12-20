@@ -37,7 +37,7 @@ export function Tabs<T extends string>({
     refs.current[next]?.focus();
   }
   return (
-    <div role="tablist" aria-label={label} className={cn("flex gap-1 overflow-x-auto border-b border-line", className)}>
+    <div role="tablist" aria-label={label} className={cn("flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line", className)}>
       {tabs.map((t, i) => {
         const active = t.id === value;
         return (
@@ -61,7 +61,7 @@ export function Tabs<T extends string>({
           >
             <span className="inline-flex items-center gap-1.5">{t.label}</span>
             {active && (
-              <motion.span layoutId={`${idBase}-underline`} transition={spring} className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-dsa" />
+              <motion.span layoutId={`${idBase}-underline`} transition={spring} className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-dsa" />
             )}
           </button>
         );

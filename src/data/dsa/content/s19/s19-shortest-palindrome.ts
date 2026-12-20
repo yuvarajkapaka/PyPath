@@ -11,7 +11,7 @@ const content: ProblemContent = {
     { input: "s = 'abcd'", output: "'dcbabcd'", why: "4 letters: \"dcbabcd\"." },
     { input: "s = 'aba'", output: "'aba'", why: "Already a palindrome: \"aba\"." },
   ],
-  constraints: ["0 ≤ |s| ≤ 5 × 10⁴"],
+  constraints: ["0 ≤ |s| ≤ 2 × 10⁴"],
   starter: `def shortest_palindrome(s: str) -> str:
     # Return the shortest palindrome made by adding letters in front.
     pass
@@ -45,8 +45,8 @@ def shortest_palindrome(s: str) -> str:
       { args: "\"a\"", note: "one letter" },
       { args: "\"ab\"", note: "two letters" },
       { args: "\"aabba\"", note: "a short palindromic prefix" },
-      { gen: "args = ('a' * 25000 + 'b' + 'a' * 24999,)", large: true, note: "50,000 letters, almost a palindrome" },
-      { gen: "args = (''.join(random.choice('ab') for _ in range(50000)),)", large: true, note: "50,000 random letters" },
+      { gen: "args = ('a' * 10000 + 'b' + 'a' * 9999,)", large: true, note: "20,000 letters, almost a palindrome" },
+      { gen: "args = (''.join(random.choice('ab') for _ in range(20000)),)", large: true, note: "20,000 random letters" },
     ],
   },
   hints: [

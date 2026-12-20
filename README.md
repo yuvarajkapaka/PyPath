@@ -3,7 +3,7 @@
 Learn Python from your first `print()` to decorators and generators, right in the browser. Real Python runs on the page (Pyodide), so there is nothing to install.
 
 - **35 lessons in 3 levels** (Basics, Intermediate, Advanced). Each level ends with a project.
-- **Audio guides:** every lesson opens with a short talk (about a minute) that reads itself aloud, lights up each word, and stops twice to ask you a question. On every visual, **Explain it** brings in two buddies: Mithu the parrot explains and points, and Bindu the snake asks what a beginner would ask. The audio uses the browser's own voices: nothing to download, and it falls back to silent word highlighting where there's no voice.
+- **Audio guides:** every lesson opens with a short talk (about a minute) that reads itself aloud, lights up each word, and stops twice to ask you a question. On every visual, **Explain it** brings in two buddies: Mithu the parrot explains and points, and Bindu the snake asks what a beginner would ask. DSA problems read aloud too: the story, the task and one example, and then each approach once it's unlocked. The audio uses the browser's own voices: nothing to download, and it falls back to silent word highlighting where there's no voice.
 - **Every lesson has 6 parts:** the idea (with a step-by-step **Picture it** visual), a live example, key points and one common mistake, predict the output, 3 exercises with hints, and a quiz.
 - **Practice arena:** 18 challenges you can filter by level, difficulty, topic and status.
 - **Playground:** a free editor with 10 examples, your own saved snippets, `input()` support, a `.py` download, and share links (the code rides inside the link's `#fragment`, so nothing is uploaded).

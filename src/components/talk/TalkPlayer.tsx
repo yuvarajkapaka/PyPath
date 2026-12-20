@@ -23,7 +23,22 @@ import { SpokenText } from "./SpokenText";
 type Phase = "idle" | "playing" | "paused" | "waiting" | "done";
 
 /** The audio guide: reads a lesson's talk aloud, lights up each word, and stops to ask questions. */
-export function TalkPlayer({ talk, tone = "lesson", onWatch }: { talk: Talk; tone?: "lesson" | "dsa"; onWatch?: () => void }) {
+export function TalkPlayer({
+  talk,
+  tone = "lesson",
+  title = `Listen to this ${tone === "dsa" ? "concept" : "lesson"}`,
+  next,
+  onWatch,
+  watchLabel = "Watch it happen",
+}: {
+  talk: Talk;
+  tone?: "lesson" | "dsa";
+  title?: string;
+  /** What to do next, shown when the talk is over. */
+  next?: string;
+  onWatch?: () => void;
+  watchLabel?: string;
+}) {
   const reduce = !!useReducedMotion();
   const [phase, setPhase] = useState<Phase>("idle");
   const [at, setAt] = useState(0);
@@ -141,7 +156,7 @@ export function TalkPlayer({ talk, tone = "lesson", onWatch }: { talk: Talk; ton
           <MithuArt size={48} talking={false} beat={-1} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-display font-semibold text-ink">Listen to this {tone === "dsa" ? "concept" : "lesson"}</p>
+          <p className="font-display font-semibold text-ink">{title}</p>
           <p className="text-sm text-muted">
             About {minutes} min{questions > 0 && `, with ${questions} quick questions on the way`}
           </p>
@@ -200,10 +215,10 @@ export function TalkPlayer({ talk, tone = "lesson", onWatch }: { talk: Talk; ton
             transition={{ duration: 0.25, ease: easeOut }}
             className="mt-5 flex flex-wrap items-center gap-3 border-t border-line pt-4"
           >
-            <p className="min-w-40 flex-1 text-sm text-ink-2">{onWatch ? "Next, watch it happen step by step, with the voice on." : "Read it once more below, then try it yourself."}</p>
+            <p className="min-w-40 flex-1 text-sm text-ink-2">{next ?? (onWatch ? "Next, watch it happen step by step, with the voice on." : "Read it once more below, then try it yourself.")}</p>
             {onWatch && (
               <Button variant={tone === "dsa" ? "dsa" : "primary"} onClick={onWatch}>
-                <Icon name="eye" size={16} /> Watch it happen
+                <Icon name="eye" size={16} /> {watchLabel}
               </Button>
             )}
           </motion.div>

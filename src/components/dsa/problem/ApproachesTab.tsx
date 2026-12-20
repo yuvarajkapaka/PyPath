@@ -1,10 +1,13 @@
+import { useMemo } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Paragraphs, Rich } from "@/components/lesson/RichText";
 import { CodeBlock } from "@/components/lesson/CodeBlock";
+import { TalkPlayer } from "@/components/talk/TalkPlayer";
 import { Icon } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
 import type { Approach, ProblemContent } from "@/data/dsa/content-types";
+import { approachTalk } from "@/data/dsa/problem-talk";
 import { defaultVizInput, useDsaVisualizer } from "./VisualizeTab";
 import { cn } from "@/lib/cn";
 
@@ -61,7 +64,7 @@ export function ApproachesTab({ content, unlocked, fails }: { content: ProblemCo
             <span className="rounded-full border border-line px-2.5 py-0.5 font-mono text-xs text-ink-2">Space {bigO(a.space)}</span>
           </div>
           <Paragraphs items={a.idea} className="mt-3 space-y-2 text-[15px] text-ink-2" />
-          <WatchItRun content={content} approach={a} />
+          <ListenAndWatch content={content} approach={a} />
           <dl className="mt-3 grid gap-1 text-sm sm:grid-cols-[auto_1fr] sm:gap-x-3">
             <dt className="text-muted">Time</dt>
             <dd className="text-ink-2">{a.time}</dd>
@@ -83,12 +86,24 @@ export function ApproachesTab({ content, unlocked, fails }: { content: ProblemCo
   );
 }
 
-/** Step through this approach on the problem's small example input. */
-function WatchItRun({ content, approach }: { content: ProblemContent; approach: Approach }) {
+/** Hear this approach explained, then step through it on the problem's small example input. */
+function ListenAndWatch({ content, approach }: { content: ProblemContent; approach: Approach }) {
   const { go, running, note, player, open, close } = useDsaVisualizer(content);
   const input = content.vizCall ? null : defaultVizInput(content);
+  const talk = useMemo(() => approachTalk(approach), [approach]);
+  const watch = () => {
+    if (!open && !running) void go(approach.code, input ?? "");
+  };
   return (
     <div className="mt-3 space-y-3">
+      <TalkPlayer
+        talk={talk}
+        tone="dsa"
+        title="Hear it explained"
+        next="Next, watch the code run line by line."
+        onWatch={watch}
+        watchLabel="Watch it run"
+      />
       {/* While it runs, the player shows this code with the running line marked. */}
       {!open && <CodeBlock code={approach.code} />}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
