@@ -28,6 +28,7 @@ npm run dev        # http://localhost:5173
 | `npm run build` | Type-check, then production build into `dist/` |
 | `npm run preview` | Serve the production build (http://localhost:4173) |
 | `npm run typecheck` | TypeScript only |
+| `npm test` | Unit tests for the app's own logic: the progress merge and cloud sync (nothing is lost, changes made on purpose stick), XP, streaks, reviews and unlocking (`*.test.ts` next to the code) |
 | `npm run verify` | Runs every solution, starter and predict answer through real Python (see below) |
 | `npm run gen:catalog` | Regenerates `src/content/catalog.ts` from `lessons.ts` (runs automatically before dev and build; `-- --check` only checks) |
 

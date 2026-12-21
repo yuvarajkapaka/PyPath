@@ -9,6 +9,7 @@
     "prebuild": "node scripts/gen-catalog.mjs",
     "build": "tsc && vite build",
     "typecheck": "tsc",
+    "test": "vitest run",
     "gen:catalog": "node scripts/gen-catalog.mjs",
     "preview": "vite preview",
     "verify": "node scripts/verify-solutions.mjs",
@@ -42,7 +43,8 @@
     "pyodide": "^314.0.8",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
-    "vite": "^8.4.1"
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "dompurify": "^3.5.1"

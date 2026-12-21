@@ -2,13 +2,15 @@ import { create } from "zustand";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useProgress } from "@/store/progressStore";
 import { useDsa } from "@/store/dsaStore";
-import { mergeDsa, mergeProgress } from "./merge";
+import { syncDsa, syncProgress } from "./merge";
 
 /**
  * Keeps this browser's progress and the signed-in user's cloud row in step.
  * Every upload first downloads the cloud copy and merges it in (merge rules never drop work),
  * so a device that was offline, or a second tab with an older copy, can't overwrite newer
- * progress. Progress still lives in localStorage, so the app works offline exactly as before.
+ * progress. The merge is three-way against the copy this browser last saved, so what the cloud
+ * hasn't changed since then follows this browser. Progress still lives in localStorage, so the
+ * app works offline exactly as before.
  */
 
 export type SyncState = "off" | "syncing" | "saved" | "offline" | "error";
@@ -62,9 +64,13 @@ async function upload(): Promise<boolean> {
       return false;
     }
     if (data) {
+      // Three-way against what this browser last saved, so changes made on purpose here (a deleted
+      // snippet, a quiz started again) aren't undone by the older cloud copy. Unknown after a page
+      // load: then it's the plain merge, which keeps everything from both sides.
+      const [lastPython, lastDsa] = lastSaved ? (JSON.parse(lastSaved) as [unknown, unknown]) : [];
+      const python = syncProgress(pickProgress(), data.python, lastPython);
+      const dsa = syncDsa(pickDsa(), data.dsa, lastDsa);
       // Only touch the stores when the cloud added something, so the page doesn't re-render for nothing.
-      const python = mergeProgress(pickProgress(), data.python);
-      const dsa = mergeDsa(pickDsa(), data.dsa);
       applying = true;
       if (!same(python, pickProgress())) useProgress.setState(python);
       if (!same(dsa, pickDsa())) useDsa.setState(dsa);

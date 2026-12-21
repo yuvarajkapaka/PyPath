@@ -14,26 +14,29 @@ const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const strs = (v: unknown) => arr(v).filter((x): x is string => typeof x === "string");
 const nums = (v: unknown) => arr(v).filter((x): x is number => typeof x === "number" && Number.isFinite(x));
 
-/** Union of two records; `pick` decides when both have the same key. */
-function mergeRecord<T>(a: unknown, b: unknown, pick: (x: T, y: T) => T): Record<string, T> {
+const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+
+/**
+ * Union of two records; `pick` decides when both have the same key. An entry of the wrong kind
+ * (`ok` fails) counts as missing, so a damaged entry can neither replace good work nor add a
+ * lesson that was never finished.
+ */
+function mergeRecord<T>(a: unknown, b: unknown, ok: (v: unknown) => v is T, pick: (x: T, y: T) => T): Record<string, T> {
   const out: Record<string, T> = {};
   const A = obj(a);
   const B = obj(b);
   for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) {
     if (k === "__proto__" || k === "constructor" || k === "prototype") continue;
-    const x = A[k] as T | undefined;
-    const y = B[k] as T | undefined;
-    if (x === undefined || x === null) {
-      if (isObj(y) || typeof y === "number") out[k] = y as T;
-    } else if (y === undefined || y === null) {
-      if (isObj(x) || typeof x === "number") out[k] = x;
-    } else out[k] = pick(x, y);
+    const x = ok(A[k]) ? A[k] : undefined;
+    const y = ok(B[k]) ? B[k] : undefined;
+    if (x !== undefined && y !== undefined) out[k] = pick(x, y);
+    else if (x !== undefined) out[k] = x;
+    else if (y !== undefined) out[k] = y;
   }
   return out;
 }
 
 const union = (a: unknown, b: unknown) => [...new Set([...strs(a), ...strs(b)])];
-const minTime = (x: number, y: number) => Math.min(num(x, Infinity), num(y, Infinity));
 
 // ---------------------------------------------------------------- Python track ---
 
@@ -41,7 +44,7 @@ export function mergeProgress(local: unknown, remote: unknown): Obj {
   const a = obj(local);
   const b = obj(remote);
 
-  const exercises = mergeRecord<Obj>(a.exercises, b.exercises, (x, y) => {
+  const exercises = mergeRecord(a.exercises, b.exercises, isObj, (x, y) => {
     const base = x.solved && !y.solved ? x : y.solved && !x.solved ? y : num(x.attempts) >= num(y.attempts) ? x : y;
     return {
       ...base,
@@ -52,15 +55,15 @@ export function mergeProgress(local: unknown, remote: unknown): Obj {
   });
 
   const right = (q: Obj) => arr(q.right).filter(Boolean).length;
-  const quizzes = mergeRecord<Obj>(a.quizzes, b.quizzes, (x, y) => {
+  const quizzes = mergeRecord(a.quizzes, b.quizzes, isObj, (x, y) => {
     const base = right(x) >= right(y) ? x : y;
     return { ...base, rewarded: [...new Set([...nums(x.rewarded), ...nums(y.rewarded)])], perfect: !!(x.perfect || y.perfect) };
   });
 
-  const predicts = mergeRecord<Obj>(a.predicts, b.predicts, (x, y) => (x.correct || !y.correct ? x : y));
-  const completed = mergeRecord<number>(a.completed, b.completed, minTime);
-  const badges = mergeRecord<number>(a.badges, b.badges, minTime);
-  const reviews = mergeRecord<Obj>(a.reviews, b.reviews, (x, y) =>
+  const predicts = mergeRecord(a.predicts, b.predicts, isObj, (x, y) => (x.correct || !y.correct ? x : y));
+  const completed = mergeRecord(a.completed, b.completed, isNum, Math.min);
+  const badges = mergeRecord(a.badges, b.badges, isNum, Math.min);
+  const reviews = mergeRecord(a.reviews, b.reviews, isObj, (x, y) =>
     num(x.stage) !== num(y.stage) ? (num(x.stage) > num(y.stage) ? x : y) : String(x.due) >= String(y.due) ? x : y,
   );
 
@@ -78,12 +81,10 @@ export function mergeProgress(local: unknown, remote: unknown): Obj {
   const stats: Record<string, number> = {};
   for (const k of ["runs", "errorsFixed", "checksPassed", "perfectQuizzes", "predictsRight"]) stats[k] = Math.max(num(stA[k]), num(stB[k]));
 
-  const snippets = Object.values(
-    mergeRecord<Obj>(
-      Object.fromEntries(arr(a.snippets).filter(isObj).map((s) => [String(s.id), s])),
-      Object.fromEntries(arr(b.snippets).filter(isObj).map((s) => [String(s.id), s])),
-      (x, y) => (num(x.updatedAt) >= num(y.updatedAt) ? x : y),
-    ),
+  // Newest first, like the store keeps them, so its cap of 30 drops the oldest, not one from the cloud.
+  const byId = (list: unknown) => Object.fromEntries(arr(list).filter((s) => isObj(s) && typeof s.id === "string").map((s) => [(s as Obj).id, s]));
+  const snippets = Object.values(mergeRecord(byId(a.snippets), byId(b.snippets), isObj, (x, y) => (num(x.updatedAt) >= num(y.updatedAt) ? x : y))).sort(
+    (x, y) => num(y.updatedAt) - num(x.updatedAt),
   );
 
   return {
@@ -104,6 +105,69 @@ export function mergeProgress(local: unknown, remote: unknown): Obj {
   };
 }
 
+// ------------------------------------------------------------- three-way sync ---
+
+/** Equal as JSON, the way the cloud stores it: key order and undefined properties don't matter. */
+export function sameJson(a: unknown, b: unknown): boolean {
+  const canon = (v: unknown) =>
+    JSON.stringify(v, (_k, x) => (isObj(x) ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, x[k]])) : x)) ?? "undefined";
+  return canon(a) === canon(b);
+}
+
+const BLOCKED = new Set(["__proto__", "constructor", "prototype"]);
+
+/**
+ * Sync with a memory of the last save. `base` is the copy this browser last saved to the cloud.
+ * For each entry (a lesson, a quiz, a snippet, a problem) and each plain field: if the cloud hasn't
+ * changed it since `base`, this browser's version wins, so things removed or undone on purpose
+ * (a deleted snippet, a quiz started again, an unstarred problem) stay that way. If only the cloud
+ * changed it, the cloud's version wins. If both did, the two-way rules decide, and they never drop
+ * work. Without a base (the first save after a page load) this is the two-way merge.
+ */
+function threeWay(
+  merge: (local: unknown, remote: unknown) => Obj,
+  records: readonly string[],
+  lists: readonly string[],
+  local: unknown,
+  remote: unknown,
+  base: unknown,
+): Obj {
+  const merged = merge(local, remote);
+  if (!isObj(base)) return merged;
+  const L = obj(local);
+  const R = merge({}, remote); // the cloud copy, checked by the same rules
+  const B = merge({}, base);
+  const choose = (l: unknown, r: unknown, b: unknown, m: unknown) => (sameJson(r, b) ? l : sameJson(l, b) ? r : m);
+
+  const out: Obj = {};
+  for (const f of Object.keys(merged)) {
+    const list = lists.includes(f);
+    if (!list && !records.includes(f)) {
+      // A field this browser lacks (an old save) never replaces a value.
+      out[f] = f in L ? choose(L[f], R[f], B[f], merged[f]) : merged[f];
+      continue;
+    }
+    const entries = (v: unknown): Obj => (list ? Object.fromEntries(arr(v).filter(isObj).map((s) => [String(s.id), s])) : obj(v));
+    const [l, r, b, m] = [entries(L[f]), entries(R[f]), entries(B[f]), entries(merged[f])];
+    const rec: Obj = {};
+    for (const k of new Set([...Object.keys(l), ...Object.keys(r), ...Object.keys(b)])) {
+      if (BLOCKED.has(k)) continue;
+      const v = choose(l[k], r[k], b[k], m[k]);
+      if (v !== undefined && v !== null) rec[k] = v;
+    }
+    out[f] = list ? Object.values(rec).sort((x, y) => num((y as Obj).updatedAt) - num((x as Obj).updatedAt)) : rec;
+  }
+  return out;
+}
+
+const PROGRESS_RECORDS = ["exercises", "quizzes", "predicts", "completed", "badges", "reviews"] as const;
+
+/** Python progress for a sync: three-way when `base` (the last saved copy) is known. */
+export const syncProgress = (local: unknown, remote: unknown, base?: unknown) => threeWay(mergeProgress, PROGRESS_RECORDS, ["snippets"], local, remote, base);
+
+/** DSA progress for a sync: three-way when `base` (the last saved copy) is known. */
+export const syncDsa = (local: unknown, remote: unknown, base?: unknown) => threeWay(mergeDsa, ["items"], [], local, remote, base);
+
 // ------------------------------------------------------------------- DSA track ---
 
 const STATUS_RANK: Record<string, number> = { solved: 3, revisit: 2, attempted: 1 };
@@ -112,10 +176,10 @@ export function mergeDsa(local: unknown, remote: unknown): Obj {
   const a = obj(local);
   const b = obj(remote);
 
-  const items = mergeRecord<Obj>(a.items, b.items, (x, y) => {
+  const items = mergeRecord(a.items, b.items, isObj, (x, y) => {
     const base = (STATUS_RANK[String(x.status)] ?? 0) >= (STATUS_RANK[String(y.status)] ?? 0) ? x : y;
     const seen = new Map<number, Obj>();
-    for (const t of [...arr(x.attempts), ...arr(y.attempts)].filter(isObj)) seen.set(num(t.at), t);
+    for (const t of [...arr(x.attempts), ...arr(y.attempts)].filter((t): t is Obj => isObj(t) && isNum(t.at))) seen.set(t.at as number, t);
     const attempts = [...seen.values()].sort((p, q) => num(p.at) - num(q.at)).slice(-30);
     const solvedAt = Math.min(num(x.solvedAt, Infinity), num(y.solvedAt, Infinity));
     const rx = obj(x.review);
