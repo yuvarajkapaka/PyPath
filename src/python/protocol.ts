@@ -25,7 +25,8 @@ export interface PyError {
 export interface TestReport {
   passed: number;
   total: number;
-  failures: { message: string }[];
+  /** `hint`: the likely cause, when an `assert a == b` failed (src/python/mistakes.py). */
+  failures: { message: string; hint?: string }[];
   /** Pass/fail of each check in order (older reports may not have it). */
   results?: boolean[];
 }
@@ -100,6 +101,8 @@ export interface JudgeRow {
   expected?: string;
   got?: string;
   message?: string;
+  /** The likely cause of a wrong answer (src/python/mistakes.py). Never shows the expected value. */
+  hint?: string;
   printed?: string;
   /** For "tle": was the (slow) answer right? */
   correct?: boolean;

@@ -7,6 +7,7 @@ import { DrawCheck } from "@/components/ui/DrawCheck";
 import { Spinner } from "@/components/ui/Spinner";
 import { shake } from "@/lib/motion";
 import { cn } from "@/lib/cn";
+import { MistakeHint } from "@/components/editor/MistakeHint";
 import { tleMessage, type JudgeState } from "./useJudge";
 
 const STATUS: Record<JudgeRow["status"], { icon: IconName; cls: string; word: string }> = {
@@ -48,6 +49,8 @@ export function JudgeResults({ state, printed }: { state: JudgeState; printed?: 
   const moduleError = state.done && res?.status === "error" && res.error ? toFriendly(res.error) : null;
   const missing = res?.judge?.missing;
   const failure = state.done ? state.failure : undefined;
+  // One "likely cause" for the whole run (the first failed test's); rows repeat it only when theirs differs.
+  const topHint = settled ? state.rows.find((r) => r.hint && (r.status === "fail" || r.status === "tle"))?.hint : undefined;
 
   useEffect(() => {
     if (settled && !allPass && !reduce && scope.current && state.rows.length)
@@ -124,6 +127,15 @@ export function JudgeResults({ state, printed }: { state: JudgeState; printed?: 
         </div>
       )}
       {missing && <p className="px-4 py-4 text-sm text-ink-2 sm:px-5">{missing}</p>}
+      {topHint && (
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="border-b border-line px-4 py-3.5 sm:px-5"
+        >
+          <MistakeHint text={topHint} />
+        </motion.div>
+      )}
       {failure && (
         <p role="alert" className="border-b border-line px-4 py-3.5 text-sm text-ink-2 sm:px-5">
           {failure.detail}
@@ -152,7 +164,7 @@ export function JudgeResults({ state, printed }: { state: JudgeState; printed?: 
       <ol className="divide-y divide-line">
         <AnimatePresence initial={false}>
           {rows.map((r) => (
-            <ResultRow key={`${state.kind}-${r.i}`} row={r} />
+            <ResultRow key={`${state.kind}-${r.i}`} row={r} shownHint={topHint} />
           ))}
         </AnimatePresence>
         {!settled &&
@@ -173,7 +185,7 @@ export function JudgeResults({ state, printed }: { state: JudgeState; printed?: 
   );
 }
 
-function ResultRow({ row }: { row: JudgeRow }) {
+function ResultRow({ row, shownHint }: { row: JudgeRow; shownHint?: string }) {
   const reduce = useReducedMotion();
   const st = STATUS[row.status];
   const failed = row.status === "fail" || row.status === "error" || row.status === "tle";
@@ -230,6 +242,7 @@ function ResultRow({ row }: { row: JudgeRow }) {
             </p>
           )}
           {(row.status === "skipped" || row.status === "broken") && row.message && <p className="mt-0.5 text-[13px] text-muted">{row.message}</p>}
+          {!row.visible && failed && row.hint && row.hint !== shownHint && <MistakeHint text={row.hint} className="mt-2" />}
         </div>
         {row.large && <span className="hidden rounded-full border border-line px-2 py-0.5 text-[11px] text-muted sm:inline">big input</span>}
         {row.ms != null && <span className="w-14 text-right font-mono text-[11.5px] text-muted tabular-nums">{fmtMs(row.ms)}</span>}
@@ -256,6 +269,7 @@ function ResultRow({ row }: { row: JudgeRow }) {
               </>
             )}
             {row.message && row.status !== "tle" && <p className="text-ink-2">{row.message}</p>}
+            {row.hint && failed && row.hint !== shownHint && <MistakeHint text={row.hint} />}
             {friendly && (
               <p className="text-danger">
                 {friendly.type}

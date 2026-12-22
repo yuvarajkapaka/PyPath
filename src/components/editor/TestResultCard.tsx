@@ -8,6 +8,7 @@ import { burst } from "@/lib/confetti";
 import { expectXpFlight, flyXp } from "@/lib/xpFlight";
 import type { TestReport } from "@/python/protocol";
 import { cn } from "@/lib/cn";
+import { MistakeHint } from "./MistakeHint";
 
 /** Seconds between two ticks: the whole run stays under ~0.6s however many checks there are. */
 function tickGap(n: number) {
@@ -108,6 +109,7 @@ export function TestResultCard({ report, reward }: { report: TestReport; reward?
       </motion.div>
     );
   }
+  const hint = report.failures.find((f) => f.hint)?.hint;
   return (
     <motion.div
       role="alert"
@@ -142,6 +144,11 @@ export function TestResultCard({ report, reward }: { report: TestReport; reward?
           </motion.li>
         ))}
       </ul>
+      {hint && (
+        <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: settle + 0.25 }}>
+          <MistakeHint text={hint} className="mt-3" />
+        </motion.div>
+      )}
     </motion.div>
   );
 }

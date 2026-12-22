@@ -8,6 +8,7 @@ import HARNESS from "./harness.py?raw";
 import DSA_HELPERS from "./dsa_helpers.py?raw";
 import DSA_JUDGE from "./dsa_judge.py?raw";
 import DSA_VIZ from "./dsa_viz.py?raw";
+import MISTAKES from "./mistakes.py?raw";
 import { MAX_OUTPUT_LINES, PYODIDE_FILES, PYODIDE_INDEX_URL } from "./config";
 import type { JudgeEvent, OutputEvent, RunResult, WorkerIn, WorkerOut } from "./protocol";
 
@@ -92,6 +93,7 @@ async function init() {
   py.FS.writeFile("dsa_helpers.py", DSA_HELPERS);
   py.FS.writeFile("dsa_judge.py", DSA_JUDGE);
   py.FS.writeFile("dsa_viz.py", DSA_VIZ);
+  py.FS.writeFile("mistakes.py", MISTAKES);
   py.runPython(HARNESS);
   // Import common modules now so the first real run is quick.
   py.runPython("import math, random, datetime, collections, re, itertools, functools, dataclasses, typing, string, statistics, json, os");

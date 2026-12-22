@@ -29,6 +29,7 @@ import time
 import traceback
 
 import dsa_helpers as H
+import mistakes as M
 
 _DEFAULT_LIMIT_MS = 2000
 _MAX_TOTAL_S = 40
@@ -199,16 +200,9 @@ def _close(a, b, tol):
     return a == b
 
 
-def _type_hint(got, expected):
-    """A plain-English hint that's safe to show even for hidden tests."""
-    if got is None and expected is not None:
-        return "Your function returned None. Did you forget a return statement?"
-    if expected is not None and got is not None:
-        tg, te = type(got), type(expected)
-        nums = (int, float)
-        if not (isinstance(got, nums) and isinstance(expected, nums)) and not (isinstance(got, (list, tuple)) and isinstance(expected, (list, tuple))) and tg is not te:
-            return f"Your function returned a {tg.__name__}, but this problem expects a {te.__name__}."
-    return None
+def _type_hint(got, expected, printed=""):
+    """A plain-English hint for a wrong answer (src/python/mistakes.py). Safe for hidden tests: it never shows the expected value."""
+    return M.diagnose(got, expected, printed=printed)
 
 
 def _lines(text):
@@ -218,7 +212,7 @@ def _lines(text):
     return lines
 
 
-def compare(spec, got, expected, args_copy=None, checker=None):
+def compare(spec, got, expected, args_copy=None, checker=None, printed=""):
     """(ok, message, diff)."""
     mode = spec.get("mode", "exact")
     if mode == "stdout":
@@ -237,18 +231,18 @@ def compare(spec, got, expected, args_copy=None, checker=None):
         verdict = checker(args_copy, got, expected)
         if verdict is True or verdict is None:
             return True, None, None
-        return False, verdict if isinstance(verdict, str) else _type_hint(got, expected), None
+        return False, verdict if isinstance(verdict, str) else _type_hint(got, expected, printed), None
     if mode == "float":
         ok = _close(got, expected, spec.get("tol", 1e-6))
-        return ok, None if ok else _type_hint(got, expected), None
+        return ok, None if ok else _type_hint(got, expected, printed), None
     if mode == "unordered":
         if not isinstance(got, (list, tuple)):
-            return False, _type_hint(got, expected) or "This problem expects a list.", None
+            return False, _type_hint(got, expected, printed) or "This problem expects a list.", None
         ok = _sorted(_norm(got)) == _sorted(_norm(expected))
         return ok, None, None
     if mode == "unordered-nested":
         if not isinstance(got, (list, tuple)) or not all(isinstance(x, (list, tuple)) for x in got):
-            return False, _type_hint(got, expected) or "This problem expects a list of lists.", None
+            return False, _type_hint(got, expected, printed) or "This problem expects a list of lists.", None
         a = _sorted([_sorted(_norm(x)) for x in got])
         b = _sorted([_sorted(_norm(x)) for x in expected])
         return a == b, None, None
@@ -261,7 +255,7 @@ def compare(spec, got, expected, args_copy=None, checker=None):
                 return False, f"Call {i + 1} gave {H.pretty(x)}, but {H.pretty(y)} was expected.", None
         return False, None, None
     ok = _norm(got) == _norm(expected)
-    return ok, None if ok else _type_hint(got, expected), None
+    return ok, None if ok else _type_hint(got, expected, printed), None
 
 
 # ------------------------------------------------------------------------- running
@@ -490,7 +484,7 @@ def run_judge(ns, code, spec, emit=None, error_info=_error_basic, watchdog=None)
                 got = _extract(spec, result, args, printed)
                 check_args = _make_args(test, env, i) if mode == "custom" else None
                 trash.append(check_args)
-                ok, msg, diff = compare(spec, got, expected, check_args, checker)
+                ok, msg, diff = compare(spec, got, expected, check_args, checker, printed)
             except ValueError as e:  # e.g. a linked list that loops forever
                 ok, msg, diff, got = False, f"Your result is broken: {e}.", None, None
             except Exception as e:  # noqa: BLE001
@@ -504,7 +498,9 @@ def run_judge(ns, code, spec, emit=None, error_info=_error_basic, watchdog=None)
                     row["got"] = H.pretty(got, 400)
                 if diff is not None:
                     row["diff"] = diff
-            if msg:
+            if isinstance(msg, M.Hint):
+                row["hint"] = str(msg)  # shown as "Likely cause"
+            elif msg:
                 row["message"] = msg
             if ms > limit_ms:
                 row["status"] = "tle"

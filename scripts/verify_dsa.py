@@ -45,7 +45,7 @@ def verdict(job, sol, res):
         bad = [r for r in rows if r["status"] != "pass"]
         if bad:
             r = bad[0]
-            detail = r.get("message") or (r.get("error") or {}).get("message") or ""
+            detail = r.get("message") or r.get("hint") or (r.get("error") or {}).get("message") or ""
             extra = f" ({r['ms']:.0f} ms, limit {rep['limitMs']} ms)" if r["status"] == "tle" else ""
             return False, f"{sol['label']}: test {r['i']} ({r['note']}) {r['status']}{extra} {detail}".rstrip()
         slowest = max((r.get("ms", 0) for r in large), default=None)

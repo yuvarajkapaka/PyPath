@@ -30,6 +30,7 @@ py.registerJsModule("pypath_js", {
     else if (kind === "out") out += text + (extra === true ? "" : "\n");
   },
 });
+py.FS.writeFile("mistakes.py", readFileSync(join(root, "src/python/mistakes.py"), "utf8"));
 py.runPython(readFileSync(join(root, "src/python/harness.py"), "utf8"));
 const pyRun = py.globals.get("pypath_run");
 
@@ -79,6 +80,9 @@ function checkExercise(where, ex) {
   checks++;
   const starterPasses = st.status === "ok" && st.tests && st.tests.failures.length === 0 && st.tests.passed === st.tests.total;
   if (starterPasses) fail(where, "the starter code already passes the tests");
+  // `--hints` prints the "likely cause" each starter gets (src/python/mistakes.py), to review the wording.
+  if (argv.includes("--hints"))
+    for (const f of st.tests?.failures ?? []) if (f.hint) console.log(`  ${ex.id}: ${f.message}\n    -> ${f.hint}`);
 }
 
 const lessons = ONLY ? LESSONS.filter((l) => ONLY.has(l.id)) : LESSONS;

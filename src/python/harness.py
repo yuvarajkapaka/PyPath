@@ -227,6 +227,79 @@ def _make_rerun(code):
     return rerun
 
 
+class _EqProbe(ast.NodeTransformer):
+    """Turn `assert a == b` into `assert __pp_eq__(a, b, label)`, which notes both sides, so a
+    failed check can say what kind of mistake it was (src/python/mistakes.py) without running
+    the learner's code again."""
+
+    def visit_Assert(self, node):
+        t = node.test
+        if isinstance(t, ast.Compare) and len(t.ops) == 1 and isinstance(t.ops[0], ast.Eq):
+            got, want = t.left, t.comparators[0]
+            if (isinstance(got, ast.Constant) and not isinstance(want, ast.Constant)) or (
+                isinstance(want, ast.Call) and not isinstance(got, ast.Call)
+            ):
+                got, want = want, got  # the learner's value is usually the call, or the side that isn't a literal
+            call = ast.Call(ast.Name("__pp_eq__", ast.Load()), [got, want, ast.Constant(_probe_label(got))], [])
+            node.test = ast.copy_location(call, t)
+        return node
+
+
+def _probe_label(node):
+    text = ast.unparse(node)
+    if "__output__" in text or "__lines__" in text:
+        return "out"
+    # The checker's own helper names (_got, _r["x"], __rerun__...) mean nothing to the learner.
+    if any(isinstance(n, ast.Name) and n.id.startswith("_") for n in ast.walk(node)):
+        return "gen"
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+        return "call:" + node.func.id + "|" + (text if len(text) <= 32 else node.func.id + "(...)")
+    if len(text) <= 32:
+        return "name:" + text
+    return "gen"
+
+
+def _prints_not_returns(code, fn):
+    """Does the learner's function `fn` print, but never return a value?"""
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return False
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == fn:
+            inner = list(ast.walk(node))
+            prints = any(isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "print" for n in inner)
+            returns = any(isinstance(n, ast.Return) and n.value is not None and not (isinstance(n.value, ast.Constant) and n.value.value is None) for n in inner)
+            return prints and not returns
+    return False
+
+
+def _mistake_hint(probe, ns, code):
+    if not probe or probe[3]:
+        return None
+    got, want, label = probe[0], probe[1], probe[2]
+    try:
+        import mistakes as M
+    except ImportError:
+        return None
+    pnr = False
+    if label == "out":
+        who = M.OUTPUT if isinstance(got, (str, list)) else M.ANSWER
+    elif label.startswith("call:"):
+        fn, text = label[5:].split("|", 1)
+        f = ns.get(fn)
+        if getattr(getattr(f, "__code__", None), "co_filename", None) == _USER_FILE:
+            who = M.called(fn)
+            pnr = _prints_not_returns(code, fn)
+        else:
+            who = M.named(text)
+    elif label.startswith("name:"):
+        who = M.named(label[5:])
+    else:
+        who = M.ANSWER
+    return M.diagnose(got, want, who, prints_not_returns=pnr)
+
+
 def _run_tests(tests, ns, output, code=""):
     # Tests can use: __output__ (all printed text), __lines__ (printed lines, right-stripped),
     # __source__ (the user's code as text) and __rerun__ (see above).
@@ -244,15 +317,30 @@ def _run_tests(tests, ns, output, code=""):
     passed = 0
     failures = []
     results = []  # one True/False per check, in order, so the UI can tick through them
+    probe = []
+
+    def pp_eq(a, b, label):
+        r = a == b
+        probe[:] = [a, b, label, bool(r) if isinstance(r, bool) else True]
+        return r
+
+    ns["__pp_eq__"] = pp_eq
+    tree = ast.fix_missing_locations(_EqProbe().visit(tree))
+    source = code
     for node, is_assert in zip(tree.body, checks):
         code = compile(ast.Module(body=[node], type_ignores=[]), "<tests>", "exec")
+        probe.clear()
         try:
             exec(code, ns)
             if is_assert:
                 passed += 1
                 results.append(True)
         except AssertionError as e:
-            failures.append({"message": str(e) or "One of the hidden checks did not pass."})
+            fail = {"message": str(e) or "One of the hidden checks did not pass."}
+            hint = _mistake_hint(probe, ns, source)
+            if hint:
+                fail["hint"] = hint
+            failures.append(fail)
             results.append(False)
         except Exception as e:
             failures.append({"message": _test_error(e)})

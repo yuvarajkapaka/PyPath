@@ -68,6 +68,7 @@ if (argv.includes("--pyodide")) {
   const read = (rel) => readFileSync(new URL(rel, import.meta.url), "utf8");
   py.FS.writeFile("dsa_helpers.py", read("../src/python/dsa_helpers.py"));
   py.FS.writeFile("dsa_judge.py", read("../src/python/dsa_judge.py"));
+  py.FS.writeFile("mistakes.py", read("../src/python/mistakes.py"));
   py.FS.writeFile("verify_dsa.py", read("./verify_dsa.py"));
   const slim = jobs.map((j) => ({ ...j, solutions: j.solutions.filter((s) => s.expect !== "tle") }));
   py.FS.writeFile("jobs.json", JSON.stringify({ jobs: slim, outputs }));
