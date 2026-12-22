@@ -18,6 +18,7 @@ const loaders = {
   dsaPrimer: () => import("@/pages/dsa/DsaPrimerPage"),
   about: () => import("@/pages/About"),
   quickTest: () => import("@/pages/dsa/QuickTest"),
+  dsaDrill: () => import("@/pages/dsa/DsaDrill"),
   review: () => import("@/pages/Review"),
   account: () => import("@/pages/Account"),
   authCallback: () => import("@/pages/AuthCallback"),
@@ -32,6 +33,7 @@ const DsaItemPage = lazy(loaders.dsaItem);
 const DsaPrimerPage = lazy(loaders.dsaPrimer);
 const About = lazy(loaders.about);
 const QuickTest = lazy(loaders.quickTest);
+const DsaDrill = lazy(loaders.dsaDrill);
 const Review = lazy(loaders.review);
 const Account = lazy(loaders.account);
 const AuthCallback = lazy(loaders.authCallback);
@@ -63,6 +65,7 @@ export const routes: { path: string; element: ReactNode }[] = [
   { path: "/dsa/step/:slug/primer", element: <DsaPrimerPage /> },
   { path: "/dsa/p/:id", element: <DsaItemPage /> },
   { path: "/dsa/unlock", element: <QuickTest /> },
+  { path: "/dsa/drill", element: <DsaDrill /> },
   { path: "/about", element: <About /> },
   { path: "/account", element: <Account /> },
   { path: "/auth/callback", element: <AuthCallback /> },

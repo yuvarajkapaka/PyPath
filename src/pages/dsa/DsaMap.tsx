@@ -40,6 +40,11 @@ export default function DsaMap() {
               {t.solved === 0 ? "Start" : "Continue"}: {next.title} <Icon name="arrowRight" />
             </ButtonLink>
           )}
+          {gate.unlocked && (
+            <ButtonLink to="/dsa/drill" size="lg" variant="secondary">
+              <Icon name="bulb" /> Which technique?
+            </ButtonLink>
+          )}
           <span className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink-2">
             <Icon name="check" size={15} className="text-success" strokeWidth={3} />
             {t.solved} of {t.total} done
