@@ -1,4 +1,4 @@
-import { createContext, Fragment, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, Fragment, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type {
   Box,
@@ -26,9 +26,10 @@ import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 import { bouncy, Burst, Illo, Pin, Ping, RING, valClass } from "./fx";
 import { aimWords, restAim } from "./aim";
-import { BinduArt, MithuOnStage, usePerch, type Mood } from "./Buddies";
-import { sceneQuestion, type SceneQuestion } from "./predict";
-import { shake } from "@/lib/motion";
+import { BinduArt, MithuArt, MithuOnStage, usePerch, type Mood } from "./Buddies";
+import { quizSteps, sceneQuestion, type SceneQuestion } from "./predict";
+import { BINDU_PASS, binduCheer, binduRight, binduWrong, MITHU_SKIP, mithuRight, mithuWrong, outro, quizOpen, think } from "./reactions";
+import { press, shake } from "@/lib/motion";
 import { useNarrator, VOICE_RATES } from "@/lib/speech/speaker";
 import { SpokenText } from "@/components/talk/SpokenText";
 import { useSettings } from "@/store/settingsStore";
@@ -62,6 +63,10 @@ const JumpCtx = createContext<(step: number) => void>(() => {});
 /** The pause between two lines, and between two steps. */
 const BREATH = 260;
 const STEP_GAP = 500;
+/** A quiz the learner skipped: it counts neither way. */
+const SKIP = "\u0000skip";
+
+type Ask = NonNullable<ChatLine["ask"]>;
 
 /**
  * A step-by-step picture made of panels, explained by two buddies: Mithu talks and points at each thing
@@ -81,6 +86,20 @@ export function SceneVisual({ visual, tone = "lesson", narrate = 0 }: { visual: 
   const [predict, setPredict] = useState(false);
   const [picked, setPicked] = useState<Record<number, string>>({});
   const [nudge, setNudge] = useState(0);
+  /** Bindu's questions to the learner ("B?: " lines): "step:line" → the choice picked, -1 for "Tell me, Mithu". */
+  const [said, setSaid] = useState<Record<string, number>>({});
+  const saidRef = useRef(said);
+  saidRef.current = said;
+  /** Bindu's question that waits for the learner, and how the conversation carries on once it's answered. */
+  const [waiting, setWaiting] = useState<{ step: number; k: number; ask: Ask } | null>(null);
+  const carryOn = useRef<(() => void) | null>(null);
+  /** The learner's answer to Bindu: shown while she reacts and Mithu explains. */
+  const [reply, setReply] = useState<{ step: number; k: number; line: ChatLine; ask: Ask; picked: number } | null>(null);
+  /** Playing stopped on this step for a quiz: once it's answered, it plays on by itself. */
+  const [resumeAt, setResumeAt] = useState<number | null>(null);
+  /** → was pressed on a quiz step before Mithu asked: show the question now. */
+  const [early, setEarly] = useState(-1);
+  const outroSaid = useRef(false);
   const frames = visual.frames;
   const last = frames.length - 1;
   const f = frames[Math.min(i, last)];
@@ -110,17 +129,38 @@ export function SceneVisual({ visual, tone = "lesson", narrate = 0 }: { visual: 
   /** Goes up whenever a conversation is replaced, so an old one can't carry on. */
   const talk = useRef(0);
   const follow = useRef(true);
-  const questions = useMemo(() => (predict ? frames.map((_, k) => sceneQuestion(frames, k)) : []), [predict, frames]);
+  const allQuestions = useMemo(() => frames.map((_, k) => sceneQuestion(frames, k)), [frames]);
+  /** Without Predict, playing still stops for a quiz at a few steps. */
+  const quiz = useMemo(() => [...quizSteps(frames, allQuestions)].sort((a, b) => a - b), [frames, allQuestions]);
+  const questions = useMemo(() => (predict ? allQuestions : allQuestions.map((q, k) => (quiz.includes(k) ? q : null))), [predict, allQuestions, quiz]);
   const question = questions[i] ?? null;
+  const isQuiz = !predict && !!question;
   const pending = !!question && picked[i] === undefined;
-  const asked = Object.keys(picked).length;
-  const right = Object.entries(picked).filter(([k, v]) => questions[Number(k)]?.answer === v).length;
+  const asking = waiting?.step === i;
+  // The score: quiz answers (not skipped) and Bindu's questions (not passed to Mithu).
+  const quizDone = Object.entries(picked).filter(([k, v]) => v !== SKIP && questions[Number(k)]);
+  const binduDone = Object.entries(said).filter(([, n]) => n >= 0);
+  const askOf = (key: string) => {
+    const [s, k] = key.split(":").map(Number);
+    return frames[s]?.chat?.[k]?.ask;
+  };
+  const score = {
+    right: quizDone.filter(([k, v]) => questions[Number(k)]?.answer === v).length + binduDone.filter(([key, n]) => askOf(key)?.answer === n).length,
+    total: quizDone.length + binduDone.length,
+  };
+  const scoreRef = useRef(score);
+  scoreRef.current = score;
 
   const go = (n: number, stop = true) => {
     const next = Math.max(0, Math.min(last, n));
-    // Predict mode holds the picture on a question until it's answered.
+    // A question holds the picture until it's answered (or skipped).
     if (next > i && pending) {
       setPlaying(false);
+      setEarly(i);
+      setNudge((k) => k + 1);
+      return;
+    }
+    if (next > i && asking) {
       setNudge((k) => k + 1);
       return;
     }
@@ -138,6 +178,7 @@ export function SceneVisual({ visual, tone = "lesson", narrate = 0 }: { visual: 
     // A step lasts as long as its conversation, plus a breath.
     if (!playing || heard !== i) return;
     if (i >= last || pending) {
+      if (pending && i < last) setResumeAt(i);
       setPlaying(false);
       return;
     }
@@ -148,13 +189,15 @@ export function SceneVisual({ visual, tone = "lesson", narrate = 0 }: { visual: 
     return () => clearTimeout(t);
   }, [playing, i, last, pending, heard]);
 
-  const ask = question?.prompt;
+  const ask = question ? (isQuiz ? `${quizOpen(i)} ${question.prompt}` : question.prompt) : undefined;
   const lines = useMemo<ChatLine[]>(() => {
     const chat = f.chat ?? [{ by: "mithu", text: f.caption }];
     return ask ? [...chat, { by: "mithu", text: ask }] : chat;
   }, [f, ask]);
+  /** Which of `lines` is being said (reactions keep the number of the line they answer). */
+  const [lineK, setLineK] = useState(-1);
 
-  // The conversation: one line after the other.
+  // The conversation: one line after the other. A "B?: " line waits for the learner's answer.
   useEffect(() => {
     if (!talking) return;
     const mine = ++talk.current;
@@ -162,12 +205,37 @@ export function SceneVisual({ visual, tone = "lesson", narrate = 0 }: { visual: 
     const next = (k: number) => {
       if (talk.current !== mine) return;
       if (k >= lines.length) {
+        // The end of the scene: if the learner answered anything, Mithu gives the score, once a run.
+        if (i === last && scoreRef.current.total > 0 && !outroSaid.current) {
+          outroSaid.current = true;
+          const o: ChatLine = { by: "mithu", text: outro(scoreRef.current.right, scoreRef.current.total) };
+          setLine(o);
+          say(o.text, () => (t = setTimeout(() => next(k), BREATH)), { mute: !voice });
+          return;
+        }
         setHeard(i);
         if (!isPlaying.current || i === last) setLine(null);
         return;
       }
-      setLine(lines[k]);
-      say(lines[k].text, () => (t = setTimeout(() => next(k + 1), BREATH)), { mute: !voice, second: lines[k].by === "bindu" });
+      const base = lines[k];
+      const asks = !!base.ask && saidRef.current[`${i}:${k}`] === undefined;
+      // Bindu turns to the learner: "…? What do you think?"
+      const ln = asks ? { ...base, text: `${base.text} ${think(i + k)}` } : base;
+      setLine(ln);
+      setLineK(k);
+      say(
+        ln.text,
+        () => {
+          if (talk.current !== mine) return;
+          if (asks && base.ask) {
+            carryOn.current = () => {
+              if (talk.current === mine) t = setTimeout(() => next(k + 1), BREATH);
+            };
+            setWaiting({ step: i, k, ask: base.ask });
+          } else t = setTimeout(() => next(k + 1), BREATH);
+        },
+        { mute: !voice, second: ln.by === "bindu" },
+      );
     };
     setHeard(-1);
     next(0);
@@ -176,17 +244,56 @@ export function SceneVisual({ visual, tone = "lesson", narrate = 0 }: { visual: 
       clearTimeout(t);
       hush();
       setLine(null);
+      setWaiting(null);
+      carryOn.current = null;
     };
   }, [talking, voice, i, last, again, lines, say, hush]);
 
+  /** Says a few lines one after the other, then calls `done`. A newer conversation cuts it off. */
+  const sayAll = (said: ChatLine[], done: () => void) => {
+    const mine = ++talk.current;
+    const step = (k: number) => {
+      if (talk.current !== mine) return;
+      if (k >= said.length) return done();
+      setLine(said[k]);
+      say(said[k].text, () => setTimeout(() => step(k + 1), k < said.length - 1 ? BREATH : 0), { mute: !voice, second: said[k].by === "bindu" });
+    };
+    step(0);
+  };
+
+  /** A quiz (or Predict) answer: Mithu says whether it was right, and if playing stopped for it, it plays on. */
   const pick = (o: string) => {
-    if (!question) return;
+    if (!question || picked[i] !== undefined) return;
     setPicked((p) => ({ ...p, [i]: o }));
-    if (!talking) return;
-    const reply: ChatLine = { by: "mithu", text: o === question.answer ? "Right!" : `Not quite. It's \`${question.answer}\`.` };
-    talk.current++;
-    setLine(reply);
-    say(reply.text, () => (setLine(null), setHeard(i)), { mute: !voice });
+    const playOn = resumeAt === i;
+    if (!talking) return setResumeAt(null);
+    const ok = o === question.answer;
+    const said: ChatLine[] =
+      o === SKIP
+        ? [{ by: "mithu", text: MITHU_SKIP }]
+        : ok
+          ? [{ by: "mithu", text: mithuRight(i) }, { by: "bindu", text: binduCheer(i) }]
+          : [{ by: "mithu", text: mithuWrong(question.answer) }];
+    sayAll(said, () => {
+      setLine(null);
+      setHeard(i);
+      setResumeAt(null);
+      if (playOn) setPlaying(true);
+    });
+  };
+
+  /** An answer to Bindu's question (-1: "Tell me, Mithu"). She reacts, then Mithu's next line explains. */
+  const answerBindu = (n: number) => {
+    const w = waiting;
+    if (!w || w.step !== i) return;
+    const carry = carryOn.current;
+    carryOn.current = null;
+    setWaiting(null);
+    setSaid((s) => ({ ...s, [`${w.step}:${w.k}`]: n }));
+    const r: ChatLine = { by: "bindu", text: n < 0 ? BINDU_PASS : n === w.ask.answer ? binduRight(i + w.k) : binduWrong(i + w.k) };
+    setReply({ step: i, k: w.k, line: r, ask: w.ask, picked: n });
+    setLine(r);
+    say(r.text, () => carry?.(), { mute: !voice, second: true });
   };
 
   const toggleVoice = () => {
@@ -247,14 +354,39 @@ export function SceneVisual({ visual, tone = "lesson", narrate = 0 }: { visual: 
     if (Math.abs(by) > 4) window.scrollBy({ top: by, behavior: reduce ? "auto" : "smooth" });
   }, [playing, perch, reduce]);
 
-  const mood: Mood = picked[i] !== undefined ? (picked[i] === question?.answer ? "happy" : "oops") : i === last && heard === last && !line ? "happy" : "calm";
+  /** The learner's answer to Bindu stays on show while she reacts and Mithu explains it. */
+  const replied = reply && reply.step === i && line !== null && (line === reply.line || (lineK === reply.k + 1 && line.by === "mithu")) ? reply : null;
+  const answeredMood: Mood | null = replied && replied.picked >= 0 ? (replied.picked === replied.ask.answer ? "happy" : "oops") : null;
+  const quizMood: Mood | null = picked[i] !== undefined && picked[i] !== SKIP ? (picked[i] === question?.answer ? "happy" : "oops") : null;
+  const mood: Mood = answeredMood ?? quizMood ?? (i === last && heard === last && !line ? "happy" : "calm");
+
+  /** The quiz box shows once Mithu asks (or straight away without the buddies, or when → is pressed early). */
+  /** Mithu is saying the quiz question. */
+  const mithuAsks = !!ask && line?.text === ask;
+  const quizShown = !!question && (!talking || heard === i || mithuAsks || picked[i] !== undefined || early === i);
+
+  // A question waits for the learner: make sure they can see it (and its choices) on screen.
+  const quizBox = useRef<HTMLDivElement>(null);
+  const quizOpenNow = !!question && quizShown && picked[i] === undefined && talking;
+  useEffect(() => {
+    const el = asking ? bubble.current : quizOpenNow ? quizBox.current : null;
+    if (!el) return;
+    const t = setTimeout(() => {
+      const r = el.getBoundingClientRect();
+      // On a phone the bubble sits just above the bottom bar.
+      const floor = innerHeight - (innerWidth < 640 ? 92 : 16);
+      if (r.bottom > floor) window.scrollBy({ top: Math.min(r.bottom - floor, r.top - 80), behavior: reduce ? "auto" : "smooth" });
+      else if (r.top < 70) window.scrollBy({ top: r.top - 80, behavior: reduce ? "auto" : "smooth" });
+    }, 260);
+    return () => clearTimeout(t);
+  }, [asking, quizOpenNow, reduce]);
   const bindu = line?.by === "bindu";
   const beat = narrator.token ?? -1;
   /** Keeps the bubble as tall as the longest thing said in this scene, so nothing below it jumps. */
   const longest = useMemo(() => frames.flatMap((fr) => [fr.caption, ...(fr.chat ?? []).map((c) => c.text)]).reduce((a, b) => (b.length > a.length ? b : a), ""), [frames]);
   const shown = line?.text ?? f.caption;
   /** How much of this step's conversation has been said. */
-  const progress = line && lines.includes(line) ? (lines.indexOf(line) + (speaking ? (beat + 1) / Math.max(1, words.length) : 1)) / lines.length : 1;
+  const progress = line && lineK >= 0 ? Math.min(1, (lineK + (speaking && lines[lineK] === line ? (beat + 1) / Math.max(1, words.length) : 1)) / lines.length) : 1;
   const [tail, setTail] = useState(40);
   useEffect(() => {
     const el = bubble.current;
@@ -282,6 +414,8 @@ export function SceneVisual({ visual, tone = "lesson", narrate = 0 }: { visual: 
       talk.current++;
       hush();
       setLine(null);
+      setWaiting(null);
+      carryOn.current = null;
       setHeard(-1);
       setPlaying(false);
       return;
@@ -295,6 +429,11 @@ export function SceneVisual({ visual, tone = "lesson", narrate = 0 }: { visual: 
     if (i >= last && heard === last) {
       setDir(-1);
       setI(0);
+      // A fresh run: the questions can be tried again.
+      setPicked({});
+      setSaid({});
+      setReply(null);
+      outroSaid.current = false;
     }
     // Paused halfway (or not started yet): explain this step from its start.
     if (line === null && (heard !== i || i >= last)) {
@@ -330,7 +469,10 @@ export function SceneVisual({ visual, tone = "lesson", narrate = 0 }: { visual: 
           } else if (e.key === " ") {
             e.preventDefault();
             togglePlay();
-          } else if (pending && question && /^[1-4]$/.test(e.key) && question.options[Number(e.key) - 1] !== undefined) {
+          } else if (asking && waiting && /^[1-4]$/.test(e.key) && waiting.ask.options[Number(e.key) - 1] !== undefined) {
+            e.preventDefault();
+            answerBindu(Number(e.key) - 1);
+          } else if (pending && quizShown && question && /^[1-4]$/.test(e.key) && question.options[Number(e.key) - 1] !== undefined) {
             e.preventDefault();
             pick(question.options[Number(e.key) - 1]);
           }
@@ -372,13 +514,23 @@ export function SceneVisual({ visual, tone = "lesson", narrate = 0 }: { visual: 
                 predict ? "border-accent/60 bg-accent/15 text-accent-ink" : "border-line bg-surface text-muted hover:text-ink",
               )}
             >
-              <Icon name="bulb" size={13} /> Predict
-              {predict && asked > 0 && (
-                <span className="ml-0.5 rounded-full bg-accent/25 px-1.5 font-mono text-[10.5px] tabular-nums">
-                  {right}/{asked}
-                </span>
-              )}
+              <Icon name="bulb" size={13} /> <span className={cn(score.total > 0 && "max-sm:sr-only")}>Predict</span>
             </button>
+            <AnimatePresence initial={false}>
+              {score.total > 0 && (
+                <motion.span
+                  key={`${score.right}/${score.total}`}
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={bouncy}
+                  title={`You got ${score.right} of ${score.total} questions right`}
+                  aria-label={`Score: ${score.right} of ${score.total}`}
+                  className="inline-flex h-7 items-center gap-1 rounded-full border border-accent/50 bg-accent/15 px-2.5 font-mono text-[11.5px] font-semibold text-accent-ink tabular-nums"
+                >
+                  <Icon name="star" size={12} strokeWidth={2.4} /> {score.right}/{score.total}
+                </motion.span>
+              )}
+            </AnimatePresence>
             <span className="rounded-full bg-surface-2 px-2.5 py-1 font-mono text-[11px] whitespace-nowrap text-muted tabular-nums">
               <span className="hidden sm:inline">step </span>
               <span className={cn("font-semibold", accentText)}>{i + 1}</span> / {frames.length}
@@ -413,13 +565,16 @@ export function SceneVisual({ visual, tone = "lesson", narrate = 0 }: { visual: 
         </div>
 
         <AnimatePresence initial={false}>
-          {question && (
+          {question && quizShown && (
             <PredictBox
               key={i}
               q={question}
               picked={picked[i]}
               nudge={nudge}
               onPick={pick}
+              quiz={isQuiz ? { n: quiz.indexOf(i) + 1, of: quiz.length } : null}
+              playsOn={resumeAt === i || (picked[i] !== undefined && playing)}
+              box={quizBox}
             />
           )}
         </AnimatePresence>
@@ -429,17 +584,32 @@ export function SceneVisual({ visual, tone = "lesson", narrate = 0 }: { visual: 
           className={cn(
             "flex items-end gap-2.5 border-t border-line px-3 pt-4 pb-3 sm:px-4",
             // Tall pictures on a phone: the words stay in view, just above the bottom bar.
-            line && "max-sm:sticky max-sm:bottom-[calc(4.6rem+env(safe-area-inset-bottom))] max-sm:z-20 max-sm:bg-code",
+            // Not while a quiz is open, or it would cover the quiz's choices.
+            line && !(question && quizShown) && "max-sm:sticky max-sm:bottom-[calc(4.6rem+env(safe-area-inset-bottom))] max-sm:z-20 max-sm:bg-code",
           )}
         >
-          <div className="shrink-0" aria-hidden="true">
-            <BinduArt size={58} talking={speaking && bindu} beat={beat} mood={mood} />
+          <div className="relative shrink-0" aria-hidden="true">
+            {/* While she waits for the learner, a question mark pops up over her head (once). */}
+            <AnimatePresence>
+              {asking && (
+                <motion.span
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.4, y: 8, rotate: -20 }}
+                  animate={{ opacity: 1, scale: 1, y: 0, rotate: 8 }}
+                  exit={{ opacity: 0, scale: 0.6, transition: { duration: 0.12 } }}
+                  transition={bouncy}
+                  className="absolute -top-4 right-0 z-10 grid size-6 place-items-center rounded-full border-2 border-code bg-accent font-display text-[14px] font-extrabold text-[#2a2420]"
+                >
+                  ?
+                </motion.span>
+              )}
+            </AnimatePresence>
+            <BinduArt size={58} talking={speaking && bindu} beat={beat} mood={mood} lean={asking && !speaking} />
           </div>
           <div
             ref={bubble}
             className={cn(
               "relative mb-1 grid min-w-0 flex-1 rounded-2xl border bg-elev px-3.5 py-2.5 transition-colors duration-200",
-              bindu ? "border-accent/70" : line ? "border-[color-mix(in_oklab,var(--viz)_65%,transparent)]" : "border-line-2",
+              line?.ask || mithuAsks ? "border-accent shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent)_18%,transparent)]" : bindu ? "border-accent/70" : line ? "border-[color-mix(in_oklab,var(--viz)_65%,transparent)]" : "border-line-2",
             )}
           >
             <span
@@ -449,7 +619,20 @@ export function SceneVisual({ visual, tone = "lesson", narrate = 0 }: { visual: 
               style={bindu ? { left: -6.5, bottom: 18, transform: "rotate(-45deg)", rotate: "none" } : { left: tail, top: -6.5 }}
             />
             <div className="col-start-1 row-start-1 min-w-0">
-              <p className={cn("text-[11.5px] font-bold", bindu ? "text-accent-ink" : line ? accentText : "text-muted")}>{bindu ? "Bindu asks" : line ? "Mithu" : `Step ${i + 1}, in short`}</p>
+              <p className={cn("flex items-center gap-1.5 text-[11.5px] font-bold", bindu || mithuAsks ? "text-accent-ink" : line ? accentText : "text-muted")}>
+                {line?.ask ? (
+                  <>
+                    Bindu asks you
+                    <span className="rounded-full bg-accent/20 px-1.5 py-px text-[10px] tracking-wider uppercase">your turn</span>
+                  </>
+                ) : bindu ? (
+                  /\?\s*$/.test(line.text) ? "Bindu asks" : "Bindu"
+                ) : line ? (
+                  mithuAsks ? "Mithu asks you" : "Mithu"
+                ) : (
+                  `Step ${i + 1}, in short`
+                )}
+              </p>
               <AnimatePresence mode="wait" initial={false}>
                 <motion.p
                   key={`${i}|${shown}`}
@@ -463,6 +646,20 @@ export function SceneVisual({ visual, tone = "lesson", narrate = 0 }: { visual: 
                 >
                   <SpokenText text={shown} range={speaking ? narrator.range : null} token={speaking ? narrator.token : null} />
                 </motion.p>
+              </AnimatePresence>
+              <AnimatePresence initial={false}>
+                {(asking && waiting) || replied ? (
+                  <motion.div
+                    key={`${i}|${(waiting ?? replied)!.k}`}
+                    initial={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0, transition: { duration: 0.16 } }}
+                    transition={{ duration: 0.2 }}
+                    className="overflow-hidden"
+                  >
+                    <AskChoices ask={(asking && waiting ? waiting : replied!).ask} picked={asking ? undefined : replied?.picked} nudge={nudge} onPick={answerBindu} />
+                  </motion.div>
+                ) : null}
               </AnimatePresence>
             </div>
             <div aria-hidden="true" className="invisible col-start-1 row-start-1 min-w-0">
@@ -528,6 +725,13 @@ export function SceneVisual({ visual, tone = "lesson", narrate = 0 }: { visual: 
                 >
                   {!reduce && <Burst />}
                   <Icon name="check" size={12} strokeWidth={3} /> All steps seen
+                  {score.total > 0 && (
+                    <span className="ml-1 inline-flex items-center gap-px text-accent-ink" aria-label={`${score.right} of ${score.total} right`}>
+                      {score.total <= 6
+                        ? Array.from({ length: score.total }, (_, k) => <Icon key={k} name="star" size={11} strokeWidth={2.4} className={k < score.right ? "fill-current" : "opacity-40"} />)
+                        : `${score.right}/${score.total}`}
+                    </span>
+                  )}
                 </motion.span>
               )}
             </AnimatePresence>
@@ -570,11 +774,66 @@ export function SceneVisual({ visual, tone = "lesson", narrate = 0 }: { visual: 
   );
 }
 
-/** Predict mode: "What will `total` be?" with up to four choices, answered before the step plays. */
-function PredictBox({ q, picked, nudge, onPick }: { q: SceneQuestion; picked?: string; nudge: number; onPick: (o: string) => void }) {
+/** Bindu's question to the learner: her choices, then (answered) which was right. -1 is "Tell me, Mithu". */
+function AskChoices({ ask, picked, nudge, onPick }: { ask: Ask; picked?: number; nudge: number; onPick: (n: number) => void }) {
+  const { reduce } = useContext(SceneCtx);
+  const done = picked !== undefined;
+  const first = useRef(nudge);
+  return (
+    <motion.div
+      key={nudge}
+      animate={nudge !== first.current && !done && !reduce ? shake : undefined}
+      className="flex flex-wrap items-center gap-2 pt-2.5 pb-0.5"
+      role="group"
+      aria-label="Your answer to Bindu"
+    >
+      {ask.options.map((o, n) => {
+        const right = n === ask.answer;
+        const mine = n === picked;
+        return (
+          <motion.button
+            key={o}
+            type="button"
+            disabled={done}
+            onClick={() => onPick(n)}
+            initial={reduce ? false : { opacity: 0, y: 8 }}
+            animate={done && right && picked >= 0 && !reduce ? { opacity: 1, y: 0, scale: [1, 1.1, 1] } : { opacity: 1, y: 0, scale: 1 }}
+            transition={done ? bouncy : { ...bouncy, delay: reduce ? 0 : 0.06 * n }}
+            whileTap={done || reduce ? undefined : press}
+            className={cn(
+              "relative inline-flex min-h-10 items-center gap-2 rounded-xl border-2 px-3.5 py-1.5 text-left text-[14px] font-semibold transition-colors",
+              !done && "border-accent/55 bg-accent/10 text-ink shadow-[0_2px_0_0_color-mix(in_oklab,var(--accent)_45%,transparent)] hover:border-accent hover:bg-accent/20 active:shadow-none",
+              done && right && "border-success/70 bg-success/15 text-ink",
+              done && !right && mine && "border-danger/70 bg-danger/12 text-ink-2 line-through",
+              done && !right && !mine && "border-line bg-transparent text-muted opacity-55",
+            )}
+          >
+            {!done && <kbd className="grid size-5 place-items-center rounded-md bg-accent/20 font-mono text-[10.5px] text-accent-ink">{n + 1}</kbd>}
+            {done && right && <Icon name="check" size={15} strokeWidth={3} className="text-success" />}
+            {done && mine && !right && <Icon name="x" size={15} strokeWidth={3} className="text-danger" />}
+            {o}
+            {done && right && mine && !reduce && <Burst />}
+          </motion.button>
+        );
+      })}
+      {!done && (
+        <button type="button" onClick={() => onPick(-1)} className="px-1.5 text-[12.5px] font-semibold text-muted underline-offset-4 transition-colors hover:text-ink hover:underline">
+          Tell me, Mithu
+        </button>
+      )}
+    </motion.div>
+  );
+}
+
+/**
+ * A question before a step plays: "What will `total` be?" with up to four choices. With Predict on it
+ * comes at every step that changes something; without, as a quiz stop (`quiz`: number n of `of`).
+ */
+function PredictBox({ q, picked, nudge, onPick, quiz, playsOn, box }: { q: SceneQuestion; picked?: string; nudge: number; onPick: (o: string) => void; quiz: { n: number; of: number } | null; playsOn: boolean; box?: RefObject<HTMLDivElement | null> }) {
   const { reduce } = useContext(SceneCtx);
   const done = picked !== undefined;
   const ok = picked === q.answer;
+  const skipped = picked === SKIP;
   const first = useRef(nudge);
   return (
     <motion.div
@@ -582,14 +841,28 @@ function PredictBox({ q, picked, nudge, onPick }: { q: SceneQuestion; picked?: s
       animate={{ opacity: 1, height: "auto" }}
       exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
       transition={{ duration: 0.22 }}
+      ref={box}
       className="overflow-hidden border-t border-accent/30 bg-[linear-gradient(120deg,color-mix(in_oklab,var(--accent)_10%,transparent),transparent_70%)]"
       role="group"
       aria-label="Predict the next step"
     >
-      <motion.div key={nudge} animate={nudge !== first.current && !done && !reduce ? shake : undefined} className="px-4 py-3">
+      <motion.div key={nudge} animate={nudge !== first.current && !done && !reduce ? shake : undefined} className="flex gap-3 px-4 py-3">
+        {/* Mithu asks the quiz: he's here, looking at you, and cheers (or tilts his head) at the answer. */}
+        <div aria-hidden="true" className={cn("mt-0.5 shrink-0 max-sm:hidden", done && ok && !reduce && "buddy-cheer")}>
+          <MithuArt size={44} talking={false} beat={0} mood={done && !skipped ? (ok ? "happy" : "oops") : "calm"} />
+        </div>
+        <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink">
           <span className="inline-flex items-center gap-1 rounded-full bg-accent/20 px-2 py-0.5 text-[10.5px] font-bold tracking-wider text-accent-ink uppercase">
-            <Icon name="bulb" size={11} /> Guess first
+            {quiz ? (
+              <>
+                <Icon name="star" size={11} strokeWidth={2.4} /> Quiz time{quiz.of > 1 && <span className="font-mono tracking-normal opacity-75">{quiz.n}/{quiz.of}</span>}
+              </>
+            ) : (
+              <>
+                <Icon name="bulb" size={11} /> Guess first
+              </>
+            )}
           </span>
           {q.line && (
             <span className="text-[12.5px] text-muted">
@@ -610,22 +883,31 @@ function PredictBox({ q, picked, nudge, onPick }: { q: SceneQuestion; picked?: s
                 type="button"
                 disabled={done}
                 onClick={() => onPick(o)}
-                whileTap={done || reduce ? undefined : { scale: 0.95 }}
-                animate={done && isAnswer && !reduce ? { scale: [1, 1.08, 1] } : { scale: 1 }}
-                transition={bouncy}
+                whileTap={done || reduce ? undefined : press}
+                initial={reduce ? false : { opacity: 0, y: 8 }}
+                animate={done && isAnswer && !reduce ? { opacity: 1, y: 0, scale: [1, 1.1, 1] } : { opacity: 1, y: 0, scale: 1 }}
+                transition={done ? bouncy : { ...bouncy, delay: reduce ? 0 : 0.05 * k }}
                 className={cn(
-                  "inline-flex min-h-9 items-center gap-2 rounded-lg border px-3 py-1.5 font-mono text-[13px] whitespace-pre transition-colors",
-                  !done && "border-line-2 bg-elev text-ink hover:border-accent/70",
-                  done && isAnswer && "border-success/60 bg-success/15 text-ink shadow-[0_6px_16px_-8px_var(--success)]",
-                  done && !isAnswer && o === picked && "border-danger/60 bg-danger/12 text-ink line-through",
+                  "relative inline-flex min-h-10 items-center gap-2 rounded-xl border-2 px-3 py-1.5 font-mono text-[13.5px] font-semibold whitespace-pre transition-colors",
+                  !done && "border-accent/55 bg-accent/10 text-ink shadow-[0_2px_0_0_color-mix(in_oklab,var(--accent)_45%,transparent)] hover:border-accent hover:bg-accent/20 active:shadow-none",
+                  done && isAnswer && "border-success/70 bg-success/15 text-ink",
+                  done && !isAnswer && o === picked && "border-danger/70 bg-danger/12 text-ink-2 line-through",
                   done && !isAnswer && o !== picked && "border-line bg-transparent text-muted opacity-55",
                 )}
               >
-                {!done && <span className="font-sans text-[10px] text-muted">{k + 1}</span>}
+                {!done && <kbd className="grid size-5 place-items-center rounded-md bg-accent/20 font-sans text-[10.5px] text-accent-ink">{k + 1}</kbd>}
+                {done && isAnswer && <Icon name="check" size={14} strokeWidth={3} className="text-success" />}
+                {done && !isAnswer && o === picked && <Icon name="x" size={14} strokeWidth={3} className="text-danger" />}
                 <span className={valClass(o)}>{o}</span>
+                {done && isAnswer && ok && !reduce && <Burst />}
               </motion.button>
             );
           })}
+          {quiz && !done && (
+            <button type="button" onClick={() => onPick(SKIP)} className="inline-flex min-h-9 items-center gap-1 px-1.5 text-[12.5px] font-semibold text-muted underline-offset-4 transition-colors hover:text-ink hover:underline">
+              Skip <Icon name="skip" size={12} />
+            </button>
+          )}
         </div>
         {done && (
           <motion.p
@@ -634,10 +916,11 @@ function PredictBox({ q, picked, nudge, onPick }: { q: SceneQuestion; picked?: s
             animate={{ opacity: 1, y: 0 }}
             className={cn("mt-2 text-sm font-semibold", ok ? "text-success" : "text-ink-2")}
           >
-            {ok ? "Right! " : `Not quite: it's ${q.answer}. `}
-            <span className="font-normal text-muted">Press → to see it happen.</span>
+            {ok ? "Right! " : skipped ? `It's ${q.answer}. ` : `Not quite: it's ${q.answer}. `}
+            <span className="font-normal text-muted">{playsOn ? "Watch it happen…" : "Press → to see it happen."}</span>
           </motion.p>
         )}
+        </div>
       </motion.div>
     </motion.div>
   );

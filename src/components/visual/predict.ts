@@ -241,3 +241,18 @@ export function sceneQuestion(frames: SceneFrame[], i: number): SceneQuestion | 
   }
   return null;
 }
+
+/**
+ * The steps where playing stops for a quiz when Predict is off: 1 to 3 of them, spread through the
+ * scene, fewer when Bindu already asks the learner something ("B?: " lines). Never on a step where
+ * Bindu asks: one stop per step is plenty.
+ */
+export function quizSteps(frames: SceneFrame[], questions: (SceneQuestion | null)[]): Set<number> {
+  const asks = frames.map((f) => (f.chat ?? []).some((c) => c.ask));
+  const candidates = questions.flatMap((q, k) => (q && !asks[k] ? [k] : []));
+  const total = frames.length <= 3 ? 1 : frames.length <= 6 ? 2 : 3;
+  const want = Math.min(candidates.length, Math.max(1, total - asks.filter(Boolean).length));
+  const out = new Set<number>();
+  for (let j = 0; j < want; j++) out.add(candidates[Math.floor(((j + 0.5) * candidates.length) / want)]);
+  return out;
+}

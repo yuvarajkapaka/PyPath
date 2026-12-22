@@ -38,6 +38,23 @@ function checkSpoken(where, text) {
 
 // The buddies' lines in each "Picture it" step (src/content/levelN/chats.ts, src/data/dsa/chats/sNN.ts).
 let lines = 0;
+let asks = 0;
+/** Bindu's questions to the learner ("B?: " lines) in each scene. */
+const asksIn = new Map();
+function checkAsk(where, c, after) {
+  asks++;
+  const scene = where.replace(/ step \d+.*$/, "");
+  asksIn.set(scene, (asksIn.get(scene) ?? 0) + 1);
+  if (asksIn.get(scene) === 3) say(scene, "has more than two questions for the learner (B?: lines); two at most");
+  if (c.by !== "bindu") say(where, "only Bindu asks the learner");
+  const { options, answer } = c.ask;
+  if (options.length < 2 || options.length > 3) say(where, 'a "B?: " line needs 2 or 3 choices in [square brackets] at the end, the right one first');
+  if (new Set(options).size !== options.length) say(where, "has the same choice twice");
+  if (!(answer >= 0)) say(where, "has no right choice");
+  for (const o of options) if (!o || o.length > 30 || /[`@{}[\]]/.test(o)) say(where, `choice "${o}" must be 1–30 characters of plain words`);
+  if (!/\?$/.test(c.text.trim())) say(where, "a question for the learner should end with a question mark");
+  if (after?.by !== "mithu") say(where, "must be followed by Mithu's line, which gives the answer");
+}
 function checkChat(where, f, print) {
   if (!f.chat?.length) return say(where, "is missing (add one to its level's chats.ts, or to src/data/dsa/chats/ for DSA)");
   if (f.chat.length > 4) say(where, `has ${f.chat.length} lines; use 1–4`);
@@ -46,6 +63,7 @@ function checkChat(where, f, print) {
   let aimed = 0;
   f.chat.forEach((c, k) => {
     lines++;
+    if (c.ask) checkAsk(`${where} line ${k + 1}`, c, f.chat[k + 1]);
     if (!c.text || c.text.length > 220) say(`${where} line ${k + 1}`, `needs 1–220 characters (has ${c.text.length})`);
     else checkSpoken(`${where} line ${k + 1}`, c.text);
     const at = aimWords(c.text, f.panels, c.pins);
@@ -53,7 +71,7 @@ function checkChat(where, f, print) {
     const tokens = tokenize(c.text);
     aimed += at.filter(Boolean).length;
     // Code that points nowhere is usually a typo, unless it isn't in the picture on purpose.
-    if (print) console.log(`${k ? "  " : `${where}\n  `}${c.by === "bindu" ? "B" : "M"}: ${tokens.map((t, i) => t.text.trimEnd() + (at[i] ? `→[${at[i]}]` : t.kind === "code" ? "→[?]" : "")).join(" ")}`);
+    if (print) console.log(`${k ? "  " : `${where}\n  `}${c.by === "bindu" ? (c.ask ? "B?" : "B") : "M"}: ${tokens.map((t, i) => t.text.trimEnd() + (at[i] ? `→[${at[i]}]` : t.kind === "code" ? "→[?]" : "")).join(" ")}${c.ask ? `  {${c.ask.options.map((o, n) => (n === c.ask.answer ? `✓${o}` : o)).join(" | ")}}` : ""}`);
   });
   if (!aimed && print) console.log(`  (points only at ${restAim(f.panels)})`);
 }
@@ -130,4 +148,4 @@ if (problems.length) {
   console.error(`\n${problems.length} problem(s).`);
   process.exit(1);
 }
-console.log(`✓ ${LESSONS.length} audio guides (about ${Math.round(minutes)} minutes in all), ${lines} buddy lines, ${concepts} DSA concepts and ${heard} DSA problems read cleanly.`);
+console.log(`✓ ${LESSONS.length} audio guides (about ${Math.round(minutes)} minutes in all), ${lines} buddy lines (${asks} of them questions for the learner), ${concepts} DSA concepts and ${heard} DSA problems read cleanly.`);

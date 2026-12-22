@@ -10,7 +10,7 @@ const C: Chats = {
     ["One tree, three kinds of question. @{f/s:0}Want all the answers? Save each path. @{f/s:1}Want any one? Stop at the first.", "B: And @{f/s:2}how many? That's what we just did!", "Yes. Learn this one shape, and the whole step gets easier."],
   ],
   "primer-s07": [
-    ["How many ways can you pack a bag with 1, 2 and 3? Start with @{t/c:0}an empty bag.", "B: And for each thing, I take it or leave it?", "Yes. @{t/c:1}On this side we take it, and @{t/c:2}on this side we leave it."],
+    ["How many ways can you pack a bag with 1, 2 and 3? Start with @{t/c:0}an empty bag.", "B?: And for each thing, I take it or leave it? [Yes | No]", "Yes. @{t/c:1}On this side we take it, and @{t/c:2}on this side we leave it."],
     ["@{t/c:1}We take the 1. Now, what about the 2?", "B: Two choices again. @{t/c:3}Take, or @{t/c:4}leave.", "The same question, one level down."],
     ["@{t/c:3}Take the 2, and @{t/c:7}take the 3. The bag is full: 1, 2 and 3.", "B: That's one way to pack. Write it down!", "Done. And now we go one step back."],
     ["@{t/c:7}Take the 3 out again. That's the undo. @{t/c:8}Then try leaving it.", "B: So now the bag has just 1 and 2.", "That little undo is called backtracking. Forget it, and your bag becomes a mess."],

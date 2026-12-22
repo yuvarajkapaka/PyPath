@@ -218,8 +218,9 @@ export function MithuArt({ size, flip, angle = null, talking, beat, mood = "calm
   );
 }
 
-/** Bindu. Leans in and opens wide eyes while asking. */
-export function BinduArt({ size, talking, beat, mood = "calm" }: { size: number; talking: boolean; beat: number; mood?: Mood }) {
+/** Bindu. Leans in and opens wide eyes while asking, and keeps leaning (`lean`) while she waits for your answer. */
+export function BinduArt({ size, talking, beat, mood = "calm", lean = false }: { size: number; talking: boolean; beat: number; mood?: Mood; lean?: boolean }) {
+  const wide = talking || lean;
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true" className="block overflow-visible">
       {/* coils */}
@@ -227,12 +228,12 @@ export function BinduArt({ size, talking, beat, mood = "calm" }: { size: number;
       <ellipse cx="30" cy="54" rx="22" ry="8" fill="#d79c2c" />
       <ellipse cx="29" cy="46.5" rx="16.5" ry="7" fill="#eeb840" />
       <path d="M12 53c1.5 2.5 4 4.5 7 5.5M27 61.5c3 .3 6 .1 9-.6M43 59c2.5-1 5-2.7 6.5-4.8M17 50.5c3 2 6 2.8 9.5 3M33 53.5c3.5-.3 7-1.3 9.5-3" fill="none" stroke="#8d7ad8" strokeWidth="2.6" strokeLinecap="round" />
-      <g className={cn("buddy-neck", talking && "buddy-neck-lean", mood === "happy" && "buddy-cheer")} style={{ transformOrigin: "27px 46px" }}>
+      <g className={cn("buddy-neck", wide && "buddy-neck-lean", mood === "happy" && "buddy-cheer")} style={{ transformOrigin: "27px 46px" }}>
         <path d="M21 47c-3-9 0-14 3-19h12c-2 6-4 11-1 19-3 3-10 3-14 0Z" fill="#eeb840" />
         <path d="M22.5 38.5c3.5 1.5 7 1.5 10.5 0M23.5 33c3.5 1.2 7 1.2 10 0" fill="none" stroke="#8d7ad8" strokeWidth="2.4" strokeLinecap="round" />
         <path d="M15 20C15 10.5 22 5 31 5s17 5.5 17 14-7 12.5-17 12.5S15 28.5 15 20Z" fill="#f6c955" />
-        <circle cx="26" cy="16.5" r={talking ? 5.8 : 5.3} fill="#fffdf7" />
-        <circle cx="39" cy="16.5" r={talking ? 5.8 : 5.3} fill="#fffdf7" />
+        <circle cx="26" cy="16.5" r={wide ? 5.8 : 5.3} fill="#fffdf7" />
+        <circle cx="39" cy="16.5" r={wide ? 5.8 : 5.3} fill="#fffdf7" />
         {mood === "happy" ? (
           <path d="M23 17.5c1-2.6 5-2.6 6 0M36 17.5c1-2.6 5-2.6 6 0" fill="none" stroke="#2a2420" strokeWidth="2" strokeLinecap="round" />
         ) : (
